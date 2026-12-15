@@ -156,6 +156,8 @@ League averages still come from each whole season.
 average team (the mean of every rating and tendency) on a neutral field, found by
 simulating 4,000 games each with shared seeds. `scripts/build_web.ts` runs it for
 the website, and skips it while the engine, team data and game count are unchanged.
+The website page has a toggle for roster talent: with it off, the ratings come from
+`build_teams.py --no-talent` (the talent starting point set to zero, nothing else changed).
 These come from plays, not records, so a team's wins can run ahead of its rating.
 
 ## Season records

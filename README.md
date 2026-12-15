@@ -41,6 +41,7 @@ python -m venv .venv
 .venv\Scripts\python scripts\cfbd_fetch.py 2026 --weeks 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15   # cached
 .venv\Scripts\python scripts\calibrate.py 2026                   # -> data/league-2026.json
 .venv\Scripts\python scripts\build_teams.py 2026                 # -> data/teams/fbs-2026.json
+.venv\Scripts\python scripts\build_teams.py 2026 --no-talent      # -> fbs-2026-no-talent.json, for the web ratings toggle
 .venv\Scripts\python scripts\evaluate.py 2026                    # how good are the predictions?
 ```
 
@@ -71,5 +72,5 @@ npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
 ```
 
 No framework or bundler: TypeScript compiles to browser modules in `dist/`.
-The build also simulates the power ratings page (a few minutes). It does this again
+The build also simulates the power ratings page, with and without roster talent (several minutes). It does this again
 only when the engine, team data or game count has changed.

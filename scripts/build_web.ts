@@ -6,6 +6,8 @@ import { loadConfig, loadTeams } from "../src/data/load.ts";
 import { powerRatings } from "../src/engine/powerRatings.ts";
 
 const RATING_GAMES = 4000; // per team; good to about a quarter of a point
+/** Ratings with roster talent included, then from plays alone (python scripts/build_teams.py 2026 --no-talent). */
+const TEAM_FILES = ["teams/fbs-2026.json", "teams/fbs-2026-no-talent.json"];
 
 const root = new URL("../", import.meta.url);
 const copy = (from: string, to: string) => cpSync(new URL(from, root), new URL(to, root));
@@ -19,7 +21,7 @@ for (const file of ["league-2026.json", "tuning.json", "teams/fbs-2026.json"]) c
 const inputs = createHash("sha256").update(String(RATING_GAMES));
 const engine = new URL("src/engine/", root);
 for (const file of readdirSync(engine).sort()) inputs.update(readFileSync(new URL(file, engine)));
-for (const file of ["league-2026.json", "tuning.json", "teams/fbs-2026.json"]) inputs.update(readFileSync(new URL(`data/${file}`, root)));
+for (const file of ["league-2026.json", "tuning.json", ...TEAM_FILES]) inputs.update(readFileSync(new URL(`data/${file}`, root)));
 const fingerprint = inputs.digest("hex");
 
 const ratingsFile = new URL("dist/data/ratings-2026.json", root);
@@ -27,9 +29,11 @@ const current = existsSync(ratingsFile) && JSON.parse(readFileSync(ratingsFile, 
 if (current) {
   console.log("Power ratings are current; not simulated again");
 } else {
-  const teams = loadTeams(fileURLToPath(new URL("data/teams/fbs-2026.json", root)));
-  const ratings = powerRatings(teams, loadConfig(2026), RATING_GAMES);
-  writeFileSync(ratingsFile, JSON.stringify({ fingerprint, games: RATING_GAMES, ratings }));
+  const config = loadConfig(2026);
+  const [talent, noTalent] = TEAM_FILES.map((file) =>
+    powerRatings(loadTeams(fileURLToPath(new URL(`data/${file}`, root))), config, RATING_GAMES),
+  );
+  writeFileSync(ratingsFile, JSON.stringify({ fingerprint, games: RATING_GAMES, talent, noTalent }));
 }
 writeFileSync(new URL("dist/.nojekyll", root), ""); // serve the files as they are
 console.log("Built dist/");

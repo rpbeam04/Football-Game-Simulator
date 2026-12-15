@@ -2,10 +2,15 @@
 import type { PowerRating } from "../engine/powerRatings.ts";
 import type { Team } from "../engine/types.ts";
 import { card, h, logo } from "./dom.ts";
+import { readSetting, saveSetting } from "./storage.ts";
+
+const TALENT_SETTING = "ratings-talent";
 
 export interface RatingsFile {
   games: number;
-  ratings: PowerRating[];
+  /** with roster talent in the team ratings, and from plays alone */
+  talent: PowerRating[];
+  noTalent: PowerRating[];
 }
 
 const signed = (margin: number) => (margin > 0.05 ? "+" : "") + (Math.abs(margin) < 0.05 ? 0 : margin).toFixed(1);
@@ -20,11 +25,12 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
     ...conferences.map((c) => h("option", { value: c }, c)),
   );
   const body = h("tbody");
+  const talent = h("input", { type: "checkbox", checked: readSetting(TALENT_SETTING) !== "off" });
 
   // the rank stays the national one when a conference is picked
   const draw = () =>
     body.replaceChildren(
-      ...file.ratings.flatMap((rating, i) => {
+      ...(talent.checked ? file.talent : file.noTalent).flatMap((rating, i) => {
         const team = byId.get(rating.id)!;
         if (picker.value && team.conference !== picker.value) return [];
         const name = h("div", { className: "team" }, logo(team), h("span", {}, team.name, h("small", {}, team.conference)));
@@ -32,6 +38,10 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
       }),
     );
   picker.onchange = draw;
+  talent.onchange = () => {
+    saveSetting(TALENT_SETTING, talent.checked ? "on" : "off");
+    draw();
+  };
   draw();
 
   view.append(
@@ -44,6 +54,7 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
     ),
     card(
       null,
+      h("label", { className: "toggle" }, "Include roster talent", talent),
       picker,
       h(
         "table",

@@ -6,6 +6,7 @@ Ratings are stored as z-scores: 0 is an average FBS team, +1 is one typical
 spread better, positive is always good for the team. See docs/model.md.
 
 Usage: python scripts/build_teams.py 2026      (run calibrate.py first)
+       python scripts/build_teams.py 2026 --no-talent   -> fbs-2026-no-talent.json, ratings from plays alone
 """
 import argparse
 import json
@@ -69,10 +70,11 @@ def write(teams: list, path: Path, year: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("year", type=int)
+    parser.add_argument("--no-talent", action="store_true", help="leave roster talent out of the ratings")
     args = parser.parse_args()
 
-    teams = build(args.year, load_games(args.year))
-    path = ROOT / "data" / "teams" / f"fbs-{args.year}.json"
+    teams = build(args.year, load_games(args.year), talent_weight=0.0 if args.no_talent else 1.0)
+    path = ROOT / "data" / "teams" / f"fbs-{args.year}{'-no-talent' if args.no_talent else ''}.json"
     write(teams, path, args.year)
     print(f"Wrote {len(teams)} teams -> {path.relative_to(ROOT)}")
 
