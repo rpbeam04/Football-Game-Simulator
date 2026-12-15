@@ -2,6 +2,7 @@
 import type { TeamStats } from "../engine/boxScore.ts";
 import type { PlayEvent, Team } from "../engine/types.ts";
 import { describePlay, formatClock, periodName, situation } from "../text/describe.ts";
+import { scoringPlays, statLines } from "../text/stats.ts";
 
 export function table(rows: (string | number)[][]): string {
   const widths = rows[0].map((_, col) => Math.max(...rows.map((row) => String(row[col]).length)));
@@ -21,38 +22,16 @@ export function lineScore(teams: [Team, Team], stats: [TeamStats, TeamStats]): s
 
 /** Away team in the first column, as on a scoreboard. */
 export function statTable(teams: [Team, Team], stats: [TeamStats, TeamStats], decimals = 0): string {
-  const n = (value: number) => value.toFixed(decimals);
-  const line = (label: string, pick: (s: TeamStats) => string) => [label, pick(stats[1]), pick(stats[0])];
   return table([
     ["", teams[1].abbr, teams[0].abbr],
-    line("Points", (s) => n(s.points)),
-    line("First downs", (s) => n(s.firstDowns)),
-    line("Total yards", (s) => n(s.rushYards + s.passYards - s.sackYards)),
-    line("Plays", (s) => n(s.plays)),
-    line("Rush att-yds", (s) => `${n(s.rushAttempts)}-${n(s.rushYards)}`),
-    line("Comp-att", (s) => `${n(s.completions)}-${n(s.passAttempts)}`),
-    line("Pass yards", (s) => n(s.passYards)),
-    line("Sacks allowed", (s) => n(s.sacks)),
-    line("Turnovers", (s) => n(s.turnovers)),
-    line("3rd down", (s) => `${n(s.thirdDownConversions)}-${n(s.thirdDowns)}`),
-    line("4th down", (s) => `${n(s.fourthDownConversions)}-${n(s.fourthDowns)}`),
-    line("Penalties-yards", (s) => `${n(s.penalties)}-${n(s.penaltyYards)}`),
-    line("Punts", (s) => n(s.punts)),
-    line("Field goals", (s) => `${n(s.fieldGoalsMade)}-${n(s.fieldGoalsAttempted)}`),
-    line("Possession", (s) => formatClock(Math.round(s.possessionSeconds))),
+    ...statLines(decimals).map(([label, pick]) => [label, pick(stats[1]), pick(stats[0])]),
   ]);
 }
 
 export function scoringSummary(teams: [Team, Team], events: PlayEvent[]): string {
-  const lines: string[] = [];
-  let total = 0;
-  for (const e of events) {
-    const next = e.score[0] + e.score[1];
-    const isTry = e.type === "extraPoint" || e.type === "twoPoint"; // show misses too
-    if (next !== total || isTry) lines.push(logLine(teams, e, false));
-    total = next;
-  }
-  return lines.join("\n");
+  return scoringPlays(events)
+    .map((e) => logLine(teams, e, false))
+    .join("\n");
 }
 
 export function playByPlay(teams: [Team, Team], events: PlayEvent[]): string {

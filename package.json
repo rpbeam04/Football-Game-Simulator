@@ -14,7 +14,10 @@
     "season": "node scripts/season.ts",
     "teams": "node src/cli/main.ts teams",
     "test": "node --test \"tests/*.test.ts\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "build:web": "tsc -p tsconfig.web.json && node scripts/build_web.ts",
+    "serve": "npm run build:web && node scripts/serve.ts",
+    "deploy": "npm run build:web && node scripts/deploy.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -58,6 +58,16 @@ fetch step before the last three commands. `--force` re-downloads.
 | `src/text/` | Play descriptions, shared by any front end |
 | `src/data/` | Loads JSON config from disk |
 | `src/cli/` | Terminal front end |
+| `src/web/` | Phone-friendly web front end |
 | `data/` | League calibration, tuning knobs, team files, local CFBD cache |
 | `scripts/` | Python data pipeline and evaluation; only `cfbd_fetch.py` calls CFBD |
 | `docs/` | [How the model works](docs/model.md) and [what data it needs](docs/data.md) |
+
+## Web app
+
+```sh
+npm run serve    # build and preview at http://localhost:8080
+npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
+```
+
+No framework or bundler: TypeScript compiles to browser modules in `dist/`.

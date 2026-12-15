@@ -10,6 +10,8 @@ export interface SeriesResult {
   /** per-game averages for each side; byQuarter is left empty */
   average: [TeamStats, TeamStats];
   overtimeGames: number;
+  /** final [home, away] score of every game */
+  scores: [number, number][];
 }
 
 export function simulateSeries(
@@ -22,12 +24,14 @@ export function simulateSeries(
   const wins: [number, number] = [0, 0];
   const totals: Record<string, number>[] = [{}, {}];
   let overtimeGames = 0;
+  const scores: [number, number][] = [];
 
   for (let i = 0; i < games; i++) {
     const { game, events } = simulateGame(home, away, config, {
       seed: `${options.seed ?? 1}:${i}`,
       neutralSite: options.neutralSite,
     });
+    scores.push([game.score[0], game.score[1]]);
     wins[game.score[0] > game.score[1] ? 0 : 1] += 1;
     if (game.quarter > 4) overtimeGames += 1;
     boxScore(events).forEach((stats, side) => {
@@ -43,5 +47,5 @@ export function simulateSeries(
     return stats as unknown as TeamStats;
   }) as [TeamStats, TeamStats];
 
-  return { games, wins, average, overtimeGames };
+  return { games, wins, average, overtimeGames, scores };
 }

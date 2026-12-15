@@ -1,0 +1,141 @@
+/** The web front end: menu, matchup setup and navigation. The engine does the rest. */
+import type { Config, Team } from "../engine/types.ts";
+import { card, h, logo } from "./dom.ts";
+import { showGame } from "./gameView.ts";
+import { showSeries } from "./seriesView.ts";
+
+const SEASON = 2026;
+const MAX_GAMES = 10_000;
+
+const app = document.getElementById("app")!;
+let config: Config;
+let teams: Team[];
+/** remembered while the page is open */
+const setup = { home: "texas", away: "boise-state", neutralSite: false, live: false, many: false, games: 1000, seed: "" };
+let stopCurrent = () => {};
+
+async function fetchJson(path: string) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Could not load ${path}`);
+  return response.json();
+}
+
+function menu(): void {
+  const item = (title: string, text: string, open?: () => void) =>
+    h("button", { onclick: open, disabled: !open }, h("strong", {}, title), h("span", { className: "muted" }, text));
+  app.append(
+    h(
+      "div",
+      { className: "menu" },
+      h("h1", {}, "Main menu"),
+      item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
+      item("Season", "Coming soon"),
+      item("Dynasty", "Coming soon"),
+    ),
+  );
+}
+
+function teamPicker(label: string, side: "home" | "away"): HTMLElement {
+  const badge = h("span");
+  const select = h("select", {}, ...teams.map((t) => h("option", { value: t.id }, t.name)));
+  const draw = () => badge.replaceChildren(logo(teams.find((t) => t.id === setup[side])!));
+  select.value = setup[side];
+  select.onchange = () => {
+    setup[side] = select.value;
+    draw();
+  };
+  draw();
+  return h("div", { className: "pick" }, badge, h("label", {}, h("span", { className: "muted" }, label), select));
+}
+
+function toggle(label: string, key: "neutralSite" | "live"): HTMLElement {
+  const box = h("input", { type: "checkbox", checked: setup[key] });
+  box.onchange = () => (setup[key] = box.checked);
+  return h("label", { className: "toggle" }, label, box);
+}
+
+function setupScreen(): void {
+  const live = toggle("Watch live", "live");
+  const count = h("input", { type: "number", min: "2", max: String(MAX_GAMES), value: String(setup.games), inputMode: "numeric" });
+  count.onchange = () => {
+    setup.games = Math.min(Math.max(Math.round(Number(count.value)) || 1000, 2), MAX_GAMES);
+    count.value = String(setup.games);
+  };
+  const countRow = h("label", {}, h("span", { className: "muted" }, `Number of games (up to ${MAX_GAMES.toLocaleString()})`), count);
+
+  const modes = [false, true].map((many) => h("button", { onclick: () => pickMode(many) }, many ? "Many games" : "One game"));
+  const pickMode = (many: boolean) => {
+    setup.many = many;
+    modes.forEach((button, i) => button.classList.toggle("active", (i === 1) === many));
+    countRow.hidden = !many;
+    live.classList.toggle("off", many);
+    live.querySelector("input")!.disabled = many;
+  };
+
+  const swap = h("button", {}, "Swap home and away");
+  swap.onclick = () => {
+    [setup.home, setup.away] = [setup.away, setup.home];
+    route();
+  };
+
+  const seed = h("input", { type: "text", value: setup.seed, placeholder: "Random" });
+  seed.oninput = () => (setup.seed = seed.value.trim());
+
+  app.append(
+    h("h1", {}, "Game"),
+    card(null, teamPicker("Away", "away"), teamPicker("Home", "home"), h("div", { className: "row" }, swap)),
+    card(
+      null,
+      h("div", { className: "row modes", style: "margin-bottom:10px" }, ...modes),
+      countRow,
+      toggle("Neutral site", "neutralSite"),
+      live,
+      h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed),
+    ),
+    h("button", { className: "primary", onclick: () => (location.hash = "#/play") }, "Simulate"),
+  );
+  pickMode(setup.many);
+}
+
+function play(): void {
+  const home = teams.find((t) => t.id === setup.home)!;
+  const away = teams.find((t) => t.id === setup.away)!;
+  const seed = setup.seed || String(Math.floor(Math.random() * 1e9));
+  const view = h("div");
+  app.append(
+    h(
+      "div",
+      { className: "row", style: "margin-bottom:12px" },
+      h("button", { onclick: () => (location.hash = "#/game") }, "Change matchup"),
+      h("button", { onclick: () => route() }, "Run again"),
+    ),
+    view,
+  );
+  stopCurrent = setup.many
+    ? showSeries(view, { home, away, config, games: setup.games, seed, neutralSite: setup.neutralSite })
+    : showGame(view, [home, away], config, { neutralSite: setup.neutralSite, seed, live: setup.live });
+}
+
+function route(): void {
+  stopCurrent();
+  stopCurrent = () => {};
+  app.replaceChildren();
+  if (location.hash === "#/game") setupScreen();
+  else if (location.hash === "#/play") play();
+  else menu();
+  window.scrollTo(0, 0);
+}
+
+try {
+  const [league, tuning, file] = await Promise.all([
+    fetchJson(`data/league-${SEASON}.json`),
+    fetchJson("data/tuning.json"),
+    fetchJson(`data/teams/fbs-${SEASON}.json`),
+  ]);
+  config = { league, tuning };
+  teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
+  window.addEventListener("hashchange", route);
+  route();
+} catch (error) {
+  app.textContent = `${(error as Error).message}. Check your connection and reload.`;
+}
