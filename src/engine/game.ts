@@ -217,10 +217,13 @@ function runningClock(game: GameState, config: Config, event: PlayEvent): void {
     seconds = liveSeconds(game, config, event.type === "pass", event.firstDown);
     timeout = callTimeout(game, config, seconds);
   }
-  if (timeout !== null && game.clock > 0) {
-    game.timeouts[timeout] -= 1;
-    event.timeout = timeout;
+  if (timeout !== null) {
     seconds = event.type === "kneel" ? 2 : stoppageSeconds(game, config, "timeout");
+    // none is called when the play itself runs out the half
+    if (seconds < game.clock) {
+      game.timeouts[timeout] -= 1;
+      event.timeout = timeout;
+    }
   }
   useClock(game, event, seconds);
 }
@@ -267,7 +270,8 @@ function turnover(game: GameState, config: Config, event: PlayEvent, yards: numb
 function puntPlay(game: GameState, config: Config): PlayEvent {
   const event = snapshot(game, "punt", "return");
   const kick = kicking.punt(game.rng, config, game.yardsToGoal, game.teams[game.possession].specialTeams.punting);
-  event.yards = kick.net;
+  // a return for a score has no net: the model does not split the kick from the return
+  event.yards = kick.touchdown ? 0 : kick.net;
   useClock(game, event, stoppageSeconds(game, config, "punt"));
   if (kick.touchdown) scoreTouchdown(game, event, other(game.possession));
   else {

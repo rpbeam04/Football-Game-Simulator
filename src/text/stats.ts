@@ -6,14 +6,20 @@ import { formatClock } from "./describe.ts";
 /** `decimals` is for averages over many games. */
 export function statLines(decimals = 0): [string, (s: TeamStats) => string][] {
   const n = (value: number) => value.toFixed(decimals);
+  // rates keep a decimal even for a single game; sacks count in yards per play only
+  const per = (yards: number, count: number) => (count ? yards / count : 0).toFixed(1);
+  const total = (s: TeamStats) => s.rushYards + s.passYards - s.sackYards;
   return [
     ["Points", (s) => n(s.points)],
     ["First downs", (s) => n(s.firstDowns)],
-    ["Total yards", (s) => n(s.rushYards + s.passYards - s.sackYards)],
+    ["Total yards", (s) => n(total(s))],
     ["Plays", (s) => n(s.plays)],
+    ["Yards per play", (s) => per(total(s), s.plays)],
     ["Rush att-yds", (s) => `${n(s.rushAttempts)}-${n(s.rushYards)}`],
+    ["Yards per carry", (s) => per(s.rushYards, s.rushAttempts)],
     ["Comp-att", (s) => `${n(s.completions)}-${n(s.passAttempts)}`],
     ["Pass yards", (s) => n(s.passYards)],
+    ["Yards per attempt", (s) => per(s.passYards, s.passAttempts)],
     ["Sacks allowed", (s) => n(s.sacks)],
     ["Turnovers", (s) => n(s.turnovers)],
     ["3rd down", (s) => `${n(s.thirdDownConversions)}-${n(s.thirdDowns)}`],

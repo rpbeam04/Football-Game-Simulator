@@ -3,10 +3,12 @@ import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import type { Config, PlayEvent, Team } from "../engine/types.ts";
 import { describePlay, formatClock, periodName, situation } from "../text/describe.ts";
+import { deservesPause } from "../text/pacing.ts";
 import { scoringPlays, statLines } from "../text/stats.ts";
 import { card, h, logo, table, teamColor, textOn } from "./dom.ts";
+import { liveControls } from "./liveControls.ts";
 
-const PLAY_MILLISECONDS = 1000;
+const EXTRA_PAUSE_MILLISECONDS = 1000;
 
 export interface GameSettings {
   neutralSite: boolean;
@@ -20,11 +22,11 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const [home, away] = teams;
 
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });
-  const controls = h("div", { className: "row", style: "margin-bottom:12px" });
   const feed = h("ul", { className: "plays" });
   const stats = h("div");
   let shown = 0;
   let timer: number | undefined;
+  let controls: HTMLElement | undefined;
 
   const where = settings.neutralSite ? "Neutral field" : `at ${home.name}`;
   const note = h("p", { className: "muted" }, `${where} · seed ${settings.seed}`);
@@ -92,14 +94,14 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   }
 
   function stop(): void {
-    window.clearInterval(timer);
+    window.clearTimeout(timer);
     timer = undefined;
   }
 
   function finish(): void {
     stop();
     while (shown < events.length) feed.prepend(playRow(events[shown++], false));
-    controls.remove();
+    controls?.remove();
     draw();
   }
 
@@ -110,17 +112,32 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   }
 
   if (settings.live) {
-    const pause = h("button", {}, "Pause");
-    const play = () => (timer = window.setInterval(advance, PLAY_MILLISECONDS));
-    pause.onclick = () => {
-      if (timer === undefined) play();
-      else stop();
-      pause.textContent = timer === undefined ? "Resume" : "Pause";
-    };
-    controls.append(pause, h("button", { onclick: finish }, "Skip to end"));
+    let paused = false;
+    const live = liveControls({
+      pause: () => {
+        paused = !paused;
+        if (paused) stop();
+        else schedule();
+        return paused;
+      },
+      skip: finish,
+      retime: () => {
+        if (!paused) schedule();
+      },
+    });
+    /** Wait, show the next play, repeat. Calling it again restarts the wait. */
+    function schedule(): void {
+      stop();
+      const beat = shown > 0 && live.extraPause() && deservesPause(events, shown - 1);
+      timer = window.setTimeout(() => {
+        advance();
+        if (shown < events.length) schedule();
+      }, live.milliseconds() + (beat ? EXTRA_PAUSE_MILLISECONDS : 0));
+    }
+    controls = live.element;
     root.append(note, scorebug, controls, card("Play by play", feed), stats);
     draw();
-    play();
+    schedule();
   } else {
     const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), feed);
     root.append(note, scorebug, stats, all);

@@ -3,11 +3,13 @@ import type { Config, Team } from "../engine/types.ts";
 import { card, h, logo } from "./dom.ts";
 import { showGame } from "./gameView.ts";
 import { showSeries } from "./seriesView.ts";
+import { textSizeButtons } from "./textSize.ts";
 
 const SEASON = 2026;
 const MAX_GAMES = 10_000;
 
 const app = document.getElementById("app")!;
+document.querySelector("header")!.append(textSizeButtons());
 let config: Config;
 let teams: Team[];
 /** remembered while the page is open */

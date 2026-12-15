@@ -68,7 +68,8 @@ function describeAction(e: PlayEvent, teams: [Team, Team]): string {
       return `${offense} take a knee.`;
     case "punt":
       if (e.result === "touchback") return `${offense} punt, touchback.`;
-      return `${offense} punt, net ${e.yards} yards.${scored}`;
+      if (e.touchdown !== null) return `${offense} punt, returned by ${defense}.${scored}`;
+      return `${offense} punt, net ${e.yards} yards.`;
     case "fieldGoal":
       return `${offense} ${e.yards}-yard field goal is ${e.result === "good" ? "GOOD" : "NO GOOD"}.`;
     case "kickoff":

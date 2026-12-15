@@ -155,3 +155,13 @@ test("a longer kicking range means longer field goal tries and fewer punts", () 
   assert.ok(strong.longShare > 1.5 * short.longShare);
   assert.ok(strong.punts < short.punts);
 });
+
+test("no timeout is called on the last play of a half", () => {
+  const config = loadConfig(2026);
+  const [home, away] = loadTeams();
+  for (let seed = 0; seed < 300; seed++) {
+    for (const e of simulateGame(home, away, config, { seed }).events) {
+      if (e.timeout !== null) assert.ok(e.seconds < e.clock, `seed ${seed}: timeout with no time left`);
+    }
+  }
+});

@@ -11,6 +11,14 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 3. CFBD API is capped. Store all requested data to avoid duplicate requests. Ensure request breadth to reduce request count. Data should be loaded into the engine as a configuration, and no engine logic should ever use the API.
 4. When using non-Python languagaes for simulation speed or the UI, apply these principles.
 
+## High Priority Backlog
+* **UI accessibility:** Text is currently too small to read comfortably. Larger base text and small labels, support for the device text-size setting and pinch zoom, good contrast on team colors, and comfortable tap targets.
+* **Field position effects on plays:** Fitted from data, next to team ratings.
+* **Down and distance effects on plays:** The same method; together these should close the excess punts.
+* **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
+
+---
+
 ## Phase 1: Core Math & Simulation Engine (MVP)
 * **Seeded Random Number Generator (PRNG):** Deterministic random seeds allowing exact game or season replays for debugging and sharing wild upsets.
 * **FBS Team & Conference Data Schema:** Clean JSON dataset defining ~136 FBS programs with conference affiliations, stadium home-field values, program prestige, and baseline offense/defense/special-teams ratings.
