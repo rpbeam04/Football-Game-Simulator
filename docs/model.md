@@ -156,8 +156,7 @@ League averages still come from each whole season.
 average team (the mean of every rating and tendency) on a neutral field, found by
 simulating 4,000 games each with shared seeds. `scripts/build_web.ts` runs it for
 the website, and skips it while the engine, team data and game count are unchanged.
-These are model ratings from plays, not records: a team can win more than they
-suggest (Utah in 2026 was 13-0 with about +11).
+These come from plays, not records, so a team's wins can run ahead of its rating.
 
 ## Season records
 
