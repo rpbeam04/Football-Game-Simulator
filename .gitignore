@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+__pycache__/
+.env
+# downloaded CFBD responses stay local; re-download with scripts/cfbd_fetch.py
+data/raw/
+data/eval/

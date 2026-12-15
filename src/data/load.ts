@@ -1,0 +1,58 @@
+/** Reads JSON config from disk (Node only). A web front end would fetch the same files. */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { SKILLS, type Config, type Team } from "../engine/types.ts";
+
+const dataDir = new URL("../../data/", import.meta.url);
+
+export const DEFAULT_TEAMS = fileURLToPath(new URL("teams/test.json", dataDir));
+
+function readJson(path: string | URL) {
+  return JSON.parse(readFileSync(path, "utf-8"));
+}
+
+/** Which season a team file was built from, so its league data can be loaded with it. */
+export function seasonOf(teamsPath: string = DEFAULT_TEAMS): number {
+  return readJson(teamsPath).season;
+}
+
+export function loadConfig(season: number = seasonOf()): Config {
+  return {
+    league: readJson(new URL(`league-${season}.json`, dataDir)),
+    tuning: readJson(new URL("tuning.json", dataDir)),
+  };
+}
+
+export function loadTeams(path: string = DEFAULT_TEAMS): Team[] {
+  const teams: Team[] = readJson(path).teams;
+  teams.forEach(validateTeam);
+  return teams;
+}
+
+/** Find a team by id, abbreviation or name (case-insensitive). */
+export function findTeam(teams: Team[], query: string): Team {
+  const q = query.toLowerCase();
+  const exact = teams.find((t) => [t.id, t.abbr, t.name].some((v) => v.toLowerCase() === q));
+  if (exact) return exact;
+  const partial = teams.filter((t) => t.name.toLowerCase().includes(q));
+  if (partial.length === 1) return partial[0];
+  const hint = partial.length ? `matches ${partial.map((t) => t.name).join(", ")}` : "matches no team";
+  throw new Error(`"${query}" ${hint}. Run "npm run teams" to list them.`);
+}
+
+/** Catch hand-editing mistakes early instead of producing NaN games. */
+function validateTeam(team: Team): void {
+  const groups = {
+    tendencies: ["passRate", "pace", "aggression"],
+    offense: SKILLS,
+    defense: SKILLS,
+    specialTeams: ["kicking", "range", "punting"],
+  } as const;
+  for (const [group, keys] of Object.entries(groups)) {
+    const values = team[group as keyof typeof groups] as unknown as Record<string, unknown> | undefined;
+    for (const key of keys) {
+      if (!Number.isFinite(values?.[key])) throw new Error(`Team "${team.id}": ${group}.${key} must be a number`);
+    }
+  }
+  if (!Number.isFinite(team.homeField)) throw new Error(`Team "${team.id}": homeField must be a number`);
+}

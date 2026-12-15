@@ -1,0 +1,44 @@
+/**
+ * Simulates a list of matchups for scripts/evaluate.py.
+ * Usage: node scripts/predict.ts <jobs.json> <output.json>
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { loadConfig, loadTeams } from "../src/data/load.ts";
+import { simulateGame } from "../src/engine/game.ts";
+
+interface Job {
+  id: number;
+  teamsFile: string;
+  home: string;
+  away: string;
+  neutralSite: boolean;
+}
+
+const [jobsFile, outputFile] = process.argv.slice(2);
+const { season, jobs, simulations }: { season: number; jobs: Job[]; simulations: number } = JSON.parse(
+  readFileSync(jobsFile, "utf-8"),
+);
+const config = loadConfig(season);
+const files = new Map<string, ReturnType<typeof loadTeams>>();
+
+const results = jobs.map((job) => {
+  if (!files.has(job.teamsFile)) files.set(job.teamsFile, loadTeams(job.teamsFile));
+  const teams = files.get(job.teamsFile)!;
+  const home = teams.find((t) => t.name === job.home)!;
+  const away = teams.find((t) => t.name === job.away)!;
+
+  let sum = 0;
+  let squares = 0;
+  let wins = 0;
+  for (let i = 0; i < simulations; i++) {
+    const { game } = simulateGame(home, away, config, { seed: `${job.id}:${i}`, neutralSite: job.neutralSite });
+    const margin = game.score[0] - game.score[1];
+    sum += margin;
+    squares += margin * margin;
+    if (margin > 0) wins += 1;
+  }
+  const mean = sum / simulations;
+  return { id: job.id, mean, sd: Math.sqrt(squares / simulations - mean * mean), homeWin: wins / simulations };
+});
+
+writeFileSync(outputFile, JSON.stringify(results));

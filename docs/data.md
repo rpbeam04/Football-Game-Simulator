@@ -1,0 +1,32 @@
+# Data from CFBD
+
+Only `scripts/cfbd_fetch.py` calls the API. Responses are cached in
+`data/raw/cfbd/<year>/`; the engine only reads the processed JSON.
+
+## Used now (6 calls per season, plus 1 per week of play-by-play)
+
+| Endpoint | Used for |
+|---|---|
+| `/plays` | league averages in `data/league-<year>.json` (`calibrate.py`) and team ratings (`fit.py`) |
+| `/talent` | the starting point for each team's ratings |
+| `/games` | neutral sites and game weeks |
+| `/teams/fbs` | names, abbreviations, conferences, colors |
+| `/lines` | grading predictions only (`evaluate.py`); never an input |
+
+`build_teams.py` turns these into `data/teams/fbs-<year>.json`. See
+[model.md](model.md) for the method.
+
+SP+ and season stat totals were tried and are no longer used.
+
+## Needed for later phases
+
+| Need | Endpoint (client method) |
+|---|---|
+| Real schedules and results, for rating updates and testing | `get_games` |
+| Stadiums and home-field strength | `get_venues` |
+| Better preseason priors: returning production | `get_returning_production` |
+| Recruiting and transfer portal | `get_team_recruiting_rankings`, `get_recruits`, `get_transfer_portal` |
+| Rosters and player usage, for named players and box scores | `get_roster`, `get_player_usage`, `get_player_season_stats` |
+| Coaching carousel | `get_coaches` |
+| Polls | `get_rankings` |
+| Drive-level model, if ever needed | `get_drives` |

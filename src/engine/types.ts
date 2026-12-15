@@ -1,0 +1,187 @@
+/** Shapes shared by the whole engine. The engine is pure: no file, network or console access. */
+
+/**
+ * The yes/no questions a run or pass is made of. Each team has one offense and
+ * one defense rating per question, as a z-score: 0 = average FBS team, +1 = one
+ * typical spread better. Positive is always good for the team that has it.
+ * Must match SKILLS in scripts/fit.py.
+ */
+export const SKILLS = [
+  "sack", "interception", "completion", "passExplosive", "passGain", "rushExplosive", "rushGain", "fumble",
+] as const;
+export type Skill = (typeof SKILLS)[number];
+export type Ratings = Record<Skill, number>;
+
+export interface Team {
+  id: string;
+  name: string;
+  abbr: string;
+  conference: string;
+  color: string;
+  altColor: string;
+  /** Free-text note on how the team plays. Not used by the engine. */
+  style?: string;
+  tendencies: {
+    /** Share of normal-situation plays that are passes, e.g. 0.49 */
+    passRate: number;
+    /** z-score, positive = snaps the ball faster */
+    pace: number;
+    /** z-score, positive = goes for it on fourth down more */
+    aggression: number;
+  };
+  offense: Ratings;
+  defense: Ratings;
+  /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
+  specialTeams: { kicking: number; range: number; punting: number };
+  /** multiplier on the league's home advantage: 1 = average, 0 = none */
+  homeField: number;
+}
+
+export type Stoppage = "incompletion" | "punt" | "fieldGoal" | "kickoff" | "turnover" | "score" | "timeout" | "penalty";
+
+export type PersonalFoul = "defensivePersonalFoul" | "offensivePersonalFoul";
+export type PenaltyName =
+  | "falseStart" | "offside" | "holding" | "defensiveInterference" | "offensiveInterference" | PersonalFoul;
+
+/** What real teams did in one game situation. Tables are quantiles of seconds used. */
+export interface Situation {
+  /** log-odds added to the usual pass rate for the down and distance */
+  passShift: number;
+  /** chance of a timeout after a run or catch, if the team has one */
+  offTimeout: number;
+  defTimeout: number;
+  /** share of snaps that were kneel-downs */
+  kneel: number;
+  rush: number[];
+  completion: number[];
+  /** only where first downs stop the clock */
+  firstDown?: number[];
+}
+
+/** Produced by scripts/calibrate.py (data/league-<year>.json). */
+export interface League {
+  /** chance of each thing happening between two average teams */
+  rates: Record<Skill, number> & {
+    pass: number;
+    pickSix: number;
+    fumbleTouchdown: number;
+    puntReturnTouchdown: number;
+    kickoffReturnTouchdown: number;
+    extraPoint: number;
+  };
+  /** how much one rating point is worth: log-odds, except punting and range (yards) and pace (seconds) */
+  scale: Record<Skill | "kicking" | "range" | "punting" | "pace" | "aggression", number>;
+  /** log-odds the home offense gains (and the visiting offense loses) on each question */
+  homeEdge: Record<Skill, number>;
+  yards: {
+    rushExplosive: number[];
+    rushGain: number[];
+    rushShort: number[];
+    passExplosive: number[];
+    passGain: number[];
+    passShort: number[];
+    sack: number[];
+    puntNet: number[];
+    kickoffStart: number[];
+    turnoverShift: number[];
+  };
+  penalties: {
+    /** chance per play, [home team on offense, road team on offense] */
+    rates: Record<PenaltyName, [number, number]>;
+    /** the same, for fouls added to a run or pass that stands */
+    afterPlay: Record<PersonalFoul, [number, number]>;
+    interferenceYards: number[];
+  };
+  passByDownAndDistance: number[][];
+  /** share of fourth downs gone for, by field zone and distance */
+  goOnFourth: number[][];
+  kicking: {
+    /** [a, b] with log-odds = a + b * kick distance */
+    make: [number, number];
+    attempt: [number, number];
+    /** kick distance beyond which an average team does not try */
+    longest: number;
+  };
+  clock: {
+    /** by time of game, then score or field position: see situation.ts */
+    situations: Situation[][];
+    /** seconds used by plays that stop the clock or end a team's run of snaps */
+    stoppage: { usual: Record<Stoppage, number[]>; twoMinute: Record<Stoppage, number[]> };
+  };
+  targetsPerTeamGame: Record<string, number>;
+}
+
+/** The only numbers not measured directly from plays (data/tuning.json). */
+export interface Tuning {
+  twoPoint: number;
+}
+
+export interface Config {
+  league: League;
+  tuning: Tuning;
+}
+
+/** 0 = home, 1 = away */
+export type Side = 0 | 1;
+
+export type Phase = "kickoff" | "scrimmage" | "try" | "final";
+
+/** Plain JSON, so a game in progress can be saved and resumed exactly. */
+export interface GameState {
+  teams: [Team, Team];
+  neutralSite: boolean;
+  rng: { state: number };
+  phase: Phase;
+  /** 1-4, then 5 and up for overtime periods */
+  quarter: number;
+  /** seconds left in the quarter; 0 in overtime */
+  clock: number;
+  score: [number, number];
+  /** offense, or the receiving team before a kickoff */
+  possession: Side;
+  openingReceiver: Side;
+  /** left in this half, [home, away] */
+  timeouts: [number, number];
+  down: number;
+  distance: number;
+  yardsToGoal: number;
+  /** overtime only: possessions finished in the current period */
+  overtimePossessions: number;
+}
+
+export type PlayType =
+  | "rush" | "pass" | "sack" | "kneel" | "punt" | "fieldGoal"
+  | "kickoff" | "extraPoint" | "twoPoint" | "periodEnd" | "penalty";
+
+export type PlayResult =
+  | "gain" | "complete" | "incomplete" | "interception" | "fumble"
+  | "good" | "noGood" | "return" | "touchback" | "accepted";
+
+export interface PlayEvent {
+  type: PlayType;
+  result: PlayResult;
+  /** team that ran the play; for kickoffs, the receiving team */
+  offense: Side;
+  /** situation at the snap */
+  quarter: number;
+  clock: number;
+  down: number;
+  distance: number;
+  yardsToGoal: number;
+  yards: number;
+  /** game seconds used, credited to the offense for time of possession */
+  seconds: number;
+  firstDown: boolean;
+  touchdown: Side | null;
+  safety: boolean;
+  turnoverOnDowns: boolean;
+  /**
+   * Set on "penalty" events, where `yards` is what the offense gained or lost,
+   * and on plays with a foul added, where `yards` is the play alone.
+   */
+  penalty: { name: PenaltyName; on: Side; yards: number } | null;
+  /** team that called timeout after the play */
+  timeout: Side | null;
+  /** score after the play */
+  score: [number, number];
+}

@@ -1,0 +1,81 @@
+"""
+Build an engine team file from play-by-play: data/teams/fbs-<year>.json.
+Makes no API calls. Betting lines and third-party ratings are not used.
+
+Ratings are stored as z-scores: 0 is an average FBS team, +1 is one typical
+spread better, positive is always good for the team. See docs/model.md.
+
+Usage: python scripts/build_teams.py 2026      (run calibrate.py first)
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+
+from fit import BAD_FOR_OFFENSE, FCS, SKILLS, fit_all
+from playdata import ROOT, load_games, raw
+from tendencies import fit_tendencies, logit
+
+
+def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: float = 1.0) -> list:
+    """The last two arguments exist so evaluate.py can test their effect."""
+    league = json.loads((ROOT / "data" / f"league-{year}.json").read_text(encoding="utf-8"))
+    info = {t["school"]: t for t in raw(year, "teams.json")}
+    penalties = {s: p * penalty_factor for s, p in league["penalty"].items()}
+    teams, skills = fit_all(games, year, penalties, talent_weight)
+    tendencies = fit_tendencies(games, teams, league)["effects"]
+    scale = league["scale"]
+
+    def z(value, name):
+        return round(float(value) / scale[name], 2) if scale[name] > 0.005 else 0.0
+
+    # an event that is bad for the offense: fewer is good for the offense, more is good for the defense
+    sign = {s: -1 if s in BAD_FOR_OFFENSE else 1 for s in SKILLS}
+    built = []
+    for i, name in enumerate(teams):
+        if name == FCS:
+            continue
+        pass_log_odds = logit(league["rates"]["pass"]) + tendencies["passing"][i]
+        built.append({
+            "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+            "name": name,
+            "abbr": info[name]["abbreviation"],
+            "conference": info[name]["conference"],
+            "color": info[name]["color"] or "#000000",
+            "altColor": info[name]["alternateColor"] or "#FFFFFF",
+            "tendencies": {
+                "passRate": round(float(1 / (1 + np.exp(-pass_log_odds))), 3),
+                "pace": z(tendencies["pace"][i], "pace"),
+                "aggression": z(tendencies["aggression"][i], "aggression"),
+            },
+            "offense": {s: z(sign[s] * skills[s]["offense"][i], s) for s in SKILLS},
+            "defense": {s: z(-sign[s] * skills[s]["defense"][i], s) for s in SKILLS},
+            "specialTeams": {"kicking": z(tendencies["kicking"][i], "kicking"),
+                             "range": z(tendencies["range"][i], "range"),
+                             "punting": z(tendencies["punting"][i], "punting")},
+            "homeField": 1,
+        })
+    return built
+
+
+def write(teams: list, path: Path, year: int) -> None:
+    """The season is stored so the engine pairs the file with that season's league data."""
+    lines = ",\n".join("    " + json.dumps(t, ensure_ascii=False) for t in teams)
+    path.write_text(f'{{\n  "season": {year},\n  "teams": [\n' + lines + "\n  ]\n}\n", encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("year", type=int)
+    args = parser.parse_args()
+
+    teams = build(args.year, load_games(args.year))
+    path = ROOT / "data" / "teams" / f"fbs-{args.year}.json"
+    write(teams, path, args.year)
+    print(f"Wrote {len(teams)} teams -> {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

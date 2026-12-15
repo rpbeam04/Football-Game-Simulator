@@ -1,0 +1,129 @@
+"""
+How good are the predictions? For each week, ratings are rebuilt from earlier
+games only, then that week is simulated and compared with the real results.
+Betting lines are used as a second yardstick, never as an input.
+
+Usage: python scripts/evaluate.py 2026 [--first-week 7] [--talent 0] [--penalty 2]
+"""
+import argparse
+import json
+import statistics
+import subprocess
+
+import numpy as np
+
+from build_teams import build, write
+from playdata import ROOT, load_games, raw
+
+
+def results_and_lines(year: int) -> list:
+    """Played FBS games with a final score and a closing line."""
+    fbs = {t["school"] for t in raw(year, "teams.json")}
+    neutral = {g["id"] for kind in ("regular", "postseason") for g in raw(year, f"games_{kind}.json")
+               if g.get("neutralSite")}
+    rows = []
+    for kind in ("regular", "postseason"):
+        for game in raw(year, f"lines_{kind}.json"):
+            spreads = [line["spread"] for line in game["lines"] if line.get("spread") is not None]
+            if spreads and game["homeScore"] is not None and {game["homeTeam"], game["awayTeam"]} <= fbs:
+                rows.append({
+                    "id": game["id"], "home": game["homeTeam"], "away": game["awayTeam"],
+                    "week": game["week"] if kind == "regular" else 100 + game["week"],
+                    "neutralSite": game["id"] in neutral,
+                    "actual": game["homeScore"] - game["awayScore"],
+                    "line": -statistics.median(spreads),
+                })
+    return rows
+
+
+def slope(x, y) -> float:
+    """y = slope * x: 1.0 means the gaps between teams are the right size."""
+    x, y = np.array(x), np.array(y)
+    return float(x @ y / (x @ x))
+
+
+def rms(values) -> float:
+    return float(np.sqrt(np.mean(np.square(values))))
+
+
+def report(rows: list) -> None:
+    mean = np.array([r["mean"] for r in rows])
+    actual = np.array([r["actual"] for r in rows])
+    line = np.array([r["line"] for r in rows])
+    win = np.array([r["homeWin"] for r in rows])
+    won = (actual > 0).astype(float)
+
+    print(f"\n{len(rows)} games predicted from earlier games only")
+    print(f"  points missed by (rms):   model {rms(actual - mean):.2f}   betting line {rms(actual - line):.2f}")
+    print(f"  winners picked:           model {np.mean((mean > 0) == (actual > 0)):.1%}   "
+          f"betting line {np.mean((line > 0) == (actual > 0)):.1%}")
+    print(f"  model vs line (rms):      {rms(mean - line):.2f}")
+    print(f"  gap size (1.0 = right):   actual per model point {slope(mean, actual):.2f}   "
+          f"line per model point {slope(mean, line):.2f}")
+    print(f"  spread of results:        real misses {np.std(actual - mean):.1f}   "
+          f"simulated games {np.mean([r['sd'] for r in rows]):.1f}")
+    print(f"  win probability error (Brier, lower is better): {np.mean((win - won) ** 2):.3f}")
+
+    print("  favorite's win chance: predicted vs real")
+    favorite = np.maximum(win, 1 - win)
+    favorite_won = np.where(win >= 0.5, won, 1 - won)
+    for low, high in [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.01)]:
+        group = (favorite >= low) & (favorite < high)
+        if group.any():
+            print(f"    {low:.0%}-{min(high, 1):.0%}: {group.sum():3} games, predicted "
+                  f"{favorite[group].mean():.0%}, won {favorite_won[group].mean():.0%}")
+
+
+def season_records(rows: list) -> None:
+    """
+    Are teams' win totals as surprising as the simulation says they should be?
+    Each team's (actual wins - expected wins) is divided by the simulated
+    standard deviation. Above 1.0 means real records vary more than simulated ones.
+    """
+    teams = {}
+    for r in rows:
+        for name, p, won in ((r["home"], r["homeWin"], r["actual"] > 0), (r["away"], 1 - r["homeWin"], r["actual"] < 0)):
+            teams.setdefault(name, []).append((p, won))
+    scores = np.array([
+        (sum(won for _, won in games) - sum(p for p, _ in games)) / np.sqrt(sum(p * (1 - p) for p, _ in games))
+        for games in teams.values() if len(games) >= 4
+    ])
+    print(f"  team records over these weeks: surprise {np.sqrt(np.mean(scores ** 2)):.2f} (1.0 = right), "
+          f"{np.mean(np.abs(scores) > 2):.0%} of teams beyond 2 standard deviations (about 5% expected)")
+
+
+def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int) -> list:
+    folder = ROOT / "data" / "eval"
+    folder.mkdir(exist_ok=True)
+    games = load_games(year)
+    rows = [r for r in results_and_lines(year) if r["week"] >= first_week]
+
+    jobs = []
+    for week in sorted({r["week"] for r in rows}):
+        path = folder / f"teams_week{week}.json"
+        write(build(year, [g for g in games if g["week"] < week], talent, penalty), path, year)
+        jobs += [{**r, "teamsFile": str(path)} for r in rows if r["week"] == week]
+
+    payload = {"season": year, "jobs": jobs, "simulations": simulations}
+    (folder / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
+    subprocess.run(["node", "scripts/predict.ts", "data/eval/jobs.json", "data/eval/predictions.json"],
+                   cwd=ROOT, check=True)
+    predicted = {p["id"]: p for p in json.loads((folder / "predictions.json").read_text(encoding="utf-8"))}
+    return [{**r, **predicted[r["id"]]} for r in rows]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("year", type=int)
+    parser.add_argument("--first-week", type=int, default=7)
+    parser.add_argument("--talent", type=float, default=1.0, help="0 removes the roster talent starting point")
+    parser.add_argument("--penalty", type=float, default=1.0, help="multiplies how hard ratings are pulled to average")
+    parser.add_argument("--simulations", type=int, default=1000)
+    args = parser.parse_args()
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations)
+    report(rows)
+    season_records(rows)
+
+
+if __name__ == "__main__":
+    main()

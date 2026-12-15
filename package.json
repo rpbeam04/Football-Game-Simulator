@@ -1,0 +1,23 @@
+{
+  "name": "football-game-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "sim": "node src/cli/main.ts sim",
+    "batch": "node src/cli/main.ts batch",
+    "matrix": "node src/cli/main.ts matrix",
+    "validate": "node src/cli/main.ts validate",
+    "season": "node scripts/season.ts",
+    "teams": "node src/cli/main.ts teams",
+    "test": "node --test \"tests/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}

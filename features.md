@@ -1,0 +1,80 @@
+# College Football Dynasty Simulation Engine — Feature Roadmap
+
+A phased, implementation-ordered roadmap for building a mathematically grounded, mobile-friendly College Football Dynasty Simulation Engine hosted via GitHub.
+
+---
+
+## Code Standards and Best Practices
+
+1. All code should be as simplified as possible to ensure maximum readability for a human working on this project.
+2. Code should be written modularly to allow features to be written individually in a drag and drop fashion. The logic and UI should have no codependence at all.
+3. CFBD API is capped. Store all requested data to avoid duplicate requests. Ensure request breadth to reduce request count. Data should be loaded into the engine as a configuration, and no engine logic should ever use the API.
+4. When using non-Python languagaes for simulation speed or the UI, apply these principles.
+
+## Phase 1: Core Math & Simulation Engine (MVP)
+* **Seeded Random Number Generator (PRNG):** Deterministic random seeds allowing exact game or season replays for debugging and sharing wild upsets.
+* **FBS Team & Conference Data Schema:** Clean JSON dataset defining ~136 FBS programs with conference affiliations, stadium home-field values, program prestige, and baseline offense/defense/special-teams ratings.
+* **Kalman Filter Team Rating System:**
+  * Dual-state tracking per team: Estimated Team Strength ($\mu_t$) and Rating Uncertainty ($\sigma_t^2$).
+  * Observable starting uncertainty priors ($\sigma_0^2$) derived from blue-chip recruiting ratios, returning production, and coaching continuity—making established powerhouses naturally resistant to overreaction while allowing roster-overhauled teams to adjust rapidly.
+  * Weekly Kalman Gain updates using opponent-adjusted efficiency and Huber-capped margins to prevent rating ballooning.
+* **Hybrid Two-Speed Game Simulator:**
+  * **Drive-Level Engine (Background Games):** Fast possession-based state machine (~11–13 drives per team) resolving drives into Touchdowns, Field Goals, Punts, Turnovers, or Turnover on Downs for instant full-season simulations.
+  * **Play-by-Play Markov Engine (Featured/Watched Games):** Snap-by-snap simulation tracking `Quarter`, `Clock`, `FieldPosition`, and `DownAndDistance` calibrated to realistic FBS averages (~5.6 yards/play, ~60% completion rate, ~6% sack rate, ~1.8% turnover rate).
+    * **Markov-model:** Determine action (run, pass, punt, field goal) using probability tree from real data
+    * **Yardage Distribution:** Play by play distribution of random yardage is real life accurate and dependant on both offensive and defensive data.
+    * **Save play by play data:** Simple stats and play descriptions (e.g. QB #12 pass complete for 8 yards. Touchdown Alabama!)
+    * **Situational dependent data:** Probabilities change based on game situation (distance to end zone, time, quarter, scoring margin, etc) based on real life data looking at play by play data trends.
+  * **Simplified Clock & Tempo Modes:** Automated game-script tempo states (*Normal*, *Hurry-Up/Two-Minute*, *Chew Clock*, *Kneel Down*) plus high-leverage penalties (*False Start*, *Offensive Holding*, *Defensive Offsides*, *Pass Interference*) and situational fourth-down decision logic.
+* **Season Scheduler & Postseason Structure:**
+  * Automated conference and non-conference schedule generator.
+  * Conference championship matchups with tiebreaker logic (head-to-head, conference record, point differential).
+  * 12-team College Football Playoff (CFP) selection, seeding, and bracket resolution alongside traditional bowl games (including postseason opt-out/coaching-change variance adjustments).
+
+---
+
+## Phase 2: Mobile-First GUI & GitHub Hosting
+* **Client-Side Web App Architecture:** Lightweight static web app (TypeScript/React or HTML/JS + Tailwind CSS) hosted on GitHub Pages for zero-cost, instant mobile browser execution.
+* **Overall UI Theme/Design:** UI should be designed to be simple and clean. White, black, and team colors as backgrounds for scorebugs, stats, etc. Use tables for viewing statistics. Have placeholders to include team logos in appropriate places. Should be phone and tablet/desktop friendly (so vertical and horizontally scalable).
+* **Save State Management:** Automatic browser `localStorage` persistence plus single-click `.json` export/import so dynasties can be backed up or moved between devices.
+* **Mobile Dynasty Dashboard:**
+  * Thumb-friendly Weekly Scoreboard with upset alerts and spread overperformance indicators.
+  * Dynamic Top 25 Polls (AP/Coaches-style human poll + pure model power rankings) and Conference Standings.
+  * Season Simulation Controls (*Sim Next Play*, *Sim Drive*, *Sim Game*, *Sim Week*, *Sim Full Season*).
+* **Interactive Game Center & Box Scores:**
+  * Full drive charts (`plays, yards, time of possession, result`) and scrollable play-by-play logs for featured games.
+  * Live Win Probability chart highlighting key turning points and high-leverage plays.
+  * Top-down statistical box scores attributing team yardage and touchdowns to key roster archetypes (QB1, RB1, WR1, WR2, Edge/LB1) for awards and stat tracking.
+
+---
+
+## Phase 3: Multi-Season Continuity & Offseason Loop
+* **Roster Lifecycle & Attrition:** Annual class progression (Seniors graduate, top underclassmen declare early for the NFL Draft based on ratings and production).
+* **Recruiting & Transfer Portal Engine:**
+  * Offseason recruiting class generation weighted by Program Prestige, trailing win-loss record, conference tier, and NIL/facilities rating.
+  * Transfer portal window redistributing breakout G6 players and buried blue-chip backups, directly feeding into next season's starting Kalman priors ($\mu_0, \sigma_0^2$).
+* **Coaching Carousel & Shock Triggers:**
+  * Automated firing of underperforming coaches and poaching of breakout coaches by bigger programs.
+  * Mid-season or postseason coaching-change and QB-injury shock triggers that spike a team's Kalman uncertainty ($\sigma_t^2$) so the model rapidly re-learns their true strength.
+* **Historical Dynasty Ledger:** Persistent multi-year archive tracking past national champions, Heisman winners, conference titles, coach records, and all-time upset logs.
+
+---
+
+## Phase 4: Broadcasting Allocation & Storytelling Engine
+* **TV Network Draft & Broadcast Windows:**
+  * Weekly network selection draft assigning matchups to broadcast tiers (*National 3:30 PM*, *Primetime 7:30 PM*, *Late-Night After Dark*, *Conference Network*, *Streaming*) based on combined team rankings, rivalry status, and market draw.
+  * Subtle atmospheric modifiers for primetime/night environments (e.g., amplified home-field crowd noise and false-start probability).
+* **Automated Storyline & News Feed Generator:**
+  * Rule-based narrative triggers detecting breakout underdog runs, coach hot-seat pressure, turnover-heavy collapses, and win-probability miracles.
+  * Weekly recap headlines and end-of-season award narratives (Heisman Trophy, Coach of the Year, Cinderella Team).
+  * Record books, records being broken, team, conference, national
+
+---
+
+## Phase 5: "Play God" Commissioner Mode
+* **Pre-Game & Season-Level Overrides:**
+  * Manual editor to tweak any team's offensive/defensive rating, prestige, NIL tier, or Kalman uncertainty before or during a season.
+  * Custom conference realignment editor and manual CFP bracket seeding override.
+* **Live In-Game Intervention Controls:**
+  * Ability to pause any play-by-play game and inject real-time conditions: weather shifts (heavy wind, rain, snow), momentum swings, crowd-noise penalties, or coach aggression sliders.
+* **Custom Storyline Injector:** Built-in dynasty journal and headline creator allowing you to write and pin custom narratives, rivalries, or scandals directly into the league news feed.
