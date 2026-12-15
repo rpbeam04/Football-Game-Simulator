@@ -27,6 +27,7 @@ export function statLines(decimals = 0): [string, (s: TeamStats) => string][] {
     ["Penalties-yards", (s) => `${n(s.penalties)}-${n(s.penaltyYards)}`],
     ["Punts", (s) => n(s.punts)],
     ["Field goals", (s) => `${n(s.fieldGoalsMade)}-${n(s.fieldGoalsAttempted)}`],
+    ["Avg. field position", (s) => (s.drives ? `Own ${(s.startYards / s.drives).toFixed(1)}` : "-")],
     ["Possession", (s) => formatClock(Math.round(s.possessionSeconds))],
   ];
 }

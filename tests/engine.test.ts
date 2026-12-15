@@ -165,3 +165,20 @@ test("no timeout is called on the last play of a half", () => {
     }
   }
 });
+
+test("field position is measured where each drive starts", () => {
+  const snap = (type: string, offense: number, yardsToGoal: number, quarter = 1) =>
+    ({ type, offense, yardsToGoal, quarter, score: [0, 0], penalty: null, result: "gain", yards: 0, seconds: 0, touchdown: null });
+  const events = [
+    snap("kickoff", 0, 65),
+    snap("rush", 0, 75), // starts at own 25
+    snap("punt", 0, 70),
+    snap("rush", 1, 60), // starts at own 40
+    snap("kickoff", 0, 65),
+    snap("rush", 0, 65), // starts at own 35
+    snap("rush", 0, 25, 5), // overtime: own 75
+    snap("rush", 0, 25, 6), // the same team again, a new period
+  ] as unknown as Parameters<typeof boxScore>[0];
+  const [first, second] = boxScore(events);
+  assert.deepEqual([first.drives, first.startYards, second.drives, second.startYards], [4, 210, 1, 40]);
+});

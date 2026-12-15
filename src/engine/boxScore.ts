@@ -29,11 +29,15 @@ export interface TeamStats {
   fieldGoalsMade: number;
   fieldGoalsAttempted: number;
   possessionSeconds: number;
+  drives: number;
+  /** where those drives began, in yards from the team's own goal line, added up */
+  startYards: number;
 }
 
 export function boxScore(events: PlayEvent[]): [TeamStats, TeamStats] {
   const stats: [TeamStats, TeamStats] = [emptyStats(), emptyStats()];
   let score: [number, number] = [0, 0];
+  let drive = ""; // who has the ball, and in which overtime period
 
   for (const e of events) {
     for (const side of [0, 1] as Side[]) {
@@ -45,6 +49,16 @@ export function boxScore(events: PlayEvent[]): [TeamStats, TeamStats] {
     if (e.type === "periodEnd") continue;
 
     const team = stats[e.offense];
+    // a drive begins with the first snap after a kickoff or a change of possession
+    if (e.type === "kickoff") drive = "";
+    else if (e.type !== "extraPoint" && e.type !== "twoPoint") {
+      const current = `${e.offense}:${Math.max(e.quarter - 4, 0)}`;
+      if (current !== drive) {
+        team.drives += 1;
+        team.startYards += 100 - e.yardsToGoal;
+        drive = current;
+      }
+    }
     team.possessionSeconds += e.seconds;
     if (e.penalty) {
       stats[e.penalty.on].penalties += 1;
@@ -103,5 +117,6 @@ function emptyStats(): TeamStats {
     sacks: 0, sackYards: 0, fumblesLost: 0, turnovers: 0,
     firstDowns: 0, thirdDowns: 0, thirdDownConversions: 0, fourthDowns: 0, fourthDownConversions: 0,
     punts: 0, penalties: 0, penaltyYards: 0, fieldGoalsMade: 0, fieldGoalsAttempted: 0, possessionSeconds: 0,
+    drives: 0, startYards: 0,
   };
 }
