@@ -2,6 +2,7 @@
 import type { Config, Team } from "../engine/types.ts";
 import { card, h, logo } from "./dom.ts";
 import { showGame } from "./gameView.ts";
+import { showRatings, type RatingsFile } from "./ratingsView.ts";
 import { showSeries } from "./seriesView.ts";
 import { textSizeButtons } from "./textSize.ts";
 
@@ -12,6 +13,7 @@ const app = document.getElementById("app")!;
 document.querySelector("header")!.append(textSizeButtons());
 let config: Config;
 let teams: Team[];
+let ratings: RatingsFile;
 /** remembered while the page is open */
 const setup = { home: "texas", away: "boise-state", neutralSite: false, live: false, many: false, games: 1000, seed: "" };
 let stopCurrent = () => {};
@@ -31,6 +33,7 @@ function menu(): void {
       { className: "menu" },
       h("h1", {}, "Main menu"),
       item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
+      item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
       item("Season", "Coming soon"),
       item("Dynasty", "Coming soon"),
     ),
@@ -124,17 +127,20 @@ function route(): void {
   app.replaceChildren();
   if (location.hash === "#/game") setupScreen();
   else if (location.hash === "#/play") play();
+  else if (location.hash === "#/ratings") showRatings(app, teams, ratings);
   else menu();
   window.scrollTo(0, 0);
 }
 
 try {
-  const [league, tuning, file] = await Promise.all([
+  const [league, tuning, file, rated] = await Promise.all([
     fetchJson(`data/league-${SEASON}.json`),
     fetchJson("data/tuning.json"),
     fetchJson(`data/teams/fbs-${SEASON}.json`),
+    fetchJson(`data/ratings-${SEASON}.json`),
   ]);
   config = { league, tuning };
+  ratings = rated;
   teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
   window.addEventListener("hashchange", route);
   route();

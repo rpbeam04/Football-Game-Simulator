@@ -91,3 +91,9 @@ details summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
   .tiles { grid-template-columns: repeat(4, 1fr); }
   .tile b { font-size: min(1.5rem, 3.4vw); }
 }
+
+.ratings { font-size: 1rem; }
+.ratings th:nth-child(2), .ratings td:nth-child(2) { text-align: left; width: 100%; white-space: normal; }
+.ratings td:first-child, .ratings th:first-child { width: 3rem; }
+.ratings .team { display: flex; align-items: center; gap: 0.625rem; }
+.ratings small { display: block; color: var(--muted); font-size: 0.8125rem; }

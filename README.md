@@ -4,7 +4,7 @@ A college football dynasty simulation engine driven by real data from the
 [CollegeFootballData API](https://collegefootballdata.com). The goal is a
 phone-friendly web app on GitHub Pages; see [features.md](features.md).
 
-**Current state:** Phase 1, a naive play-by-play game model with a terminal front end.
+**Current state:** a play-by-play game model fitted to real data, with a terminal front end and a phone-friendly web app (single games, series and power ratings).
 
 ## Quick start
 
@@ -71,3 +71,5 @@ npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
 ```
 
 No framework or bundler: TypeScript compiles to browser modules in `dist/`.
+The build also simulates the power ratings page (a few minutes). It does this again
+only when the engine, team data or game count has changed.

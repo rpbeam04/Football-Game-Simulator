@@ -150,6 +150,15 @@ Those figures are from the first four penalties; see `evaluate.py` for current o
 
 League averages still come from each whole season.
 
+## Power ratings
+
+`src/engine/powerRatings.ts` rates each team as its expected margin against an
+average team (the mean of every rating and tendency) on a neutral field, found by
+simulating 4,000 games each with shared seeds. `scripts/build_web.ts` runs it for
+the website, and skips it while the engine, team data and game count are unchanged.
+These are model ratings from plays, not records: a team can win more than they
+suggest (Utah in 2026 was 13-0 with about +11).
+
 ## Season records
 
 `node scripts/season.ts <year>` and the last line of `evaluate.py` check whether
