@@ -6,6 +6,7 @@ import { describePlay, formatClock, periodName, situation } from "../text/descri
 import { deservesPause } from "../text/pacing.ts";
 import { scoringPlays, statLines } from "../text/stats.ts";
 import { card, h, logo, table, teamColor, textOn } from "./dom.ts";
+import { driveView } from "./driveView.ts";
 import { liveControls } from "./liveControls.ts";
 
 const EXTRA_PAUSE_MILLISECONDS = 1000;
@@ -98,10 +99,16 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     timer = undefined;
   }
 
+  /** Once the game is over the plays are read by drive. */
+  const byDrive = () => driveView(events, teams, (e) => playRow(e, false));
+  let liveFeed: HTMLElement | undefined;
+
   function finish(): void {
     stop();
-    while (shown < events.length) feed.prepend(playRow(events[shown++], false));
+    shown = events.length;
     controls?.remove();
+    liveFeed?.replaceWith(card("Play by play", byDrive()));
+    liveFeed = undefined;
     draw();
   }
 
@@ -135,13 +142,14 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
       }, live.milliseconds() + (beat ? EXTRA_PAUSE_MILLISECONDS : 0));
     }
     controls = live.element;
-    root.append(note, scorebug, controls, card("Play by play", feed), stats);
+    liveFeed = card("Play by play", feed);
+    root.append(note, scorebug, controls, liveFeed, stats);
     draw();
     schedule();
   } else {
-    const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), feed);
+    const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), byDrive());
     root.append(note, scorebug, stats, all);
-    while (shown < events.length) feed.append(playRow(events[shown++], false));
+    shown = events.length;
     draw();
   }
   return stop;

@@ -1,4 +1,5 @@
 /** Team statistics derived purely from the list of play events. */
+import { drives } from "./drives.ts";
 import type { PlayEvent, Side } from "./types.ts";
 
 export interface TeamStats {
@@ -37,7 +38,6 @@ export interface TeamStats {
 export function boxScore(events: PlayEvent[]): [TeamStats, TeamStats] {
   const stats: [TeamStats, TeamStats] = [emptyStats(), emptyStats()];
   let score: [number, number] = [0, 0];
-  let drive = ""; // who has the ball, and in which overtime period
 
   for (const e of events) {
     for (const side of [0, 1] as Side[]) {
@@ -49,16 +49,6 @@ export function boxScore(events: PlayEvent[]): [TeamStats, TeamStats] {
     if (e.type === "periodEnd") continue;
 
     const team = stats[e.offense];
-    // a drive begins with the first snap after a kickoff or a change of possession
-    if (e.type === "kickoff") drive = "";
-    else if (e.type !== "extraPoint" && e.type !== "twoPoint") {
-      const current = `${e.offense}:${Math.max(e.quarter - 4, 0)}`;
-      if (current !== drive) {
-        team.drives += 1;
-        team.startYards += 100 - e.yardsToGoal;
-        drive = current;
-      }
-    }
     team.possessionSeconds += e.seconds;
     if (e.penalty) {
       stats[e.penalty.on].penalties += 1;
@@ -105,6 +95,11 @@ export function boxScore(events: PlayEvent[]): [TeamStats, TeamStats] {
       team.fourthDowns += 1;
       if (converted) team.fourthDownConversions += 1;
     }
+  }
+  for (const { offense, snaps } of drives(events)) {
+    if (snaps.length === 0) continue;
+    stats[offense].drives += 1;
+    stats[offense].startYards += 100 - snaps[0].yardsToGoal;
   }
   return stats;
 }
