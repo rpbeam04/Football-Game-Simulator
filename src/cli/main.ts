@@ -1,10 +1,14 @@
 /** Terminal front end. All simulation logic lives in ../engine. */
 import { parseArgs } from "node:util";
-import { findTeam, loadConfig, loadTeams, seasonOf } from "../data/load.ts";
+import { findTeam, loadConfig, loadFcsProfile, loadTeams, seasonOf } from "../data/load.ts";
+import { loadSeasonData, teamsById } from "../data/season.ts";
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { simulateSeries } from "../engine/series.ts";
 import { SKILLS, type Ratings, type Team } from "../engine/types.ts";
+import { realFormat2026 } from "../season/format.ts";
+import { createSeason, simulateSeason } from "../season/season.ts";
+import { seasonReport } from "./seasonReport.ts";
 import { periodName } from "../text/describe.ts";
 import { lineScore, playByPlay, scoringSummary, statTable, table } from "./format.ts";
 
@@ -13,6 +17,7 @@ const HELP = `Usage (away team first, like "AWAY at HOME"):
   npm run batch    -- <away> <home> [-n 1000] [--seed N] [--neutral] many games, averaged
   npm run matrix   -- [-n 200]                                       every team vs every team
   npm run validate -- [-n 4000]                                      sim averages vs real FBS
+  npm run playseason -- [--seed N] --teams data/teams/fbs-2026.json   a whole season and playoff
   npm run teams
 Add --teams <file.json> to use another team file, e.g. --teams data/teams/fbs-2026.json`;
 
@@ -87,6 +92,16 @@ function matrix(teams: Team[]): void {
   console.log(table([header, ...rows]));
 }
 
+/** The real schedule and alignment, simulated start to finish. */
+function playSeason(): void {
+  const year = seasonOf(flags.teams);
+  const data = loadSeasonData(year);
+  const format = realFormat2026(data.schedule);
+  const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
+  const season = simulateSeason(createSeason(format, data.alignment, year, seed), format, teams, config);
+  console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);
+}
+
 /** Two perfectly average teams should look like the real league. */
 function validate(): void {
   const zero = Object.fromEntries(SKILLS.map((skill) => [skill, 0])) as Ratings;
@@ -96,6 +111,7 @@ function validate(): void {
     offense: zero,
     defense: zero,
     specialTeams: { kicking: 0, range: 0, punting: 0 },
+    discipline: { offense: 0, defense: 0 },
     homeField: 1,
   };
   const games = count(4000);
@@ -129,6 +145,7 @@ try {
   else if (command === "batch") playMany(teams);
   else if (command === "matrix") matrix(teams);
   else if (command === "validate") validate();
+  else if (command === "season") playSeason();
   else if (command === "teams") {
     console.log(table([["id", "abbr", "name", "style"], ...teams.map((t) => [t.id, t.abbr, t.name, t.style ?? t.conference])]));
   } else console.log(HELP);

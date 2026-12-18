@@ -15,6 +15,7 @@ npm run teams                          # the 12 test teams
 npm run sim -- skyline granite         # one game: away, then home
 npm run sim -- forge midland --pbp --seed 7
 npm run batch -- ironclad tumbleweed   # 1000 games, win % and average box score
+npm run playseason -- --teams data/teams/fbs-2026.json --seed 7   # the real 2026 schedule, titles and playoff
 npm run matrix                         # every team against every team
 npm run validate                       # sim averages vs real FBS averages
 npm run sim -- "ohio state" michigan --teams data/teams/fbs-2026.json
@@ -41,6 +42,7 @@ python -m venv .venv
 .venv\Scripts\python scripts\cfbd_fetch.py 2026 --weeks 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15   # cached
 .venv\Scripts\python scripts\calibrate.py 2026                   # -> data/league-2026.json
 .venv\Scripts\python scripts\build_teams.py 2026                 # -> data/teams/fbs-2026.json
+.venv\Scripts\python scripts\build_season.py 2026                # -> data/seasons/2026.json (alignment and schedule)
 .venv\Scripts\python scripts\build_teams.py 2026 --no-talent      # -> fbs-2026-no-talent.json, for the web ratings toggle
 .venv\Scripts\python scripts\evaluate.py 2026                    # how good are the predictions?
 ```
@@ -56,6 +58,7 @@ fetch step before the last three commands. `--force` re-downloads.
 | Path | What is in it |
 |---|---|
 | `src/engine/` | The simulation. Pure TypeScript: no files, network or console |
+| `src/season/` | Seasons: schedule, standings, rankings and postseason, each swappable. Pure TypeScript |
 | `src/text/` | Play descriptions, shared by any front end |
 | `src/data/` | Loads JSON config from disk |
 | `src/cli/` | Terminal front end |

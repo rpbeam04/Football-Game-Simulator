@@ -33,6 +33,8 @@ export interface Team {
   defense: Ratings;
   /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
   specialTeams: { kicking: number; range: number; punting: number };
+  /** z-scores for penalties committed as the offense and as the defense; positive = fewer flags */
+  discipline: { offense: number; defense: number };
   /** multiplier on the league's home advantage: 1 = average, 0 = none */
   homeField: number;
 }
@@ -70,7 +72,7 @@ export interface League {
     extraPoint: number;
   };
   /** how much one rating point is worth: log-odds, except punting and range (yards) and pace (seconds) */
-  scale: Record<Skill | "kicking" | "range" | "punting" | "pace" | "aggression", number>;
+  scale: Record<Skill | "kicking" | "range" | "punting" | "pace" | "aggression" | "discipline", number>;
   /** log-odds the home offense gains (and the visiting offense loses) on each question */
   homeEdge: Record<Skill, number>;
   yards: {

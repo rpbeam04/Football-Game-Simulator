@@ -83,16 +83,17 @@ def logistic_ridge(x, y, penalty: float, free: int = 4, offset=0.0) -> np.ndarra
     return weights
 
 
-def choose_penalty(x, y, week) -> int:
+def choose_penalty(x, y, week, offset=None, free: int = 4) -> int:
     """The penalty whose ratings best predict weeks they were not fitted on."""
+    offset = np.zeros(len(y)) if offset is None else offset
     losses = np.zeros(len(PENALTIES))
     for start, end in zip(SPLIT_WEEKS, SPLIT_WEEKS[1:] + [10_000]):
         train, test = week < start, (week >= start) & (week < end)
         if not train.any() or not test.any():
             continue
         for i, penalty in enumerate(PENALTIES):
-            weights = logistic_ridge(x[train], y[train], penalty)
-            p = 1 / (1 + np.exp(-(x[test] @ weights)))
+            weights = logistic_ridge(x[train], y[train], penalty, free, offset[train])
+            p = 1 / (1 + np.exp(-(x[test] @ weights + offset[test])))
             losses[i] -= np.sum(y[test] * np.log(p) + (1 - y[test]) * np.log(1 - p))
     if not losses.any():
         raise SystemExit("Choosing penalties needs plays from before and after week " + str(SPLIT_WEEKS[0]))

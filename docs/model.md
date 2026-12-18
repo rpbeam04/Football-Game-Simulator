@@ -42,6 +42,14 @@ start more. Yardage near a goal line is half the distance, and a half cannot end
 on a defensive penalty. Only accepted penalties are counted, and real plays they
 replaced are left out of the ratings.
 
+Each team also has two `discipline` ratings (`scripts/discipline.py`): how often it draws
+flags as the offense (false start, holding, offensive interference and personal fouls) and as the
+defense (offside, defensive interference and personal fouls). Every chance for a flag is compared
+with the league rate for that chance, and the team's difference is shrunk toward zero by the amount
+that best predicts later weeks. That amount is large: flag habits barely carry from game to game, so
+most teams stay near average and the offense spread (0.11 in log-odds) is twice the defense's (0.05).
+The engine moves the league rate for each flag by the rating of the team that would commit it.
+
 Other penalties (delay of game, illegal formation, defensive holding and more)
 are not simulated. For the five that are, the 2026 check gives 4.14 penalties for
 37.3 yards per team, against 4.20 and 38.8 in real games.
@@ -160,6 +168,38 @@ The website page has a toggle for roster talent: with it off, the ratings come f
 `build_teams.py --no-talent` (the talent starting point set to zero, nothing else changed).
 These come from plays, not records, so a team's wins can run ahead of its rating.
 
+## Seasons
+
+`src/season/` plays a whole season. A season is plain JSON (`SeasonState`), so
+saving it is trivial and a dynasty can be a loop over seasons with offseason steps
+between them. Each way a season can differ is a separate piece, joined in a
+`SeasonFormat` (`src/season/format.ts`):
+
+| Piece | What it is | Now |
+|---|---|---|
+| Alignment | Conferences, divisions, and how each fills its title game | Real 2026, from `data/seasons/2026.json` |
+| Schedule | A function that returns the regular-season games | The real schedule; a generator can replace it |
+| Standings | Orders one conference from its games | Conference win %, then head to head, then margin, then a seeded draw |
+| Ranking | Orders every team | Win %, then average margin per game |
+| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, then the 12-team playoff |
+
+A season steps through one stage per week of the regular season, then the
+postseason stages. Games are simulated with the seed `<season seed>:<game id>`.
+
+- The 127 real FCS opponents keep their names, but all play with one combined FCS
+  rating fitted from the FBS-vs-FCS plays (`fcs` in the team file).
+- Conference championship games are not in the schedule; they are played between whoever
+  finishes first. Ten conferences have one (top two, or the Sun Belt's division winners).
+- The playoff takes the five highest-ranked conference champions and the seven highest-ranked
+  others, seeded by ranking. Seeds 5-12 play a first round on the higher seed's campus. The
+  quarterfinals (Fiesta, Cotton, Peach, Rose) and semifinals (Orange, Sugar) follow the
+  2026-27 sites; which seed plays in which quarterfinal bowl is a placeholder.
+- Real scores are ignored: every game is simulated, though the ratings were fitted from the
+  same season.
+
+Not built: bowl games for everyone else, real tiebreaker lists, a schedule generator,
+polls, and game and broadcast slotting.
+
 ## Season records
 
 `node scripts/season.ts <year>` and the last line of `evaluate.py` check whether
@@ -180,6 +220,10 @@ In rough order of how much they are likely to matter:
 3. Blocked kicks, onside kicks, fakes.
 4. Individual players: no QB/RB/WR names or injuries yet.
 5. Weather, momentum, coaching personalities beyond fourth-down aggression.
+6. Situational team skill the play ratings miss. In 2026 Utah went 12-0 against FBS teams where the model
+   expected 8.1 wins: they converted 51% of third downs against an expected 42%, and opponents converted 33% of
+   fourth downs against an expected 46%. First check whether such over-performance carries from early to late
+   in a season; if it does, fit it as a rating.
 
 ## Known simplifications
 

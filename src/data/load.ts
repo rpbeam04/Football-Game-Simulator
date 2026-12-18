@@ -29,6 +29,14 @@ export function loadTeams(path: string = DEFAULT_TEAMS): Team[] {
   return teams;
 }
 
+/** The combined FCS team, whose ratings every FCS opponent plays with. */
+export function loadFcsProfile(path: string = DEFAULT_TEAMS): Team {
+  const fcs: Team | undefined = readJson(path).fcs;
+  if (!fcs) throw new Error(`${path} has no FCS team. Run scripts/build_teams.py again.`);
+  validateTeam(fcs);
+  return fcs;
+}
+
 /** Find a team by id, abbreviation or name (case-insensitive). */
 export function findTeam(teams: Team[], query: string): Team {
   const q = query.toLowerCase();
@@ -47,6 +55,7 @@ function validateTeam(team: Team): void {
     offense: SKILLS,
     defense: SKILLS,
     specialTeams: ["kicking", "range", "punting"],
+    discipline: ["offense", "defense"],
   } as const;
   for (const [group, keys] of Object.entries(groups)) {
     const values = team[group as keyof typeof groups] as unknown as Record<string, unknown> | undefined;

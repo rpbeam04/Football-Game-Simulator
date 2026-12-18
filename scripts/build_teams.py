@@ -15,7 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-from fit import BAD_FOR_OFFENSE, FCS, SKILLS, fit_all
+from discipline import fit_discipline
+from fit import BAD_FOR_OFFENSE, SKILLS, fit_all
 from playdata import ROOT, load_games, raw
 from tendencies import fit_tendencies, logit
 
@@ -27,6 +28,7 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
     penalties = {s: p * penalty_factor for s, p in league["penalty"].items()}
     teams, skills = fit_all(games, year, penalties, talent_weight)
     tendencies = fit_tendencies(games, teams, league)["effects"]
+    flags = fit_discipline(games, teams, league)
     scale = league["scale"]
 
     def z(value, name):
@@ -36,16 +38,14 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
     sign = {s: -1 if s in BAD_FOR_OFFENSE else 1 for s in SKILLS}
     built = []
     for i, name in enumerate(teams):
-        if name == FCS:
-            continue
         pass_log_odds = logit(league["rates"]["pass"]) + tendencies["passing"][i]
         built.append({
             "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
             "name": name,
-            "abbr": info[name]["abbreviation"],
-            "conference": info[name]["conference"],
-            "color": info[name]["color"] or "#000000",
-            "altColor": info[name]["alternateColor"] or "#FFFFFF",
+            "abbr": info[name]["abbreviation"] if name in info else "FCS",
+            "conference": info[name]["conference"] if name in info else "FCS",
+            "color": (info[name]["color"] if name in info else None) or "#000000",
+            "altColor": (info[name]["alternateColor"] if name in info else None) or "#FFFFFF",
             "tendencies": {
                 "passRate": round(float(1 / (1 + np.exp(-pass_log_odds))), 3),
                 "pace": z(tendencies["pace"][i], "pace"),
@@ -56,15 +56,22 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
             "specialTeams": {"kicking": z(tendencies["kicking"][i], "kicking"),
                              "range": z(tendencies["range"][i], "range"),
                              "punting": z(tendencies["punting"][i], "punting")},
+            # fewer flags than average is positive, like every other rating
+            "discipline": {side: z(-flags[side][i], "discipline") for side in ("offense", "defense")},
             "homeField": 1,
         })
     return built
 
 
 def write(teams: list, path: Path, year: int) -> None:
-    """The season is stored so the engine pairs the file with that season's league data."""
-    lines = ",\n".join("    " + json.dumps(t, ensure_ascii=False) for t in teams)
-    path.write_text(f'{{\n  "season": {year},\n  "teams": [\n' + lines + "\n  ]\n}\n", encoding="utf-8")
+    """
+    The season is stored so the engine pairs the file with that season's league data.
+    The combined FCS team is kept apart from the FBS list: every FCS opponent plays with its ratings.
+    """
+    fcs = next(t for t in teams if t["id"] == "fcs")
+    lines = ",\n".join("    " + json.dumps(t, ensure_ascii=False) for t in teams if t is not fcs)
+    path.write_text(f'{{\n  "season": {year},\n  "fcs": {json.dumps(fcs, ensure_ascii=False)},\n  "teams": [\n'
+                    + lines + "\n  ]\n}\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -76,7 +83,7 @@ def main() -> None:
     teams = build(args.year, load_games(args.year), talent_weight=0.0 if args.no_talent else 1.0)
     path = ROOT / "data" / "teams" / f"fbs-{args.year}{'-no-talent' if args.no_talent else ''}.json"
     write(teams, path, args.year)
-    print(f"Wrote {len(teams)} teams -> {path.relative_to(ROOT)}")
+    print(f"Wrote {len(teams) - 1} teams -> {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ import numpy as np
 from scipy import sparse
 
 from clock_tables import clock_tables
+from discipline import fit_discipline
 from fit import BAD_FOR_OFFENSE, SKILLS, fit_all, logistic_ridge
 from playdata import (COMPLETION, FIELD_GOAL, PASS_EXPLOSIVE, PASS_GAIN, PUNT, ROOM_TO_RUN, ROOT, RUSH,
                       RUSH_EXPLOSIVE, RUSH_GAIN, extra_point, load_games, misspotted_punt,
@@ -260,6 +261,9 @@ def main():
               f"home {fitted['home']:+.3f}  penalty {fitted['penalty']}")
 
     league["scale"] |= fit_tendencies(games, teams, league)["scale"]
+    print("Fitting how often each team draws flags...")
+    flags = fit_discipline(games, teams, league)
+    league["scale"]["discipline"] = round(float(np.concatenate([e[rated] for e in flags.values()]).std()), 4)
 
     (ROOT / "data" / f"league-{args.year}.json").write_text(json.dumps(league, separators=(",", ":")), encoding="utf-8")
     print(f"Calibrated from {len(games)} games -> data/league-{args.year}.json")

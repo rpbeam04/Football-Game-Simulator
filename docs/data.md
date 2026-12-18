@@ -9,8 +9,8 @@ Only `scripts/cfbd_fetch.py` calls the API. Responses are cached in
 |---|---|
 | `/plays` | league averages in `data/league-<year>.json` (`calibrate.py`) and team ratings (`fit.py`) |
 | `/talent` | the starting point for each team's ratings |
-| `/games` | neutral sites and game weeks |
-| `/teams/fbs` | names, abbreviations, conferences, colors |
+| `/games` | neutral sites and game weeks, and the real schedule in `data/seasons/<year>.json` (`build_season.py`) |
+| `/teams/fbs` | names, abbreviations, conferences and divisions, colors |
 | `/lines` | grading predictions only (`evaluate.py`); never an input |
 
 `build_teams.py` turns these into `data/teams/fbs-<year>.json`. See
@@ -22,7 +22,7 @@ SP+ and season stat totals were tried and are no longer used.
 
 | Need | Endpoint (client method) |
 |---|---|
-| Real schedules and results, for rating updates and testing | `get_games` |
+| Real results, for rating updates and testing | `get_games` |
 | Stadiums and home-field strength | `get_venues` |
 | Better preseason priors: returning production | `get_returning_production` |
 | Recruiting and transfer portal | `get_team_recruiting_rankings`, `get_recruits`, `get_transfer_portal` |

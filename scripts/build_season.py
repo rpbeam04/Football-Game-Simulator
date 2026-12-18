@@ -1,0 +1,80 @@
+"""
+Build the real season setup from cached CFBD files: data/seasons/<year>.json.
+Makes no API calls. It holds the conference alignment and the regular-season
+schedule. Conference championship games are left out, because the engine plays
+them between whichever teams earn them.
+
+Usage: python scripts/build_season.py 2026
+"""
+import argparse
+import json
+import re
+
+from playdata import ROOT, raw
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def is_championship(game: dict) -> bool:
+    return game["week"] >= 14 and (game["notes"] or "").endswith("Championship")
+
+
+def build(year: int) -> dict:
+    teams = raw(year, "teams.json")
+    fbs = {t["school"] for t in teams}
+    games = raw(year, "games_regular.json")
+    with_title_game = {g["homeConference"] for g in games if is_championship(g)}
+
+    conferences, independents = [], []
+    for name in sorted({t["conference"] for t in teams}):
+        members = sorted((t for t in teams if t["conference"] == name), key=lambda t: t["school"])
+        if name == "FBS Independents":
+            independents = [slug(t["school"]) for t in members]
+            continue
+        divisions = {}
+        for t in members:
+            if t["division"]:
+                divisions.setdefault(t["division"], []).append(slug(t["school"]))
+        championship = None
+        if name in with_title_game:
+            championship = "divisionWinners" if divisions else "topTwo"
+        conferences.append({"id": slug(name), "name": name, "teams": [slug(t["school"]) for t in members],
+                            "divisions": divisions or None, "championship": championship})
+
+    def team_id(name: str) -> str:
+        return slug(name) if name in fbs else "fcs-" + slug(name)
+
+    fcs = {}
+    schedule = []
+    for g in sorted(games, key=lambda g: (g["week"], g["startDate"], g["id"])):
+        if is_championship(g):
+            continue
+        for side in ("home", "away"):
+            if g[f"{side}Team"] not in fbs:
+                fcs[team_id(g[f"{side}Team"])] = g[f"{side}Team"]
+        schedule.append({"id": str(g["id"]), "stage": f"week-{g['week']}",
+                         "home": team_id(g["homeTeam"]), "away": team_id(g["awayTeam"]),
+                         "neutral": bool(g["neutralSite"]), "conference": bool(g["conferenceGame"])})
+    return {"season": year, "conferences": conferences, "independents": independents,
+            "fcs": [{"id": i, "name": n} for i, n in sorted(fcs.items())], "schedule": schedule}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("year", type=int)
+    year = parser.parse_args().year
+    data = build(year)
+    path = ROOT / "data" / "seasons" / f"{year}.json"
+    path.parent.mkdir(exist_ok=True)
+    lines = ",\n".join("    " + json.dumps(g) for g in data["schedule"])
+    head = {k: v for k, v in data.items() if k != "schedule"}
+    text = json.dumps(head, ensure_ascii=False)[:-1] + ',\n  "schedule": [\n' + lines + "\n  ]\n}\n"
+    path.write_text(text, encoding="utf-8")
+    print(f"Wrote {len(data['conferences'])} conferences, {len(data['schedule'])} games, "
+          f"{len(data['fcs'])} FCS opponents -> {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -35,6 +35,7 @@ export function averageTeam(teams: Team[]): Team {
       range: mean((t) => t.specialTeams.range),
       punting: mean((t) => t.specialTeams.punting),
     },
+    discipline: { offense: mean((t) => t.discipline.offense), defense: mean((t) => t.discipline.defense) },
     homeField: 1,
   };
 }

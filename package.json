@@ -11,6 +11,7 @@
     "batch": "node src/cli/main.ts batch",
     "matrix": "node src/cli/main.ts matrix",
     "validate": "node src/cli/main.ts validate",
+    "playseason": "node src/cli/main.ts season",
     "season": "node scripts/season.ts",
     "teams": "node src/cli/main.ts teams",
     "test": "node --test \"tests/*.test.ts\"",
