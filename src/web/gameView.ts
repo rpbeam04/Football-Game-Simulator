@@ -15,6 +15,8 @@ export interface GameSettings {
   neutralSite: boolean;
   seed: string;
   live: boolean;
+  /** poll places to show before the names, [home, away] */
+  ranks?: [number | undefined, number | undefined];
 }
 
 /** Returns a function that stops the live feed. */
@@ -44,6 +46,11 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     );
   }
 
+  const place = (side: 0 | 1) => {
+    const rank = settings.ranks?.[side];
+    return rank !== undefined && rank <= 25 ? `#${rank} ` : "";
+  };
+
   /** The score, and the situation about to be played. */
   function drawScorebug(): void {
     const last = events[shown - 1];
@@ -56,7 +63,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
         "div",
         { className: "team", style: `background:${color};color:${textOn(color)}` },
         logo(teams[side]),
-        h("span", { className: "name" }, `${teams[side].name}${hasBall ? " ●" : ""}`),
+        h("span", { className: "name" }, `${place(side)}${teams[side].name}${hasBall ? " ●" : ""}`),
         h("span", { className: "score" }, String(score[side])),
       );
     };

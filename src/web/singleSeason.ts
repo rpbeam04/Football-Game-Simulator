@@ -31,7 +31,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
   const { season } = session;
   const first = setup.data.alignment.conferences[0];
   const ui: Ui = {
-    tab: "games", stage: 0, filter: "all", poll: 0, conference: first.id, statsMode: "national",
+    tab: "games", stage: 0, filter: "all", poll: null, conference: first.id, statsMode: "national",
     category: "scoringOffense", team: first.teams[0], showAll: false, watch: new Set(),
   };
   let cancelled = false;
@@ -72,6 +72,12 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx));
   }
 
+  /** The poll places the teams held going into the game. */
+  function ranksOf(game: ScheduledGame | GameRecord): [number | undefined, number | undefined] {
+    const ranks = ranksBefore(session, "round" in game ? game.round : season.played);
+    return [ranks.get(game.home), ranks.get(game.away)];
+  }
+
   /** A finished game, replayed from its seed: the same game, with its stats and plays. */
   function open(game: ScheduledGame | GameRecord): void {
     stopLive();
@@ -82,7 +88,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       view,
     );
     stopLive = showGame(view, [session.teams.get(game.home)!, session.teams.get(game.away)!], session.config, {
-      neutralSite: game.neutral, seed: gameSeed(season, game), live: false,
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game),
     });
   }
 
@@ -93,7 +99,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       const next = h("button", { className: "primary" }, place < of ? "Next game" : "Finish the week");
       body.replaceChildren(h("p", { className: "muted" }, `${stage}: watching game ${place} of ${of}`), next, view);
       stopLive = showGame(view, [session.teams.get(game.home)!, session.teams.get(game.away)!], session.config, {
-        neutralSite: game.neutral, seed: gameSeed(season, game), live: true,
+        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game),
       });
       next.onclick = () => {
         stopLive();
@@ -116,6 +122,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     ui.watch.clear();
     playStage(session);
     ui.stage = index;
+    ui.poll = null;
     busy = false;
     redraw();
   }
@@ -134,6 +141,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     }
     if (cancelled) return;
     busy = false;
+    ui.poll = null;
     ui.stage = session.stages.length - 1;
     redraw();
   }

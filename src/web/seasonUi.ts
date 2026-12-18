@@ -11,7 +11,8 @@ export interface Ui {
   /** "all", "top25" or a conference id */
   filter: string;
   /** which poll the polls tab shows */
-  poll: number;
+  /** null follows the latest poll */
+  poll: number | null;
   conference: string;
   statsMode: "national" | "conference" | "team";
   category: string;
