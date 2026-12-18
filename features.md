@@ -26,6 +26,7 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **Bracket layout:** The playoff tab lists each round in a column. Lay it out like a real bracket: each game lined up with the games that feed it, with connecting lines, and the champion at the end.
 * **Big 12 bias:** Big 12 teams look badly underrated in the season results (titles, playoff berths and top 25 places). Find the cause (ratings, talent prior, poll or the schedule) and fix it, checking many-season results by conference against real records.
 * **Rankings on the game scorebug:** In season mode, show each team's poll ranking next to its name on the game view's scorebug (live and replayed games), as the games list already does.
+* **Poll week default:** The Polls tab opens on the preseason poll. It should open on the latest poll and move to the new one when a week is played.
 
 ---
 
