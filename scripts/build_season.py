@@ -1,7 +1,7 @@
 """
 Build the real season setup from cached CFBD files: data/seasons/<year>.json.
-Makes no API calls. It holds the conference alignment and the regular-season
-schedule. Conference championship games are left out, because the engine plays
+Makes no API calls. It holds the conference alignment, each team's roster talent
+(a z-score, the ranking model's starting point) and the regular-season schedule. Conference championship games are left out, because the engine plays
 them between whichever teams earn them.
 
 Usage: python scripts/build_season.py 2026
@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 
+from fit import talent_scores, team_list
 from playdata import ROOT, raw
 
 
@@ -57,7 +58,9 @@ def build(year: int) -> dict:
         schedule.append({"id": str(g["id"]), "stage": f"week-{g['week']}",
                          "home": team_id(g["homeTeam"]), "away": team_id(g["awayTeam"]),
                          "neutral": bool(g["neutralSite"]), "conference": bool(g["conferenceGame"])})
-    return {"season": year, "conferences": conferences, "independents": independents,
+    names = team_list(year)
+    talent = {slug(n): round(float(z), 3) for n, z in zip(names, talent_scores(year, names)) if n in fbs}
+    return {"season": year, "conferences": conferences, "independents": independents, "talent": talent,
             "fcs": [{"id": i, "name": n} for i, n in sorted(fcs.items())], "schedule": schedule}
 
 

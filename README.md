@@ -29,6 +29,7 @@ The same seed and matchup always replay the same game.
 npm install          # TypeScript, for type checking only
 npm run typecheck
 npm test
+node scripts/rankcheck.ts 2026   # the AP poll model (with and without head to head) replayed on real results, vs the real polls
 node scripts/shape.ts 2026   # drives and game script, sim vs real (needs play-by-play)
 npm run season -- 2026 200    # every game n times: stat and record spreads, sim vs real
 ```
@@ -42,7 +43,8 @@ python -m venv .venv
 .venv\Scripts\python scripts\cfbd_fetch.py 2026 --weeks 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15   # cached
 .venv\Scripts\python scripts\calibrate.py 2026                   # -> data/league-2026.json
 .venv\Scripts\python scripts\build_teams.py 2026                 # -> data/teams/fbs-2026.json
-.venv\Scripts\python scripts\build_season.py 2026                # -> data/seasons/2026.json (alignment and schedule)
+.venv\Scripts\python scripts\build_season.py 2026                # -> data/seasons/2026.json (alignment, talent, schedule)
+.venv\Scripts\python scripts\fit_ranking.py                       # -> data/ranking.json (the AP poll model; needs the cached polls)
 .venv\Scripts\python scripts\build_teams.py 2026 --no-talent      # -> fbs-2026-no-talent.json, for the web ratings toggle
 .venv\Scripts\python scripts\evaluate.py 2026                    # how good are the predictions?
 ```
@@ -75,5 +77,6 @@ npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
 ```
 
 No framework or bundler: TypeScript compiles to browser modules in `dist/`.
+The Season page (beta) simulates a whole season in the browser.
 The build also simulates the power ratings page, with and without roster talent (several minutes). It does this again
 only when the engine, team data or game count has changed.

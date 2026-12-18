@@ -3,7 +3,7 @@
  * standings, ranking, postseason), so a new one can reuse any of the parts.
  */
 import { conferenceChampionships, playoffStages, type PlayoffBowls } from "./postseason.ts";
-import { naiveRanking } from "./rankings.ts";
+import { apRanking, type ApParams } from "./rankings.ts";
 import { naiveStandings } from "./standings.ts";
 import type { ScheduleSource, ScheduledGame, SeasonFormat } from "./types.ts";
 
@@ -17,12 +17,12 @@ export const BOWLS_2026: PlayoffBowls = {
   final: "National Championship",
 };
 
-/** The real 2026 structure, played from a given schedule. */
-export function realFormat2026(schedule: ScheduledGame[]): SeasonFormat {
+/** The real 2026 structure, played from a given schedule and ranked like the AP poll. */
+export function realFormat2026(schedule: ScheduledGame[], ranking: ApParams): SeasonFormat {
   return {
     schedule: fixedSchedule(schedule),
     standings: naiveStandings,
-    ranking: naiveRanking,
+    ranking: apRanking(ranking),
     postseason: [conferenceChampionships, ...playoffStages(BOWLS_2026)],
   };
 }

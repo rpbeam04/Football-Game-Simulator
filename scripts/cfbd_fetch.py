@@ -47,10 +47,14 @@ def main() -> None:
         plays = cfbd.PlaysApi(client)
         betting = cfbd.BettingApi(client)
         schedule = cfbd.GamesApi(client)
+        polls = cfbd.RankingsApi(client)
 
         # One call each returns every FBS team.
         fetch(out / "teams.json", teams.get_fbs_teams_with_http_info, force, year=year)
         fetch(out / "talent.json", teams.get_talent_with_http_info, force, year=year)
+
+        # Every weekly poll of the season in one call. Used to fit the ranking model (fit_ranking.py).
+        fetch(out / "rankings.json", polls.get_rankings_with_http_info, force, year=year)
 
         # Schedule and results, plus betting lines (only used to grade predictions).
         for season_type in ("regular", "postseason"):

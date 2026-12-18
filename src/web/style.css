@@ -97,3 +97,9 @@ details summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
 .ratings td:first-child, .ratings th:first-child { width: 3rem; }
 .ratings .team { display: flex; align-items: center; gap: 0.625rem; }
 .ratings small { display: block; color: var(--muted); font-size: 0.8125rem; }
+
+.games { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.games li { padding: 0.375rem 0; border-bottom: 1px solid var(--line); }
+.games small { display: block; color: var(--muted); font-size: 0.8125rem; }
+.games .won { font-weight: 700; }
+h3 { font-size: 0.875rem; margin: 0.5rem 0 0.25rem; color: var(--muted); }

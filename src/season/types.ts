@@ -38,6 +38,19 @@ export interface GameRecord extends ScheduledGame {
   /** [home, away] */
   score: [number, number];
   winner: string;
+  /** which stage played it, counting from 0; the poll before it is polls[round] */
+  round: number;
+}
+
+/** A season's setup, as stored in data/seasons/<year>.json. */
+export interface SeasonData {
+  season: number;
+  alignment: Alignment;
+  /** FCS opponents on the schedule, by real name */
+  fcs: { id: string; name: string }[];
+  /** roster talent as a z-score by FBS team id: the ranking model's starting point */
+  talent: Record<string, number>;
+  schedule: ScheduledGame[];
 }
 
 export interface SeasonState {
@@ -45,7 +58,10 @@ export interface SeasonState {
   seed: string;
   alignment: Alignment;
   schedule: ScheduledGame[];
+  talent: Record<string, number>;
   records: GameRecord[];
+  /** every poll so far, each all FBS teams best first. polls[0] is the preseason poll; polls[k] comes before stage k */
+  polls: string[][];
   /** how many stages have been played */
   played: number;
 }
@@ -54,6 +70,8 @@ export interface SeasonState {
 export interface Stage {
   id: string;
   name: string;
+  /** whether a new poll comes out after this stage */
+  poll: boolean;
   /** who plays, given everything played so far */
   games: (season: SeasonState, format: SeasonFormat) => ScheduledGame[];
 }
@@ -64,8 +82,18 @@ export type ScheduleSource = (alignment: Alignment, seed: string) => ScheduledGa
 /** One conference's teams from first to last, from the conference games played. */
 export type StandingsRule = (records: GameRecord[], conference: Conference, seed: string) => string[];
 
-/** Every team from best to worst, from the games played. */
-export type RankingRule = (records: GameRecord[], teams: string[]) => string[];
+export interface RankingInput {
+  /** games played so far, in order */
+  records: GameRecord[];
+  /** every FBS team */
+  teams: string[];
+  talent: Record<string, number>;
+  /** the polls so far, best first; history[k] came before stage k */
+  history: string[][];
+}
+
+/** Every FBS team from best to worst, for the poll that comes next. */
+export type RankingRule = (input: RankingInput) => string[];
 
 export interface SeasonFormat {
   schedule: ScheduleSource;

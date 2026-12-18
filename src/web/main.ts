@@ -3,6 +3,7 @@ import type { Config, Team } from "../engine/types.ts";
 import { card, h, logo } from "./dom.ts";
 import { showGame } from "./gameView.ts";
 import { showRatings, type RatingsFile } from "./ratingsView.ts";
+import { showSeason } from "./seasonView.ts";
 import { showSeries } from "./seriesView.ts";
 import { textSizeButtons } from "./textSize.ts";
 
@@ -14,6 +15,7 @@ document.querySelector("header")!.append(textSizeButtons());
 let config: Config;
 let teams: Team[];
 let ratings: RatingsFile;
+let fcsProfile: Team;
 /** remembered while the page is open */
 const setup = { home: "texas", away: "boise-state", neutralSite: false, live: false, many: false, games: 1000, seed: "" };
 let stopCurrent = () => {};
@@ -34,7 +36,7 @@ function menu(): void {
       h("h1", {}, "Main menu"),
       item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
       item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
-      item("Season", "Coming soon"),
+      item("Season (beta)", "Beta: the real 2026 schedule, conference titles and playoff, simulated", () => (location.hash = "#/season")),
       item("Dynasty", "Coming soon"),
     ),
   );
@@ -121,6 +123,34 @@ function play(): void {
     : showGame(view, [home, away], config, { neutralSite: setup.neutralSite, seed, live: setup.live });
 }
 
+/** The setup file is fetched on first use, so the menu loads without it. */
+function season(): void {
+  app.append(h("p", { className: "muted" }, "Loading…"));
+  let cancelled = false;
+  let stop = () => {};
+  stopCurrent = () => {
+    cancelled = true;
+    stop();
+  };
+  Promise.all([fetchJson(`data/seasons/${SEASON}.json`), fetchJson("data/ranking.json")]).then(
+    ([file, ranking]) => {
+      if (cancelled) return;
+      app.replaceChildren();
+      const data = {
+        season: file.season,
+        alignment: { conferences: file.conferences, independents: file.independents },
+        fcs: file.fcs,
+        talent: file.talent,
+        schedule: file.schedule,
+      };
+      stop = showSeason(app, { teams, fcsProfile, data, config, ranking });
+    },
+    (error: Error) => {
+      if (!cancelled) app.textContent = `${error.message}. Check your connection and reload.`;
+    },
+  );
+}
+
 function route(): void {
   stopCurrent();
   stopCurrent = () => {};
@@ -128,6 +158,7 @@ function route(): void {
   if (location.hash === "#/game") setupScreen();
   else if (location.hash === "#/play") play();
   else if (location.hash === "#/ratings") showRatings(app, teams, ratings);
+  else if (location.hash === "#/season") season();
   else menu();
   window.scrollTo(0, 0);
 }
@@ -142,6 +173,7 @@ try {
   config = { league, tuning };
   ratings = rated;
   teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
+  fcsProfile = file.fcs;
   window.addEventListener("hashchange", route);
   route();
 } catch (error) {

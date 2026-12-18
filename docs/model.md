@@ -180,11 +180,48 @@ between them. Each way a season can differ is a separate piece, joined in a
 | Alignment | Conferences, divisions, and how each fills its title game | Real 2026, from `data/seasons/2026.json` |
 | Schedule | A function that returns the regular-season games | The real schedule; a generator can replace it |
 | Standings | Orders one conference from its games | Conference win %, then head to head, then margin, then a seeded draw |
-| Ranking | Orders every team | Win %, then average margin per game |
-| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, then the 12-team playoff |
+| Ranking | Makes a poll of every team from the games so far and the polls before it | A model of the AP poll: see below |
+| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, then the 12-team playoff, seeded from the latest poll |
 
 A season steps through one stage per week of the regular season, then the
 postseason stages. Games are simulated with the seed `<season seed>:<game id>`.
+A poll is made before the season and after every regular-season week and the
+conference championships, and kept in the season (`polls`).
+
+### The poll
+
+`scripts/fit_ranking.py` fits a model of the AP poll to the real weekly AP top 25s
+of 2025 and 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team's score is
+
+```
+score = talent weight x roster talent + (1 - talent weight) x results + last poll's position
+talent weight = h / (h + games played)     (h = 2.9: talent counts 75% after 1 game, 33% after 6, 20% after 12)
+results = win %, strength of schedule (opponents' win %), margin, the latest game,
+          wins over teams ranked at the time, losses to teams that were not
+```
+
+The preseason poll is roster talent alone. Last week's position carries a lot of
+weight, because voters move teams slowly: a win barely moves a ranked team and a
+loss drops it. The last three results terms were added because each one improved
+predictions of a season the fit had not seen, with the same sign in both seasons.
+The weights are fitted with a ranking likelihood (Plackett-Luce).
+
+A head-to-head rule is applied after the scores, and is not part of the fit: when two teams
+that played each other are ranked next to each other, the winner goes first if the loser's
+record is no better (the same record, or the lower-ranked team's is better). It repeats until
+no neighbors need swapping. It barely moves the numbers below (rank error 5.71 to 5.67 places in
+2026, 4.76 to 4.73 in 2025) because real polls rarely break it, but it keeps simulated polls from
+ranking a team behind one it beat.
+
+`node scripts/rankcheck.ts 2026` replays the real results through it, the model
+seeing only its own earlier polls. It gets 16 to 22 of the real top 25 right
+(about 20 on average; 16 in the preseason from talent alone), 7 to 10 of the top 10,
+and is off by about 5 places on average. Fitted on one season and tested on the
+other, it scores about the same as on the season it was fitted to.
+
+The playoff is seeded from this poll. The real playoff uses a selection committee, whose
+rankings differ from the AP; that is a separate ranking to build. The AP poll is never an
+input to a game, only to who is chosen for the playoff.
 
 - The 127 real FCS opponents keep their names, but all play with one combined FCS
   rating fitted from the FBS-vs-FCS plays (`fcs` in the team file).
@@ -197,7 +234,10 @@ postseason stages. Games are simulated with the seed `<season seed>:<game id>`.
 - Real scores are ignored: every game is simulated, though the ratings were fitted from the
   same season.
 
-Not built: bowl games for everyone else, real tiebreaker lists, a schedule generator,
+The web app's Season page (marked beta) plays one season in a worker and shows the playoff,
+conference championships, the top 25, conference standings and any team's schedule.
+
+Not built: a selection committee ranking for the playoff, bowl games for everyone else, real tiebreaker lists, a schedule generator,
 polls, and game and broadcast slotting.
 
 ## Season records

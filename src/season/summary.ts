@@ -1,0 +1,33 @@
+/** Numbers any front end shows about a season in progress or finished. */
+import type { Conference, GameRecord, SeasonFormat, SeasonState } from "./types.ts";
+
+export const isRegular = (r: GameRecord) => r.stage.startsWith("week-");
+export const beforePlayoff = (r: GameRecord) => !r.stage.startsWith("cfp-");
+
+export function record(records: GameRecord[], team: string): { wins: number; losses: number } {
+  const games = records.filter((r) => r.home === team || r.away === team);
+  const wins = games.filter((r) => r.winner === team).length;
+  return { wins, losses: games.length - wins };
+}
+
+const text = ({ wins, losses }: { wins: number; losses: number }) => `${wins}-${losses}`;
+
+/** A conference from first to last, with conference and regular-season records. */
+export function conferenceTable(season: SeasonState, format: SeasonFormat, conference: Conference) {
+  const regular = season.records.filter(isRegular);
+  const order = format.standings(regular, conference, season.seed);
+  return order.map((team) => ({
+    team,
+    conference: text(record(regular.filter((r) => r.conference), team)),
+    overall: text(record(regular, team)),
+  }));
+}
+
+/** The latest poll's top teams with their records. Before the playoff this is the poll that seeds it. */
+export function topOfPoll(season: SeasonState, count = 25) {
+  const records = season.records.filter(beforePlayoff);
+  return season.polls.at(-1)!.slice(0, count).map((team, i) => ({ rank: i + 1, team, record: text(record(records, team)) }));
+}
+
+/** The champion once the final has been played. */
+export const champion = (season: SeasonState) => season.records.find((r) => r.stage === "cfp-final")?.winner;

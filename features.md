@@ -15,6 +15,7 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **UI accessibility:** Text is currently too small to read comfortably. Larger base text and small labels, support for the device text-size setting and pinch zoom, good contrast on team colors, and comfortable tap targets.
 * **Field position effects on plays:** Fitted from data, next to team ratings.
 * **Down and distance effects on plays:** The same method; together these should close the excess punts.
+* **Selection committee ranking:** The playoff is seeded from the AP-style poll; the real committee ranks differently (it can be fitted to the real committee rankings the same way).
 * **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the playoff bowls are already in.
 * **Real conference tiebreakers:** Replace the naive standings rule with each conference's official procedure.
 * **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
