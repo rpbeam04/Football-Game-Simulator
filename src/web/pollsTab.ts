@@ -25,11 +25,11 @@ export function pollsTab(ctx: Ctx): HTMLElement {
   const played = records.filter((r) => r.round < index);
   const lastWeek = records.filter((r) => r.round === index - 1);
 
-  const move = (team: string, place: number) => {
+  const move = (team: string, place: number): string | HTMLElement => {
     if (index === 0) return "";
     const was = earlier.get(team);
-    if (was === undefined) return "new";
-    return was === place ? "-" : was > place ? `▲${was - place}` : `▼${place - was}`;
+    if (was === undefined || was === place) return was === undefined ? "new" : "-";
+    return h("span", { className: `change ${was > place ? "up" : "down"}` }, was > place ? `▲${was - place}` : `▼${place - was}`);
   };
   const rows = poll.slice(0, 25).map((team, i) => {
     const { wins, losses } = record(played, team);

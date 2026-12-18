@@ -43,9 +43,11 @@ export function card(title: string | null, ...children: Child[]): HTMLElement {
 }
 
 /** The first row is the header. */
-export function table(rows: (string | number)[][]): HTMLElement {
+export type Cell = string | number | HTMLElement;
+
+export function table(rows: Cell[][]): HTMLElement {
   const [head, ...body] = rows;
-  const line = (cells: (string | number)[], tag: "th" | "td") => h("tr", {}, ...cells.map((c) => h(tag, {}, String(c))));
+  const line = (cells: Cell[], tag: "th" | "td") => h("tr", {}, ...cells.map((c) => h(tag, {}, typeof c === "object" ? c : String(c))));
   return h(
     "div",
     { className: "scroll" },
