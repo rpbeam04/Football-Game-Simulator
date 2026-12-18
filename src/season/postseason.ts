@@ -1,6 +1,6 @@
 /** The conference championship stage and the 12-team College Football Playoff stages. */
 import { championshipTeams } from "./standings.ts";
-import type { GameRecord, ScheduledGame, SeasonState, Stage } from "./types.ts";
+import type { GameRecord, ScheduledGame, SeasonFormat, SeasonState, Stage } from "./types.ts";
 
 export const regularRecords = (records: GameRecord[]) => records.filter((r) => r.stage.startsWith("week-"));
 
@@ -19,6 +19,16 @@ export const conferenceChampionships: Stage = {
   },
 };
 
+const playedChampions = (season: SeasonState) => season.records.filter((r) => r.stage === "championships").map((r) => r.winner);
+
+/** Before the championship games: whoever leads each conference that has one. */
+export function projectedChampions(season: SeasonState, format: SeasonFormat): string[] {
+  const played = regularRecords(season.records);
+  return season.alignment.conferences.flatMap((conference) =>
+    championshipTeams(conference, format.standings(played, conference, season.seed)).slice(0, 1),
+  );
+}
+
 export interface Playoff {
   /** seed 1 first */
   seeds: string[];
@@ -30,14 +40,22 @@ export interface Playoff {
  * championships: the five highest-ranked conference champions get in, the
  * highest-ranked others fill the rest, and everyone is seeded by ranking.
  */
-export function playoffField(season: SeasonState, size = 12, automatic = 5): Playoff {
+export function playoffField(season: SeasonState, size = 12, automatic = 5, champions = playedChampions(season)): Playoff {
   const ranked = season.polls.at(-1)!;
-  const champions = season.records.filter((r) => r.stage === "championships").map((r) => r.winner);
   const byRank = (a: string, b: string) => ranked.indexOf(a) - ranked.indexOf(b);
   const auto = [...champions].sort(byRank).slice(0, automatic);
   const atLarge = ranked.filter((t) => !auto.includes(t)).slice(0, size - auto.length);
   return { seeds: [...auto, ...atLarge].sort(byRank), champions };
 }
+
+/** The bracket: seeds 5-12 play the first round; 1 meets the 8/9 winner, 2 the 7/10, 3 the 6/11 and 4 the 5/12. */
+export const FIRST_ROUND = [[5, 12], [6, 11], [7, 10], [8, 9]];
+export const QUARTERFINALS = [[1, "8v9"], [2, "7v10"], [3, "6v11"], [4, "5v12"]] as const;
+/** Semifinal 1 is the 1/8/9 side against the 4/5/12 side; semifinal 2 is 2/7/10 against 3/6/11. */
+export const SEMIFINALS = [[1, 4], [2, 3]];
+export const firstId = (high: number, low: number) => `cfp-first-${high}v${low}`;
+export const quarterId = (seed: number) => `cfp-quarter-${seed}`;
+export const semiId = (n: number) => `cfp-semi-${n}`;
 
 export interface PlayoffBowls {
   quarterfinals: string[];
@@ -54,12 +72,8 @@ export function playoffStages(bowls: PlayoffBowls): Stage[] {
     return { id, stage, home, away, neutral, conference: false, label };
   };
 
-  // the bracket: 1 meets the 8/9 winner, 2 the 7/10, 3 the 6/11 and 4 the 5/12
-  const first = [[5, 12], [6, 11], [7, 10], [8, 9]];
-  const quarters = [[1, "8v9"], [2, "7v10"], [3, "6v11"], [4, "5v12"]] as const;
-  const firstId = (high: number, low: number) => `cfp-first-${high}v${low}`;
-  const quarterId = (seed: number) => `cfp-quarter-${seed}`;
-  const semiId = (n: number) => `cfp-semi-${n}`;
+  const first = FIRST_ROUND;
+  const quarters = QUARTERFINALS;
 
   return [
     {
@@ -91,7 +105,7 @@ export function playoffStages(bowls: PlayoffBowls): Stage[] {
       name: "Playoff semifinals",
       games: (season) => {
         const order = seeds(season);
-        return [[1, 4], [2, 3]].map(([a, b], i) =>
+        return SEMIFINALS.map(([a, b], i) =>
           game("cfp-semifinals", semiId(i + 1), winner(season, quarterId(a)), winner(season, quarterId(b)), order, bowls.semifinals[i]),
         );
       },

@@ -77,6 +77,7 @@ npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
 ```
 
 No framework or bundler: TypeScript compiles to browser modules in `dist/`.
-The Season page (beta) simulates a whole season in the browser.
+The Season page (beta) plays one season (straight through, or week by week with games to watch live) or many
+seasons (title and top 25 odds, average conference records), in the browser.
 The build also simulates the power ratings page, with and without roster talent (several minutes). It does this again
 only when the engine, team data or game count has changed.

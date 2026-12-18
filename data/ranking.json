@@ -4,15 +4,14 @@
     2026
   ],
   "poll": "AP Top 25",
-  "talent": 2.0824,
-  "win": 17.5136,
-  "sos": 4.4186,
-  "winBySos": -1.5442,
-  "margin": 0.4673,
-  "previous": 8.7962,
-  "fcsWinPct": 0.0,
-  "rankedWins": 0.9647,
-  "badLosses": -1.2806,
-  "lastMargin": 0.6292,
-  "h": 2.9447
+  "talent": 1.9065,
+  "win": 19.4902,
+  "schedule": 1.9425,
+  "margin": 0.5761,
+  "previous": 9.0576,
+  "fcsTalent": -1.051,
+  "rankedWins": 0.589,
+  "badLosses": -1.0329,
+  "lastMargin": 0.6835,
+  "h": 3.0774
 }

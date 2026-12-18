@@ -1,0 +1,147 @@
+/** One season: simulated to the end, or week by week with games to watch. */
+import { gameSeed } from "../season/season.ts";
+import type { GameRecord, ScheduledGame } from "../season/types.ts";
+import { champion } from "../season/summary.ts";
+import { bracketTab } from "./bracketTab.ts";
+import { h } from "./dom.ts";
+import { gamesTab, sortGames } from "./gamesTab.ts";
+import { showGame } from "./gameView.ts";
+import { pollsTab } from "./pollsTab.ts";
+import { standingsTab } from "./standingsTab.ts";
+import { statsTab } from "./statsTab.ts";
+import { type SeasonSetup, isFinished, newSession, nextStage, playStage, ranksBefore, sleep, teamName } from "./seasonSession.ts";
+import type { Ctx, Tab, Ui } from "./seasonUi.ts";
+
+const TABS: [Tab, string, (ctx: Ctx) => HTMLElement][] = [
+  ["games", "Games", gamesTab],
+  ["polls", "Polls", pollsTab],
+  ["standings", "Standings", standingsTab],
+  ["stats", "Stats", statsTab],
+  ["bracket", "Playoff", bracketTab],
+];
+
+export interface SingleOptions {
+  seed: string;
+  weekly: boolean;
+}
+
+/** Returns a function that stops anything still running. */
+export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options: SingleOptions, exit: () => void): () => void {
+  const session = newSession(setup, options.seed);
+  const { season } = session;
+  const first = setup.data.alignment.conferences[0];
+  const ui: Ui = {
+    tab: "games", stage: 0, filter: "all", poll: 0, conference: first.id, statsMode: "national",
+    category: "scoringOffense", team: first.teams[0], showAll: false, watch: new Set(),
+  };
+  let cancelled = false;
+  let busy = false;
+  let stopLive = () => {};
+
+  const head = h("div", { className: "seasonhead" });
+  const tabs = h("div", { className: "tabs" });
+  const body = h("div");
+  const ctx: Ctx = { session, ui, weekly: options.weekly, redraw, open };
+  root.append(head, tabs, body);
+
+  function drawHead(): void {
+    const finished = isFinished(session);
+    const next = nextStage(session);
+    const winner = champion(season);
+    const status = winner ? `${teamName(session, winner)} are the national champions` : `Next: ${next?.name ?? ""}`;
+    const buttons: HTMLElement[] = [];
+    if (!finished && options.weekly) {
+      buttons.push(
+        h("button", { className: "primary", disabled: busy, onclick: () => void advance() }, `Play ${next!.name.toLowerCase().replace(/^week/, "Week")}`),
+        h("button", { disabled: busy, onclick: () => void toEnd() }, "Simulate to the end"),
+      );
+    }
+    buttons.push(h("button", { onclick: () => { cancelled = true; stopLive(); exit(); } }, "New season"));
+    head.replaceChildren(h("p", { className: "muted" }, `${season.year} season · seed ${options.seed} · ${status}`), ...buttons);
+  }
+
+  function redraw(): void {
+    stopLive();
+    stopLive = () => {};
+    drawHead();
+    tabs.hidden = false;
+    tabs.replaceChildren(
+      ...TABS.map(([id, label]) =>
+        h("button", { className: ui.tab === id ? "active" : "", onclick: () => { ui.tab = id; redraw(); } }, label)),
+    );
+    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx));
+  }
+
+  /** A finished game, replayed from its seed: the same game, with its stats and plays. */
+  function open(game: ScheduledGame | GameRecord): void {
+    stopLive();
+    const view = h("div");
+    body.replaceChildren(
+      h("button", { style: "margin-bottom:0.75rem", onclick: redraw }, "Back to the season"),
+      h("h1", {}, game.label ?? "Game"),
+      view,
+    );
+    stopLive = showGame(view, [session.teams.get(game.home)!, session.teams.get(game.away)!], session.config, {
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false,
+    });
+  }
+
+  /** Shows one game being played live until the viewer moves on. */
+  function watch(game: ScheduledGame, place: number, of: number, stage: string): Promise<void> {
+    return new Promise((resolve) => {
+      const view = h("div");
+      const next = h("button", { className: "primary" }, place < of ? "Next game" : "Finish the week");
+      body.replaceChildren(h("p", { className: "muted" }, `${stage}: watching game ${place} of ${of}`), next, view);
+      stopLive = showGame(view, [session.teams.get(game.home)!, session.teams.get(game.away)!], session.config, {
+        neutralSite: game.neutral, seed: gameSeed(season, game), live: true,
+      });
+      next.onclick = () => {
+        stopLive();
+        stopLive = () => {};
+        resolve();
+      };
+    });
+  }
+
+  async function advance(): Promise<void> {
+    if (busy) return;
+    busy = true;
+    tabs.hidden = true; // the tabs would leave the games being watched
+    drawHead();
+    const index = season.played;
+    const stage = session.stages[index];
+    const watched = sortGames(stage.games(season, session.format), ranksBefore(session, index)).filter((g) => ui.watch.has(g.id));
+    for (let i = 0; i < watched.length && !cancelled; i++) await watch(watched[i], i + 1, watched.length, stage.name);
+    if (cancelled) return;
+    ui.watch.clear();
+    playStage(session);
+    ui.stage = index;
+    busy = false;
+    redraw();
+  }
+
+  async function toEnd(): Promise<void> {
+    busy = true;
+    tabs.hidden = true;
+    ui.watch.clear();
+    const bar = h("span");
+    body.replaceChildren(h("p", { className: "muted" }, "Simulating the season…"), h("div", { className: "progress" }, bar));
+    drawHead();
+    while (!isFinished(session) && !cancelled) {
+      playStage(session);
+      bar.style.width = `${(100 * season.played) / session.stages.length}%`;
+      await sleep(); // let the page paint between weeks
+    }
+    if (cancelled) return;
+    busy = false;
+    ui.stage = session.stages.length - 1;
+    redraw();
+  }
+
+  if (options.weekly) redraw();
+  else void toEnd();
+  return () => {
+    cancelled = true;
+    stopLive();
+  };
+}

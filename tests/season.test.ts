@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import type { TeamStats } from "../src/engine/boxScore.ts";
+import { addSeason, emptyAggregate, mergeAggregates, type SeasonSummary } from "../src/season/aggregate.ts";
+import { CATEGORIES, rankTeams, teamTotals } from "../src/season/stats.ts";
 import { loadConfig, loadFcsProfile, loadTeams } from "../src/data/load.ts";
 import { loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { realFormat2026 } from "../src/season/format.ts";
 import { playoffField } from "../src/season/postseason.ts";
 import { apRanking, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
-import { createSeason, simulateSeason } from "../src/season/season.ts";
+import { createSeason, playNextStage, simulateSeason } from "../src/season/season.ts";
 import { teamsById } from "../src/season/teams.ts";
 import { championshipTeams, naiveStandings } from "../src/season/standings.ts";
 import type { Conference, GameRecord, SeasonState } from "../src/season/types.ts";
@@ -129,4 +132,60 @@ test("head to head puts the winner first when neighbors have the same record or 
   // teams that never played, or are not next to each other, are left alone
   assert.deepEqual(honorHeadToHead(["a", "c", "b"], [win("b", "a")]), ["a", "c", "b"]);
   assert.deepEqual(honorHeadToHead(["a", "b"], [win("a", "x"), win("b", "x")]), ["a", "b"]);
+});
+
+test("games keep box scores unless asked not to, and a game replays to the same score", async () => {
+  const { gameSeed } = await import("../src/season/season.ts");
+  const { simulateGame } = await import("../src/engine/game.ts");
+  const path = fileURLToPath(new URL("../data/teams/fbs-2026.json", import.meta.url));
+  const data = loadSeasonData(2026);
+  const format = realFormat2026(data.schedule, loadRankingParams());
+  const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
+  const config = loadConfig(2026);
+  const season = createSeason(format, data, "box");
+  const first = playNextStage(season, format, teams, config);
+  assert.ok(first.every((g) => g.stats && g.stats[0].points === g.score[0] && g.stats[1].points === g.score[1]));
+  // replaying from the seed gives the same game, which is how the page shows plays on demand
+  const g = first[0];
+  const again = simulateGame(teams.get(g.home)!, teams.get(g.away)!, config, { seed: gameSeed(season, g), neutralSite: g.neutral });
+  assert.deepEqual(again.game.score, g.score);
+  const bare = playNextStage(createSeason(format, data, "box"), format, teams, config, false);
+  assert.ok(bare.every((r) => r.stats === undefined));
+  assert.deepEqual(bare.map((r) => r.score), first.map((r) => r.score));
+});
+
+test("team totals and category rankings", () => {
+  const side = (points: number, yards: number): TeamStats => ({ ...teamTotals([]).get("x")?.own, points, rushYards: yards, passYards: 0, sackYards: 0, plays: 10, byQuarter: [] }) as TeamStats;
+  const stats = (a: [number, number], b: [number, number]): GameRecord["stats"] => [side(...a), side(...b)];
+  const records = [
+    game("a", "b", [30, 10], { stats: stats([30, 400], [10, 200]) }),
+    game("a", "c", [20, 10], { stats: stats([20, 300], [10, 100]) }),
+    game("b", "c", [7, 6], { stats: stats([7, 150], [6, 100]) }),
+  ];
+  const totals = teamTotals(records);
+  assert.equal(totals.get("a")!.games, 2);
+  assert.equal(totals.get("a")!.own.points, 50);
+  assert.equal(totals.get("a")!.allowed.points, 20);
+  const category = (id: string) => CATEGORIES.find((c) => c.id === id)!;
+  // best first: highest scoring offense, but lowest scoring defense
+  assert.deepEqual(rankTeams(totals, category("scoringOffense"), ["a", "b", "c", "z"]).map((r) => r.team), ["a", "b", "c"]);
+  assert.deepEqual(rankTeams(totals, category("scoringDefense"), ["a", "b", "c"]).map((r) => r.team), ["b", "a", "c"].sort((x, y) => category("scoringDefense").value(totals.get(x)!) - category("scoringDefense").value(totals.get(y)!)));
+  assert.equal(category("scoringOffense").value(totals.get("a")!), 25);
+});
+
+test("many seasons add up, and adding in any order gives the same totals", () => {
+  const season = (champion: string, finalist: string, top: string[]): SeasonSummary => ({
+    champion, finalist, playoff: [champion, finalist], top25: top, conferenceChampions: [champion],
+    records: { [champion]: [12, 1, 8, 1], [finalist]: [11, 2, 7, 2] },
+  });
+  const one = season("a", "b", ["a", "b", "c"]);
+  const two = season("b", "a", ["b", "a"]);
+  const left = addSeason(addSeason(emptyAggregate(), one), two);
+  const merged = mergeAggregates(addSeason(emptyAggregate(), two), addSeason(emptyAggregate(), one));
+  assert.deepEqual(merged, left);
+  assert.equal(left.seasons, 2);
+  assert.deepEqual(left.champion, { a: 1, b: 1 });
+  assert.deepEqual(left.playoff, { a: 2, b: 2 });
+  assert.deepEqual(left.top25.a, { seasons: 2, top10: 2, places: 3 });
+  assert.deepEqual(left.records.a, [23, 3, 15, 3]);
 });

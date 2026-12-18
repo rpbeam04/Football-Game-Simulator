@@ -3,8 +3,8 @@ Fits a model of the AP poll to the real weekly AP top 25s.
 
 A team's poll score blends two things. Early in the season it is mostly roster
 talent; as games are played the weight on talent falls (h / (h + games)) and the
-team's results take over: win percentage, strength of schedule (opponents' win
-percentage), scoring margin, wins over teams that were ranked, losses to teams
+team's results take over: win percentage, strength of schedule (opponents' roster
+talent, so a weak conference counts against a team), scoring margin, wins over teams that were ranked, losses to teams
 that were not, and how the latest game went. Last week's poll rank also counts,
 because voters move teams slowly. The weights are fitted to the real polls with
 a ranking likelihood (Plackett-Luce) and checked on the season the fit did not see.
@@ -25,8 +25,8 @@ from playdata import ROOT, raw
 
 SEASONS = [2025, 2026]
 POLL = "AP Top 25"
-FIELD = ("hLog", "talent", "win", "sos", "winBySos", "margin", "previous", "fcsWinPct", "rankedWins", "badLosses", "lastMargin")
-START = np.array([np.log(4.0), 1.0, 4.0, 2.0, 0.0, 1.0, 3.0, 0.3, 1.0, -1.0, 0.7])
+FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin")
+START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7])
 TOP = 25
 LAST_MARGIN_CAP = 3  # in tens of points
 
@@ -78,7 +78,7 @@ def features(season: Season, week: int, history: list) -> dict:
             count[me] += 1
             wins[me] += mine > theirs
             margin[me] += mine - theirs
-    sos_sum, fcs_games = np.zeros(n), np.zeros(n)
+    talent_sum, fcs_games = np.zeros(n), np.zeros(n)
     for game_week, home, away, home_points, away_points in played:
         before = set(history[game_week - 1]) if game_week - 1 < len(history) else set()
         for me, them, mine, theirs in ((home, away, home_points, away_points), (away, home, away_points, home_points)):
@@ -86,9 +86,8 @@ def features(season: Season, week: int, history: list) -> dict:
                 continue
             if them < 0:
                 fcs_games[me] += 1
-            else:  # the opponent's record without its game against this team
-                games = count[them] - 1
-                sos_sum[me] += (wins[them] - (mine < 0)) / games if games > 0 else 0.5
+            else:
+                talent_sum[me] += season.talent[them]
             ranked_wins[me] += mine > theirs and them in before
             bad_losses[me] += mine < theirs and them not in before
             last[me] = np.clip((mine - theirs) / 10, -LAST_MARGIN_CAP, LAST_MARGIN_CAP)
@@ -96,18 +95,17 @@ def features(season: Season, week: int, history: list) -> dict:
     for rank, team in enumerate(history[-1] if history else [], 1):
         previous[team] = previous_score(rank)
     return {"games": count, "win": wins / np.maximum(count, 1), "margin": margin / np.maximum(count, 1),
-            "sosSum": sos_sum, "fcsGames": fcs_games, "rankedWins": ranked_wins, "badLosses": bad_losses,
+            "talentSum": talent_sum, "fcsGames": fcs_games, "rankedWins": ranked_wins, "badLosses": bad_losses,
             "last": last, "previous": previous, "talent": season.talent}
 
 
 def scores(theta: np.ndarray, f: dict) -> np.ndarray:
     h = np.exp(theta[0])
-    talent, win, sos_w, both, margin, prev, fcs, ranked, bad, lastm = theta[1:]
-    fcs = float(np.clip(fcs, 0.0, 1.0))
-    sos = np.where(f["games"] > 0, (f["sosSum"] + fcs * f["fcsGames"]) / np.maximum(f["games"], 1), 0.5) - 0.5
+    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm = theta[1:]
     played = h / (h + f["games"])  # weight on talent
-    record = f["win"] - 0.5
-    resume = (win * record + sos_w * sos + both * record * sos + margin * f["margin"] / 10
+    # average opponent talent; an FCS opponent counts as `fcs`
+    schedule = np.where(f["games"] > 0, (f["talentSum"] + fcs * f["fcsGames"]) / np.maximum(f["games"], 1), 0.0)
+    resume = (win * (f["win"] - 0.5) + schedule_w * schedule + margin * f["margin"] / 10
               + ranked * f["rankedWins"] + bad * f["badLosses"] + lastm * f["last"])
     return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"]
 
@@ -160,7 +158,6 @@ def report(theta: np.ndarray, season: Season, sets: list, label: str) -> None:
 def describe(theta: np.ndarray) -> dict:
     values = dict(zip(FIELD, (float(v) for v in theta)))
     values["h"] = float(np.exp(theta[0]))
-    values["fcsWinPct"] = float(np.clip(theta[7], 0, 1))
     return values
 
 

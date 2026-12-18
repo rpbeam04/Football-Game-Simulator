@@ -1,0 +1,67 @@
+/** A season being played in the page: its state, format and teams, and what the screens ask of them. */
+import type { Config, Team } from "../engine/types.ts";
+import { realFormat2026 } from "../season/format.ts";
+import type { ApParams } from "../season/rankings.ts";
+import { createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
+import { teamsById } from "../season/teams.ts";
+import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "../season/types.ts";
+
+/** Everything loaded when the page opens. */
+export interface SeasonSetup {
+  teams: Team[];
+  fcsProfile: Team;
+  data: SeasonData;
+  config: Config;
+  ranking: ApParams;
+}
+
+export interface Session {
+  season: SeasonState;
+  format: SeasonFormat;
+  teams: Map<string, Team>;
+  config: Config;
+  stages: Stage[];
+  /** which conference each FBS team is in */
+  conferenceOf: Map<string, string>;
+}
+
+export function newSession(setup: SeasonSetup, seed: string): Session {
+  const format = realFormat2026(setup.data.schedule, setup.ranking);
+  const season = createSeason(format, setup.data, seed);
+  const conferenceOf = new Map(setup.data.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
+  return {
+    season,
+    format,
+    teams: teamsById(setup.teams, setup.fcsProfile, setup.data.fcs),
+    config: setup.config,
+    stages: stagesOf(season, format),
+    conferenceOf,
+  };
+}
+
+export const isFinished = (s: Session) => isOver(s.season, s.format);
+export const nextStage = (s: Session): Stage | undefined => s.stages[s.season.played];
+
+/** The poll that was out when a stage was played, as team -> place. */
+export function ranksBefore(s: Session, stage: number): Map<string, number> {
+  const poll = s.season.polls[Math.min(stage, s.season.polls.length - 1)];
+  return new Map(poll.map((team, i) => [team, i + 1]));
+}
+
+/** Games of a stage: the results if it has been played, otherwise what is scheduled. */
+export function gamesOfStage(s: Session, stage: number): (ScheduledGame | GameRecord)[] {
+  return stage < s.season.played ? s.season.records.filter((r) => r.round === stage) : s.stages[stage].games(s.season, s.format);
+}
+
+/** One stage. The page is redrawn by the caller. */
+export function playStage(s: Session): GameRecord[] {
+  return playNextStage(s.season, s.format, s.teams, s.config);
+}
+
+/** Name of the poll that came out before a stage, e.g. "Preseason" or "After Week 4". */
+export function pollName(s: Session, poll: number): string {
+  return poll === 0 ? "Preseason" : `After ${s.stages[poll - 1].name.toLowerCase().replace(/^week/, "Week")}`;
+}
+
+export const teamName = (s: Session, id: string) => s.teams.get(id)!.name;
+export const sleep = () => new Promise<void>((resolve) => setTimeout(resolve, 0));

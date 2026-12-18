@@ -3,6 +3,7 @@
  * so a multi-season dynasty can be a loop over createSeason() with offseason
  * steps between the seasons.
  */
+import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import type { Config, Team } from "../engine/types.ts";
 import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "./types.ts";
@@ -29,20 +30,25 @@ export function stagesOf(season: SeasonState, format: SeasonFormat): Stage[] {
 
 export const isOver = (season: SeasonState, format: SeasonFormat) => season.played >= stagesOf(season, format).length;
 
-function play(game: ScheduledGame, round: number, season: SeasonState, teams: Map<string, Team>, config: Config): GameRecord {
+/** Replaying a game with this seed gives the same game, so a front end can show its plays on demand. */
+export const gameSeed = (season: SeasonState, game: ScheduledGame) => `${season.seed}:${game.id}`;
+
+function play(game: ScheduledGame, round: number, season: SeasonState, teams: Map<string, Team>, config: Config, stats: boolean): GameRecord {
   const home = teams.get(game.home);
   const away = teams.get(game.away);
   if (!home || !away) throw new Error(`Game ${game.id}: no team for ${!home ? game.home : game.away}`);
-  const { game: result } = simulateGame(home, away, config, { seed: `${season.seed}:${game.id}`, neutralSite: game.neutral });
+  const { game: result, events } = simulateGame(home, away, config, { seed: gameSeed(season, game), neutralSite: game.neutral });
   const score = result.score;
-  return { ...game, score: [score[0], score[1]], winner: score[0] > score[1] ? game.home : game.away, round };
+  const record: GameRecord = { ...game, score: [score[0], score[1]], winner: score[0] > score[1] ? game.home : game.away, round };
+  if (stats) record.stats = boxScore(events);
+  return record;
 }
 
 /** Play the next stage and return its games. */
-export function playNextStage(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config): GameRecord[] {
+export function playNextStage(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true): GameRecord[] {
   const stage = stagesOf(season, format)[season.played];
   if (!stage) throw new Error("The season is over");
-  const records = stage.games(season, format).map((game) => play(game, season.played, season, teams, config));
+  const records = stage.games(season, format).map((game) => play(game, season.played, season, teams, config, stats));
   season.records.push(...records);
   season.played += 1;
   if (stage.poll) {
@@ -52,7 +58,8 @@ export function playNextStage(season: SeasonState, format: SeasonFormat, teams: 
   return records;
 }
 
-export function simulateSeason(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config): SeasonState {
-  while (!isOver(season, format)) playNextStage(season, format, teams, config);
+/** `stats` = false skips the box scores, which many-season runs do not need. */
+export function simulateSeason(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true): SeasonState {
+  while (!isOver(season, format)) playNextStage(season, format, teams, config, stats);
   return season;
 }

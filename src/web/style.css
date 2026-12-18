@@ -103,3 +103,31 @@ details summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
 .games small { display: block; color: var(--muted); font-size: 0.8125rem; }
 .games .won { font-weight: 700; }
 h3 { font-size: 0.875rem; margin: 0.5rem 0 0.25rem; color: var(--muted); }
+
+.tabs { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 0.75rem; }
+.tabs button { flex: 1 0 auto; }
+.tabs button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
+.gamelist { display: grid; gap: 0.5rem; }
+@media (min-width: 560px) { .gamelist { grid-template-columns: 1fr 1fr; } }
+.gamebox { margin-bottom: 0; }
+.gamebox.clickable { cursor: pointer; }
+.gamebox.clickable:focus-visible { outline: 3px solid var(--ink); }
+.gamebox .team .name small { opacity: 0.8; margin-right: 0.25rem; }
+.gamebox .team.winner .score, .gamebox .team.winner .name { font-weight: 800; }
+.gamebox .team:not(.winner) .score { opacity: 0.85; }
+.gamebox .watch { display: flex; align-items: center; gap: 0.5rem; min-height: 2rem; }
+.gamebox .watch input { width: 1.25rem; height: 1.25rem; }
+.seasonhead { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+.seasonhead .muted { flex: 1 1 12rem; margin: 0; }
+.progress { height: 0.75rem; background: var(--line); border-radius: 6px; overflow: hidden; margin: 0.5rem 0 0.75rem; }
+.progress span { display: block; height: 100%; background: var(--ink); }
+.bracket { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
+.bracket .round { flex: 0 0 15rem; display: grid; gap: 0.5rem; align-content: start; }
+.bracket h3 { margin-top: 0; }
+.bracket .waiting { border: 1px dashed #bbb; border-radius: 10px; padding: 0.5rem 0.75rem; color: var(--muted); font-size: 0.875rem; background: var(--surface); }
+.change.up { color: #1a7f37; }
+.change.down { color: #b42318; }
+.sub { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.sub button { flex: 1; }
+.sub button.active { background: var(--ink); border-color: var(--ink); color: #fff; }

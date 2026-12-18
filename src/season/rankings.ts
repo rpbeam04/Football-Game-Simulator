@@ -39,12 +39,12 @@ export interface ApParams {
   h: number;
   talent: number;
   win: number;
-  sos: number;
-  winBySos: number;
+  /** weight on the average roster talent of a team's opponents */
+  schedule: number;
   margin: number;
   previous: number;
-  /** the win percentage an FCS opponent counts as in strength of schedule */
-  fcsWinPct: number;
+  /** the roster talent an FCS opponent counts as in strength of schedule */
+  fcsTalent: number;
   rankedWins: number;
   badLosses: number;
   lastMargin: number;
@@ -94,15 +94,15 @@ export function honorHeadToHead(order: string[], records: GameRecord[]): string[
 /**
  * A model of the AP poll. Early on a team's score is mostly roster talent; the
  * weight on talent is h / (h + games), so results take over as games are played.
- * Results are win percentage, strength of schedule, margin, wins over teams
- * ranked at the time, losses to unranked teams, and the latest game. Last week's
+ * Results are win percentage, strength of schedule (opponents' roster talent, so a
+ * weak conference counts against a team), margin, wins over teams ranked at the time, losses to unranked teams, and the latest game. Last week's
  * poll position also counts, because voters move teams slowly. Head to head then
  * settles neighbors (honorHeadToHead); this rule is not part of the fit.
  */
 export function apRanking(p: ApParams, options: { headToHead?: boolean } = {}): RankingRule {
   return ({ records, teams, talent, history }) => {
     const fbs = new Set(teams);
-    const lines = new Map(teams.map((t) => [t, { games: 0, wins: 0, margin: 0, sos: 0, fcs: 0, ranked: 0, bad: 0, last: 0 }]));
+    const lines = new Map(teams.map((t) => [t, { games: 0, wins: 0, margin: 0, opponents: 0, fcs: 0, ranked: 0, bad: 0, last: 0 }]));
     for (const game of records) {
       for (const [team, own, other] of sides(game)) {
         const line = lines.get(team);
@@ -118,29 +118,23 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean } = {}): 
         const line = lines.get(team);
         if (!line) continue;
         const opponent = team === game.home ? game.away : game.home;
-        if (!fbs.has(opponent)) line.fcs += 1;
-        else {
-          // the opponent's record without its game against this team
-          const them = lines.get(opponent)!;
-          const games = them.games - 1;
-          line.sos += games > 0 ? (them.wins - (own < other ? 1 : 0)) / games : 0.5;
-        }
+        if (fbs.has(opponent)) line.opponents += talent[opponent] ?? 0;
+        else line.fcs += 1;
         line.ranked += own > other && before.has(opponent) ? 1 : 0;
         line.bad += own < other && !before.has(opponent) ? 1 : 0;
         line.last = Math.max(-LAST_MARGIN_CAP, Math.min(LAST_MARGIN_CAP, (own - other) / 10));
       }
     }
     const previous = new Map((history.at(-1) ?? []).slice(0, TOP).map((t, i) => [t, (TOP - i) / TOP]));
-    const fcs = Math.max(0, Math.min(1, p.fcsWinPct));
 
     const score = (team: string) => {
       const line = lines.get(team)!;
       const weight = p.h / (p.h + line.games); // on talent
       const record = (line.games ? line.wins / line.games : 0) - 0.5;
-      const sos = (line.games ? (line.sos + fcs * line.fcs) / line.games : 0.5) - 0.5;
+      const schedule = line.games ? (line.opponents + p.fcsTalent * line.fcs) / line.games : 0;
       const margin = line.games ? line.margin / line.games : 0;
       const resume =
-        p.win * record + p.sos * sos + p.winBySos * record * sos + (p.margin * margin) / 10 +
+        p.win * record + p.schedule * schedule + (p.margin * margin) / 10 +
         p.rankedWins * line.ranked + p.badLosses * line.bad + p.lastMargin * line.last;
       return weight * p.talent * (talent[team] ?? 0) + (1 - weight) * resume + p.previous * (previous.get(team) ?? 0);
     };

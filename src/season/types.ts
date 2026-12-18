@@ -1,3 +1,5 @@
+import type { TeamStats } from "../engine/boxScore.ts";
+
 /**
  * Shapes shared by the season code. Like the engine it is pure, and a season is
  * plain JSON so it can be saved. Each way a season can differ is its own small
@@ -40,6 +42,8 @@ export interface GameRecord extends ScheduledGame {
   winner: string;
   /** which stage played it, counting from 0; the poll before it is polls[round] */
   round: number;
+  /** [home, away] box scores, unless the season was played without them */
+  stats?: [TeamStats, TeamStats];
 }
 
 /** A season's setup, as stored in data/seasons/<year>.json. */

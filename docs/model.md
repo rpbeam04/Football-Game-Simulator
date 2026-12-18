@@ -195,8 +195,8 @@ of 2025 and 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team
 
 ```
 score = talent weight x roster talent + (1 - talent weight) x results + last poll's position
-talent weight = h / (h + games played)     (h = 2.9: talent counts 75% after 1 game, 33% after 6, 20% after 12)
-results = win %, strength of schedule (opponents' win %), margin, the latest game,
+talent weight = h / (h + games played)     (h = 3.1: talent counts 76% after 1 game, 34% after 6, 20% after 12)
+results = win %, strength of schedule (opponents' roster talent), margin, the latest game,
           wins over teams ranked at the time, losses to teams that were not
 ```
 
@@ -204,19 +204,28 @@ The preseason poll is roster talent alone. Last week's position carries a lot of
 weight, because voters move teams slowly: a win barely moves a ranked team and a
 loss drops it. The last three results terms were added because each one improved
 predictions of a season the fit had not seen, with the same sign in both seasons.
+
+Strength of schedule uses opponents' roster talent, not their win percentage. Win percentage
+only measures how a team did against its own conference, so an unbeaten team from a weak
+conference looked as strong as one from a strong conference; with it, a 13-0 Group of 6 team
+reached #3 in simulated seasons. Talent carries conference strength, and replacing win-based
+strength of schedule with it also predicted a held-out season better in both directions.
+Over 40 simulated seasons a Group of 6 team now finishes in the top 10 in about a third of
+them (70% before) and never in the top 4; real final polls had 2 to 4 in the top 25, and the
+simulation averages 3.3.
 The weights are fitted with a ranking likelihood (Plackett-Luce).
 
 A head-to-head rule is applied after the scores, and is not part of the fit: when two teams
 that played each other are ranked next to each other, the winner goes first if the loser's
 record is no better (the same record, or the lower-ranked team's is better). It repeats until
-no neighbors need swapping. It barely moves the numbers below (rank error 5.71 to 5.67 places in
-2026, 4.76 to 4.73 in 2025) because real polls rarely break it, but it keeps simulated polls from
+no neighbors need swapping. It barely moves the numbers below (rank error 5.59 to 5.55 places in
+2026, 4.29 to 4.28 in 2025) because real polls rarely break it, but it keeps simulated polls from
 ranking a team behind one it beat.
 
 `node scripts/rankcheck.ts 2026` replays the real results through it, the model
 seeing only its own earlier polls. It gets 16 to 22 of the real top 25 right
 (about 20 on average; 16 in the preseason from talent alone), 7 to 10 of the top 10,
-and is off by about 5 places on average. Fitted on one season and tested on the
+and is off by about 5 places on average (5.6 in 2026, 4.3 in 2025). Fitted on one season and tested on the
 other, it scores about the same as on the season it was fitted to.
 
 The playoff is seeded from this poll. The real playoff uses a selection committee, whose
@@ -234,8 +243,24 @@ input to a game, only to who is chosen for the playoff.
 - Real scores are ignored: every game is simulated, though the ratings were fitted from the
   same season.
 
-The web app's Season page (marked beta) plays one season in a worker and shows the playoff,
-conference championships, the top 25, conference standings and any team's schedule.
+The web app's Season page (marked beta) starts with a choice.
+
+- One season, played straight through or week by week. Its tabs are Games, Polls, Standings,
+  Stats and Playoff. Games lists a week's games as color boxes, best teams first: the order
+  uses the full 138-team poll from before that week, so the ranking decides the order even
+  below the top 25. A dropdown filters to the top 25 or one conference and another goes back to
+  earlier weeks. Opening a played game replays it from its seed (`season seed:game id`), which
+  gives the same game with its box score and plays. Week by week, ticking games on the coming
+  week and advancing plays them live one at a time, then simulates the rest. Polls picks the
+  week, Standings the conference, and the playoff tab shows the projected field until the
+  championship games are played.
+- Stats ranks teams by category nationally and within a conference, and shows one team's
+  numbers with their rankings. Categories are per-game team numbers from each game's box score
+  (`src/season/stats.ts`). There are no player statistics because the model has no players.
+- Many seasons run in parallel workers without box scores. Each season is boiled down to its
+  champion, finalist, playoff field, final top 25, conference champions and records
+  (`src/season/aggregate.ts`), and the results show title, final and playoff odds, top 25
+  and top 10 odds with average place, and average conference records.
 
 Not built: a selection committee ranking for the playoff, bowl games for everyone else, real tiebreaker lists, a schedule generator,
 polls, and game and broadcast slotting.
