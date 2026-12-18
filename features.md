@@ -19,6 +19,11 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the playoff bowls are already in.
 * **Real conference tiebreakers:** Replace the naive standings rule with each conference's official procedure.
 * **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
+* **Dropped from rankings:** Under each week's poll on the Season page, list the teams that were in the previous top 25 and fell out, with their record and new place, as the real AP poll does.
+* **Preseason poll accuracy:** The preseason poll comes from roster talent alone and misplaces some teams (Indiana is one). Check it against the real preseason polls and fix what is missing.
+* **Week 0 games:** Week 0 is not its own week in the season schedule, so a team such as USC can play two games in week 1. Give week 0 its own stage and poll.
+* **Army-Navy week ordering:** Army-Navy is played before the conference championships in the season. Put it in the right week, after the championship games are decided or alongside them.
+* **Bracket layout:** The playoff tab lists each round in a column. Lay it out like a real bracket: each game lined up with the games that feed it, with connecting lines, and the champion at the end.
 
 ---
 
