@@ -27,6 +27,7 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **Big 12 bias:** Big 12 teams look badly underrated in the season results (titles, playoff berths and top 25 places). Find the cause (ratings, talent prior, poll or the schedule) and fix it, checking many-season results by conference against real records.
 * **Rankings on the game scorebug:** In season mode, show each team's poll ranking next to its name on the game view's scorebug (live and replayed games), as the games list already does.
 * **Poll week default:** The Polls tab opens on the preseason poll. It should open on the latest poll and move to the new one when a week is played.
+* **Last week's result in the poll:** Add a column to the poll table with each team's result from the week just played (for example W 31-17 at Ohio State, or Bye).
 
 ---
 
