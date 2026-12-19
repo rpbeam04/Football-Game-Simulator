@@ -9,11 +9,11 @@ import { heismanFinalists } from "../../season/heisman.ts";
 import { conferenceChampions, fieldOf } from "../../season/postseason.ts";
 import { beforePlayoff, champion, record } from "../../season/summary.ts";
 import { formatClock, periodName } from "../../text/describe.ts";
-import { scoringPlays, statLines } from "../../text/stats.ts";
+import { statLines } from "../../text/stats.ts";
 import { teamColor } from "../dom.ts";
 import type { Session } from "../seasonSession.ts";
 import type { CardSpec } from "./canvas.ts";
-import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, tablePanel, tilesPanel, type Bar } from "./panels.ts";
+import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, scoringPanel, tablePanel, tilesPanel, type Bar, type Score } from "./panels.ts";
 
 const percent = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
 /** two teams in the same color would be unreadable side by side */
@@ -48,6 +48,29 @@ export interface GameCardInput {
   ranks?: [number | undefined, number | undefined];
   label?: string;
   players?: [PlayerLines, PlayerLines];
+  /** one play in words, with player names when the season has them */
+  describe: (e: PlayEvent) => string;
+}
+
+/**
+ * Every scoring play with the score after its try (the try is a play of its own, so the play's own score is before it),
+ * and the play and its try described together.
+ */
+function scoringSummary(o: GameCardInput): Score[] {
+  const [home, away] = o.teams;
+  const total = (e?: PlayEvent) => (e ? e.score[0] + e.score[1] : 0);
+  const isTry = (e?: PlayEvent) => e?.type === "extraPoint" || e?.type === "twoPoint";
+  return o.events.flatMap((e, i, all) => {
+    if (isTry(e) || total(e) === total(all[i - 1])) return [];
+    const last = isTry(all[i + 1]) ? all[i + 1] : e;
+    const side = last.score[0] !== (all[i - 1]?.score[0] ?? 0) ? 0 : 1;
+    const when = `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}`;
+    return [{
+      head: `${when} · ${away.abbr} ${last.score[1]}, ${home.abbr} ${last.score[0]}`,
+      text: [o.describe(e), last === e ? "" : `${last.type === "twoPoint" ? "Two-point try" : "Extra point"} ${last.result === "good" ? "good" : "no good"}.`].filter(Boolean).join(" "),
+      color: teamColor(o.teams[side]),
+    }];
+  });
 }
 
 export function gameCard(o: GameCardInput): CardSpec {
@@ -72,7 +95,7 @@ export function gameCard(o: GameCardInput): CardSpec {
       ], overtime ? "Final/OT" : "Final"),
       tablePanel("Team stats", ["", away.abbr, home.abbr], KEY_STATS.map((label) => [label, stat.get(label)!(box[1]), stat.get(label)!(box[0])]), [2.4, 1, 1]),
       ...(o.players ? [linesPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
-      linesPanel("Scoring", scoringPlays(o.events).filter((e) => e.type !== "extraPoint" && e.type !== "twoPoint").slice(0, 8).map((e) => `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}  ${away.abbr} ${e.score[1]}, ${home.abbr} ${e.score[0]}`), 22),
+      scoringPanel("Scoring", scoringSummary(o)),
     ],
   };
 }

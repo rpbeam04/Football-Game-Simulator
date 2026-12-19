@@ -127,7 +127,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     if (shown === events.length) {
       const lines = actors ? playerBox(events, actors) : undefined;
       shareSlot.replaceChildren(shareButton(() => gameCard({
-        teams, events, neutralSite: settings.neutralSite, seed: settings.seed, ranks: settings.ranks, label: settings.label, players: lines,
+        teams, events, neutralSite: settings.neutralSite, seed: settings.seed, ranks: settings.ranks, label: settings.label, players: lines, describe,
       }), `${away.abbr}-at-${home.abbr}`));
       stats.append(card("Scoring", h("ul", { className: "plays" }, ...scoringPlays(events).map((e) => playRow(e, true)))));
     }

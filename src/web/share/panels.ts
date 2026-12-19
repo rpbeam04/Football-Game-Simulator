@@ -4,7 +4,7 @@ import { bracketLayout } from "../../season/bracketLayout.ts";
 import type { Match, Postseason } from "../../season/postseason.ts";
 import type { GameRecord } from "../../season/types.ts";
 import { teamColor, textOn } from "../dom.ts";
-import { drawLogo, INK, LINE, MUTED, panel, roundRect, text, type Paint, type Panel } from "./canvas.ts";
+import { drawLogo, INK, LINE, MUTED, panel, roundRect, text, wrap, type Paint, type Panel } from "./canvas.ts";
 
 export interface Bar {
   label: string;
@@ -219,6 +219,32 @@ export function bracketPanel(spec: Postseason, records: GameRecord[], teams: (id
       drawLogo(paint, team, bx + w / 2 - 22, by + 6, 44, color);
       text(paint, team.abbr, bx + w / 2, by + 68, { size: 20, weight: 800, color: textOn(color), align: "center", width: w - 8 });
     }
+  });
+}
+
+export interface Score {
+  /** e.g. "2nd 8:12 · ALA 7, UK 0" */
+  head: string;
+  /** what happened */
+  text: string;
+  /** the scoring team's color */
+  color: string;
+}
+
+/** Scoring plays: when, the score after it, and a line of what happened. */
+export function scoringPanel(title: string, scores: Score[]): Panel {
+  const textWidth = 1080 - 2 * 44 - 56 - 22; // the picture's width less its margins, the panel's padding and the color bar
+  const lines = scores.map((s) => wrap(s.text, textWidth, 24));
+  const heights = lines.map((l) => 42 + l.length * 30 + 12);
+  return panel(title, heights.reduce((a, b) => a + b, 0), (paint, x, y, width) => {
+    let top = y;
+    scores.forEach((s, i) => {
+      paint.ctx.fillStyle = s.color;
+      paint.ctx.fillRect(x, top + 6, 8, heights[i] - 12);
+      text(paint, s.head, x + 22, top + 28, { size: 22, weight: 700, color: MUTED, width: width - 22 });
+      lines[i].forEach((line, k) => text(paint, line, x + 22, top + 58 + k * 30, { size: 24, width: width - 22 }));
+      top += heights[i];
+    });
   });
 }
 

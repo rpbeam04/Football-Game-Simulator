@@ -70,6 +70,28 @@ export function text(paint: Paint, value: string, x: number, y: number, style: T
   ctx.fillText(shown, x, y);
 }
 
+/** Breaks text into lines no wider than `width`, at most `limit` of them (the last is shortened with an ellipsis). Sizes are as drawn at full scale. */
+export function wrap(value: string, width: number, size: number, weight = 500, limit = 2): string[] {
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  const lines: string[] = [];
+  let line = "";
+  for (const word of value.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  lines.push(line);
+  if (lines.length > limit) {
+    const kept = lines.slice(0, limit);
+    kept[limit - 1] = `${kept[limit - 1]} ${lines.slice(limit).join(" ")}`;
+    return kept;
+  }
+  return lines;
+}
+
 export function roundRect(paint: Paint, x: number, y: number, w: number, h: number, radius: number, fill?: string, stroke?: string): void {
   const { ctx } = paint;
   ctx.beginPath();
