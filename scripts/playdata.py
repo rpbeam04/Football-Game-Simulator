@@ -41,6 +41,14 @@ def modernize(plays: list) -> None:
     touchdowns and fumbles inside "Rush", "Pass Completion", "Sack", "Punt" and "Kickoff" plays. Rewrites them in place
     to the names this project reads. A fumble is lost when the next drive belongs to the defense. Does nothing to newer data.
     """
+    kinds = {p["playType"] for p in plays}
+    if "Pass" in kinds and not kinds & {"Pass Completion", "Pass Reception", "Pass Incompletion"}:
+        # the oldest seasons (2005) call every pass "Pass": the text says how it ended
+        for p in plays:
+            text = (p["playText"] or "").lower()
+            if p["playType"] == "Pass":
+                p["playType"] = ("Sack" if "sacked" in text else "Pass Interception" if "intercept" in text else
+                                 "Pass Incompletion" if "incomplete" in text else "Pass Completion")
     if not any(p["playType"] == "Pass Completion" for p in plays):
         return
     for i, p in enumerate(plays):

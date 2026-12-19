@@ -11,7 +11,7 @@ import { textSizeButtons } from "./textSize.ts";
 
 const SEASON = 2026;
 /** Seasons the Season page can play, newest first (npm run build:web copies each year's files). */
-const SEASON_YEARS = [2026, 2011];
+const SEASON_YEARS = [2026, 2025, 2024, 2021, 2016, 2011, 2007, 2005];
 const MAX_GAMES = 10_000;
 
 const app = document.getElementById("app")!;
@@ -48,7 +48,7 @@ function menu(): void {
       h("h1", {}, "Main menu"),
       item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
       item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
-      item("Season (beta)", "Beta: a real schedule (2026 or 2011), conference titles and playoff, simulated", () => (location.hash = "#/season")),
+      item("Season (beta)", "Beta: a real schedule (2026, or an older season back to 2005), conference titles and playoff, simulated", () => (location.hash = "#/season")),
       item("Dynasty", "Coming soon"),
     ),
   );
