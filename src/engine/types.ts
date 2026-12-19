@@ -118,9 +118,26 @@ export interface Tuning {
   twoPoint: number;
 }
 
+/** Effects of down, distance and field position on each question (data/context.json). */
+export interface Context {
+  distances: number[];
+  zones: number[];
+  /** per question: a centering term, one effect for each (down, distance) cell, one for each field zone */
+  shift: Partial<Record<Skill, { base: number; cell: number[]; zone: number[] }>>;
+  /** extra log-odds on the gain questions this many yards from the goal line (index = yards to goal - 1) */
+  goal: { rush: number[]; pass: number[] };
+  /** how the score moves a fourth-down choice; lead effects are quarters 1-3 first, then quarter 4 */
+  fourth: {
+    leads: number[];
+    go: { level: number; lead: number[] };
+    kick: { level: number; distance: number[]; lead: number[] };
+  };
+}
+
 export interface Config {
   league: League;
   tuning: Tuning;
+  context?: Context;
 }
 
 /** 0 = home, 1 = away */

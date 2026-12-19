@@ -5,13 +5,14 @@
 import { KNEEL_SECONDS, liveSeconds, stoppageSeconds } from "./clock.ts";
 import * as kicking from "./kicking.ts";
 import { matchup } from "./matchup.ts";
+import { contextShifts } from "./context.ts";
 import { drawFoulAfterPlay, drawPenalty, type Flag } from "./penalties.ts";
 import { clamp, quantile } from "./math.ts";
 import { passPlay, runPlay } from "./outcomes.ts";
 import { callPlay, callTimeout, goForTwo } from "./playcall.ts";
 import { chance, createRng, random } from "./rng.ts";
 import { margin } from "./situation.ts";
-import type { Config, GameStart, GameState, PlayEvent, PlayResult, PlayType, Side, Team } from "./types.ts";
+import { SKILLS, type Config, type GameStart, type GameState, type PlayEvent, type PlayResult, type PlayType, type Side, type Team } from "./types.ts";
 
 export interface GameOptions {
   seed?: number | string;
@@ -156,6 +157,8 @@ function scrimmagePlay(game: GameState, config: Config): PlayEvent {
   if (call === "kneel") return applyGain(game, config, snapshot(game, "kneel", "gain"), -1);
 
   const shift = matchup(game, game.possession, config.league);
+  const situation = contextShifts(config.context, game.down, game.distance, game.yardsToGoal);
+  for (const skill of SKILLS) shift[skill] += situation[skill];
   const outcome = call === "pass" ? passPlay(game.rng, config.league, shift) : runPlay(game.rng, config.league, shift);
   const event = snapshot(game, outcome.type, outcome.result);
 

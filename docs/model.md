@@ -78,7 +78,8 @@ are no hand-set strength knobs.
 | Decision | Source |
 |---|---|
 | Run or pass | Real rate for the down and distance, shifted by the team's pass tendency and the measured situation |
-| 4th down | Real go rate by field zone and distance (quarters 1-3), then kick or punt by kick distance; hand-written rules late |
+| 4th down | Real go rate by field zone and distance, moved by the score (fitted); then kick or punt by kick distance, moved by the score and distance; hand-written rules late |
+| Yards, sacks, turnovers by situation | Fitted effects of down, distance and field position: see below |
 | Field goals | Curves by distance fitted to real kicks: see below |
 | Punts, kickoffs | Real distributions, shifted by each team's punting |
 | Clock and timeouts | Measured by situation: see below |
@@ -88,6 +89,30 @@ Still set by hand: `twoPoint` in `data/tuning.json`, `SHRINKAGE`
 in `fit.py`, the yardage thresholds in `playdata.py`, and late-game coaching
 rules (going for two, late fourth downs, last-second field goals, and saving a
 timeout when the half would run out on a scoring chance).
+
+## Situation effects
+
+Real plays differ by situation: a 3rd and 12 is often a sack or an interception, goal-line runs are stopped
+more often than the average yard tables suggest, and fourth-down decisions depend on the score.
+`scripts/context_fit.py` fits these from 2021 and 2024-26 plays and writes `data/context.json`; the engine adds them
+to the team-rating shifts in `src/engine/context.ts`.
+
+- **Down and distance:** each question (sack, interception, completion, explosive and ordinary gains, fumble) gets a
+  log-odds effect for each of 4 downs times 6 distance groups, plus one for each of 12 field zones (logistic
+  regression with a ridge penalty). The effects are centered so the newest season's league rates still hold.
+  A question about a 20-yard gain is only read from plays with 20 yards to the goal line.
+- **Goal line:** within 11 yards (runs) or 19 (passes) the end zone caps every gain, so each spot gets one extra shift on
+  the gain questions, chosen so the model scores as often as real teams from that spot (a 1-yard run scores 66%, a 5-yard
+  run 30%, a 10-yard run 13%). The shift for a 1-yard run is limited to -3: the short-gain table alone scores a little too often.
+- **Fourth down:** the usual go rate for the field zone and distance gets a fitted effect of the lead (9 groups, quarters
+  1-3 and quarter 4 separately) and a level. The choice between a field goal and a punt gets effects of the distance to go
+  and the lead. The late-game hand-written rules still run first.
+
+Effect on the diagnostic (`node scripts/situations.ts 4000 2026`, average teams): touchdowns per play from 1-5 yards out
+fell from 59.8% to 46.5% (real 41.8%); drives starting inside the 20 scored touchdowns 65.6% of the time against 73.4%
+before (real 51.9%); 4th and 16+ turnovers and yards per play on long downs rise toward real. Level checks moved
+from points -3.1% to -4.7% against real averages (the goal-line scoring was too generous before); predictions on 2026
+held-out weeks are marginally better (points missed 16.08 against 16.11, Brier 0.216 against 0.217).
 
 ## Kicking
 
@@ -384,7 +409,7 @@ In rough order of how much they are likely to matter:
 ## Known simplifications
 
 - One season of data (2026). Ratings ignore previous seasons.
-- Yardage does not change shape by down, distance or field position, apart from the goal line cutoff.
+- The yard tables do not change shape by down, distance or field position; only the chances of each tier do (see Situation effects), plus the goal line cutoff.
 - Two-point and extra point rates are fixed values in `tuning.json`, not measured.
 - A safety's free kick always gives the receiving team the ball at its own 40.
 

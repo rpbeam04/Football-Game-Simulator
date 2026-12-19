@@ -19,7 +19,7 @@ copy("src/web/index.html", "dist/index.html");
 copy("src/web/style.css", "dist/style.css");
 /** Seasons the Season page can play, besides 2026 (python scripts/calibrate.py, build_teams.py and build_season.py for the year). */
 const OLDER_SEASONS = [2025, 2024, 2021, 2016, 2011, 2007, 2005];
-const files = ["league-2026.json", "tuning.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json", "kalman.json"];
+const files = ["league-2026.json", "tuning.json", "context.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json", "kalman.json"];
 files.push("players/2026.json");
 for (const year of OLDER_SEASONS) {
   files.push(`league-${year}.json`, `teams/fbs-${year}.json`, `seasons/${year}.json`);
@@ -32,7 +32,7 @@ cpSync(new URL("data/logos/", root), new URL("dist/logos/", root), { recursive: 
 const inputs = createHash("sha256").update(String(RATING_GAMES));
 const engine = new URL("src/engine/", root);
 for (const file of readdirSync(engine).sort()) inputs.update(readFileSync(new URL(file, engine)));
-for (const file of ["league-2026.json", "tuning.json", ...TEAM_FILES]) inputs.update(readFileSync(new URL(`data/${file}`, root)));
+for (const file of ["league-2026.json", "tuning.json", "context.json", ...TEAM_FILES]) inputs.update(readFileSync(new URL(`data/${file}`, root)));
 const fingerprint = inputs.digest("hex");
 
 const ratingsFile = new URL("dist/data/ratings-2026.json", root);

@@ -20,6 +20,7 @@ export function loadConfig(season: number = seasonOf()): Config {
   return {
     league: readJson(new URL(`league-${season}.json`, dataDir)),
     tuning: readJson(new URL("tuning.json", dataDir)),
+    context: readJson(new URL("context.json", dataDir)),
   };
 }
 

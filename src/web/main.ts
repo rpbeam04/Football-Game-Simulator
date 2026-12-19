@@ -178,7 +178,7 @@ function season(): void {
         strength: file.strength,
         schedule: file.schedule,
       };
-      const yearConfig: Config = { league, tuning: config.tuning };
+      const yearConfig: Config = { league, tuning: config.tuning, context: config.context };
       const changeYear = (next: number) => {
         seasonYear = next;
         route();
@@ -208,13 +208,14 @@ function route(): void {
 }
 
 try {
-  const [league, tuning, file, rated] = await Promise.all([
+  const [league, tuning, context, file, rated] = await Promise.all([
     fetchJson(`data/league-${SEASON}.json`),
     fetchJson("data/tuning.json"),
+    fetchJson("data/context.json"),
     fetchJson(`data/teams/fbs-${SEASON}.json`),
     fetchJson(`data/ratings-${SEASON}.json`),
   ]);
-  config = { league, tuning };
+  config = { league, tuning, context };
   ratings = rated;
   teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
   fcsProfile = file.fcs;

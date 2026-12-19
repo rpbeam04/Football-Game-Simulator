@@ -40,9 +40,9 @@ export function inFieldGoalRange(config: Config, yardsToGoal: number, specialTea
 }
 
 /** On a fourth down the team will not go for: does it kick rather than punt? */
-export function triesFieldGoal(rng: Rng, config: Config, yardsToGoal: number, specialTeams: Team["specialTeams"]): boolean {
+export function triesFieldGoal(rng: Rng, config: Config, yardsToGoal: number, specialTeams: Team["specialTeams"], shift = 0): boolean {
   const distance = feltDistance(config, yardsToGoal, specialTeams);
-  return distance <= config.league.kicking.longest && chance(rng, byDistance(config.league.kicking.attempt, distance));
+  return distance <= config.league.kicking.longest && chance(rng, adjust(byDistance(config.league.kicking.attempt, distance), shift));
 }
 
 export function fieldGoalIsGood(rng: Rng, config: Config, yardsToGoal: number, specialTeams: Team["specialTeams"]): boolean {

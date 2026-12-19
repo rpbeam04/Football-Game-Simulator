@@ -13,12 +13,12 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 
 ## High Priority Backlog
 * **UI accessibility:** Text is currently too small to read comfortably. Larger base text and small labels, support for the device text-size setting and pinch zoom, good contrast on team colors, and comfortable tap targets.
-* **Field position effects on plays:** Fitted from data, next to team ratings.
-* **Down and distance effects on plays:** The same method; together these should close the excess punts.
+* **Situation effects in the team ratings:** Down, distance, field position and score now shift every play (`data/context.json`, `docs/model.md`), but the same for every team. Team ratings are still fitted without them; refit them with the situation as an offset, and check whether teams differ in goal-line or long-yardage skill.
 * **Selection committee ranking:** The playoff is seeded from the AP-style poll; the real committee ranks differently (it can be fitted to the real committee rankings the same way).
 * **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the New Year's Six bowls (all of them, with tie-ins) are already in.
 * **Real conference tiebreakers:** Replace the naive standings rule with each conference's official procedure.
-* **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
+* **Late fourth downs:** The quarter 4 rules for a team that is behind by more than 3 (or tied or behind in the last 4 minutes) are still hand-written; fit them by time and score.
+* **Scoring level:** With the situation effects, two average teams score about 4.7% fewer points than real FBS teams (24.8 against 26), mostly because passes are 2% short of real yardage and drives that start inside the 20 score more often than real ones.
 * **Preseason poll accuracy:** Now roster talent, last season's final AP position and returning usage (Indiana fixed, Big 12 back in the top 25; 19 to 22 of the real top 25 on held-out seasons). Still about 3 SEC teams too many. Transfers and coaching changes could be added next; they also feed the Kalman uncertainty.
 * **Players affect strength (players phase 6):** Names are cosmetic today. Treat the quarterback as the first player-level rating: a QB's absence or a backup starting lowers team strength and raises the Kalman variance (`features.md` shocks below), and later running backs, receivers and defenders follow. Needs per-player ratings fitted from usage and results, plus a depth chart that changes with injuries.
 * **Defender usage and depth:** Tackles and sacks come from real 2026 defensive stats; 2011 has none, so its defenders are drawn from the whole roster by position group. Also missing: a depth chart (backups play only in blowouts in reality), punt and kick returners, and a fitted pass-rush versus coverage split for interceptions.

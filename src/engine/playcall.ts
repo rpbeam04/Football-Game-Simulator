@@ -1,4 +1,5 @@
 /** Coaching decisions: what to call, when to hurry, when to sit on the ball. */
+import { fourthDownShifts } from "./context.ts";
 import { inFieldGoalRange, triesFieldGoal } from "./kicking.ts";
 import { adjust, logit } from "./math.ts";
 import { chance, random } from "./rng.ts";
@@ -87,12 +88,13 @@ function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal
 
   const zone = FIELD_ZONES.findIndex((upper) => yardsToGoal <= upper);
   const bucket = DISTANCE_BUCKETS.findIndex((upper) => distance <= upper);
-  const go = adjust(config.league.goOnFourth[zone][bucket], config.league.scale.aggression * game.teams[game.possession].tendencies.aggression);
+  const shifts = fourthDownShifts(config.context, lead, quarter, distance);
+  const go = adjust(config.league.goOnFourth[zone][bucket], shifts.go + config.league.scale.aggression * game.teams[game.possession].tendencies.aggression);
   if (random(game.rng) < go) return "go";
   // overtime has no punts
   if (quarter > 4) return kickable ? "fieldGoal" : "go";
   const { specialTeams } = game.teams[game.possession];
-  return triesFieldGoal(game.rng, config, yardsToGoal, specialTeams) ? "fieldGoal" : "punt";
+  return triesFieldGoal(game.rng, config, yardsToGoal, specialTeams, shifts.kick) ? "fieldGoal" : "punt";
 }
 
 function passProbability(game: GameState, config: Config): number {
