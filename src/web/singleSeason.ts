@@ -97,7 +97,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       view,
     );
     stopLive = showGame(view, gameTeams(session, game), session.config, {
-      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), openTeam,
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, openTeam,
     });
   }
 
@@ -108,7 +108,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       const next = h("button", { className: "primary" }, place < of ? "Next game" : "Finish the week");
       body.replaceChildren(h("p", { className: "muted" }, `${stage}: watching game ${place} of ${of}`), next, view);
       stopLive = showGame(view, gameTeams(session, game), session.config, {
-        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game),
+        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage,
       });
       next.onclick = () => {
         stopLive();

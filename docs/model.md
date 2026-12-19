@@ -345,7 +345,8 @@ the same names back (tested). Weights: passers, ball carriers and pass catchers 
 (`usage.json`; for 2011 from season carries, receptions and attempts), defenders by real tackles and sacks (`defense.json`).
 The starting quarterback (most pass usage) takes every snap of a game unless he is out (5.5% of games, chosen so the share
 of passes thrown by non-starters matches the median 2026 team) or his team leads by 35 in the third quarter or 21 in the fourth;
-the backups then share the snaps by their usage. Player lines (`playerBox`) add up to the team box score
+the backups then share the snaps by their usage. He is never out for a conference championship or playoff game (`starterMayMiss`),
+and a quarterback who is not in the game does not carry the ball either. Player lines (`playerBox`) add up to the team box score
 (tested), the season keeps them per game (`GameRecord.players`) and the Stats tab ranks and lists them. Names only: a player's
 absence does not change a team's strength (players phase 6 in `features.md`).
 

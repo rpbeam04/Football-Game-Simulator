@@ -12,6 +12,9 @@ export const QB_OUT = 0.055;
 /** The starter sits for the rest of a game once his team leads by this much: 21 in the fourth quarter, 35 in the third. */
 const BLOWOUT: Record<number, number> = { 3: 35, 4: 21 };
 
+/** Starters play the games that decide titles: a conference championship or a playoff game never has him sit out (blowouts still rest him). */
+export const starterMayMiss = (stage?: string): boolean => !stage || !(stage === "championships" || stage.startsWith("cfp-"));
+
 const DEFENSIVE_BACKS = new Set(["DB", "S", "CB"]);
 
 const asPlayer = ([name, jersey, position]: Entry): Player => ({ name, jersey, position });
@@ -31,11 +34,12 @@ function pick(rng: Rng, entries: Entry[], weight: (e: Entry) => number = (e) => 
 const some = (entry: Entry | undefined): Player | undefined => (entry ? asPlayer(entry) : undefined);
 
 /** One Actors per event, in order. A side with no player data gets empty ones. */
-export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string): Actors[] {
+export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string, mayMiss = true): Actors[] {
   const rng = createRng(`${seed}:players`);
   // The starter (most pass usage) plays, unless he is out for the game or his team has the game won; then the
   // backups share the snaps in proportion to their usage. Whether he is out is drawn once per game for each team.
-  const out = [random(rng) < QB_OUT, random(rng) < QB_OUT];
+  const drawn = [random(rng) < QB_OUT, random(rng) < QB_OUT]; // always drawn, so the rest of the stream does not depend on the stage
+  const out = mayMiss ? drawn : [false, false];
   const backups: [Entry | undefined, Entry | undefined] = [undefined, undefined];
   const quarterback = (side: Side, e: PlayEvent) => {
     const passers = sides[side]?.pass ?? [];
@@ -51,7 +55,11 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
     const scored = e.touchdown === e.offense;
     switch (e.type) {
       case "rush":
-        if (offense) actors.rusher = some(pick(rng, offense.rush));
+        if (offense) {
+          // a quarterback who is not in the game does not carry the ball
+          const playing = quarterback(e.offense, e);
+          actors.rusher = some(pick(rng, offense.rush.filter((r) => r[2] !== "QB" || r[0] === playing?.[0])));
+        }
         if (defense && !scored) actors.tackler = some(pick(rng, defense.defend));
         break;
       case "pass":

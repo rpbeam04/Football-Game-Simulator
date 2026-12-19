@@ -2,7 +2,7 @@
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import type { Config, PlayEvent, Team } from "../engine/types.ts";
-import { attributePlays } from "../players/attribute.ts";
+import { attributePlays, starterMayMiss } from "../players/attribute.ts";
 import { playerBox } from "../players/box.ts";
 import type { TeamPlayers } from "../players/types.ts";
 import { describePlay, formatClock, periodName, situation } from "../text/describe.ts";
@@ -23,6 +23,8 @@ export interface GameSettings {
   ranks?: [number | undefined, number | undefined];
   /** names for the players of [home, away]; plays are described with real names when given */
   players?: [TeamPlayers | undefined, TeamPlayers | undefined];
+  /** the season stage of the game, when it is part of a season (title games keep their starting quarterbacks) */
+  stage?: string;
   /** when given, a click on a team in the scorebug goes to that team's page */
   openTeam?: (team: string) => void;
 }
@@ -31,7 +33,7 @@ export interface GameSettings {
 export function showGame(root: HTMLElement, teams: [Team, Team], config: Config, settings: GameSettings): () => void {
   const { events } = simulateGame(teams[0], teams[1], config, settings);
   const [home, away] = teams;
-  const actors = settings.players ? attributePlays(events, settings.players, settings.seed) : undefined;
+  const actors = settings.players ? attributePlays(events, settings.players, settings.seed, starterMayMiss(settings.stage)) : undefined;
   const describe = (e: PlayEvent) => describePlay(e, teams, actors?.[events.indexOf(e)]);
 
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });

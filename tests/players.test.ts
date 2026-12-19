@@ -5,7 +5,7 @@ import { boxScore } from "../src/engine/boxScore.ts";
 import { simulateGame } from "../src/engine/game.ts";
 import { loadConfig, loadTeams } from "../src/data/load.ts";
 import { loadPlayers } from "../src/data/season.ts";
-import { attributePlays, shortName } from "../src/players/attribute.ts";
+import { attributePlays, shortName, starterMayMiss } from "../src/players/attribute.ts";
 import { playerBox } from "../src/players/box.ts";
 import { describePlay } from "../src/text/describe.ts";
 
@@ -73,5 +73,23 @@ test("the starting quarterback plays nearly every game; backups come in only whe
     const names0 = new Set(events.flatMap((e, k) => (e.offense === 0 && actors[k].passer ? [actors[k].passer!.name] : [])));
     const closest = Math.max(...events.map((e) => e.score[0] - e.score[1]));
     if (closest < 21 && names0.size > 0) assert.ok(names0.size === 1, "one quarterback all game");
+  }
+});
+
+test("title games keep their starting quarterbacks", () => {
+  assert.equal(starterMayMiss("week-4"), true);
+  assert.equal(starterMayMiss("championships"), false);
+  assert.equal(starterMayMiss("cfp-final"), false);
+  const starter = [...names.teams.georgia.pass].sort((a, b) => b[3] - a[3])[0][0];
+  for (let i = 0; i < 200; i++) {
+    const { events } = simulateGame(home, away, config, { seed: `final${i}` });
+    const kept = attributePlays(events, [sides[0], sides[1]], `final${i}`, false);
+    const open = attributePlays(events, [sides[0], sides[1]], `final${i}`, true);
+    const closest = Math.max(...events.map((e) => e.score[0] - e.score[1]));
+    const passers = new Set(events.flatMap((e, k) => (e.offense === 0 && kept[k].passer ? [kept[k].passer!.name] : [])));
+    if (closest < 21 && passers.size) assert.ok(passers.has(starter) && passers.size === 1, "the starter plays the whole close title game");
+    assert.equal(kept.length, open.length);
+    const carriers = new Set(events.flatMap((e, k) => (e.offense === 0 && kept[k].rusher && kept[k].rusher!.position === "QB" ? [kept[k].rusher!.name] : [])));
+    if (closest < 21) assert.ok([...carriers].every((name) => name === starter), "only the quarterback in the game carries the ball");
   }
 });

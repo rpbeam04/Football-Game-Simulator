@@ -6,7 +6,7 @@
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { createRng } from "../engine/rng.ts";
-import { attributePlays } from "../players/attribute.ts";
+import { attributePlays, starterMayMiss } from "../players/attribute.ts";
 import { playerBox } from "../players/box.ts";
 import type { PlayerFile } from "../players/types.ts";
 import { withStrength } from "../engine/strength.ts";
@@ -69,7 +69,7 @@ function play(game: ScheduledGame, round: number, season: SeasonState, format: S
   const score = result.score;
   const record: GameRecord = { ...game, score: [score[0], score[1]], winner: score[0] > score[1] ? game.home : game.away, round };
   if (stats) record.stats = boxScore(events);
-  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed));
+  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage)));
   return record;
 }
 
