@@ -371,3 +371,18 @@ test("every postseason format plays its own bracket and crowns one champion", ()
   assert.deepEqual(fieldOf(season24, twentyFour.playoff).seeds, season24.polls.at(-1)!.slice(0, 24));
   assert.equal(postseasonFormat("cfp12").matches.length, 11);
 });
+
+test("no team plays twice in the opening weeks, in any season (week 0 is its own week)", () => {
+  for (const year of [2005, 2007, 2011, 2016, 2021, 2024, 2025, 2026]) {
+    const seen = new Set<string>();
+    for (const g of loadSeasonData(year).schedule) {
+      if (g.stage !== "week-0" && g.stage !== "week-1") continue; // later weeks have real makeup games (2005 hurricanes)
+      for (const t of [g.home, g.away]) {
+        if (t.startsWith("fcs-")) continue;
+        assert.ok(!seen.has(`${g.stage}:${t}`), `${year} ${g.stage} ${t} plays twice`);
+        seen.add(`${g.stage}:${t}`);
+      }
+    }
+  }
+  assert.ok(loadSeasonData(2026).schedule.some((g) => g.stage === "week-0"));
+});

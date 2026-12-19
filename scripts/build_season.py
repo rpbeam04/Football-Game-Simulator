@@ -9,6 +9,7 @@ championship week (Army-Navy) get the stage "late-<week>", so the season plays t
 Usage: python scripts/build_season.py 2026
 """
 import argparse
+import datetime
 import json
 import re
 from collections import Counter, defaultdict
@@ -82,6 +83,16 @@ def returning_usage(year: int, fbs: set) -> dict:
     return {slug(team): round(value - mean, 3) for team, value in sorted(share.items())}
 
 
+def week_of(games: list) -> dict:
+    """The week of each game id. CFBD calls the opening games of "week 0" (a week before most teams start) week 1, so
+    week 1 games more than 10 days before the first week 2 game are moved to week 0."""
+    second = min((g["startDate"][:10] for g in games if g["week"] == 2), default=None)
+    if second is None:
+        return {g["id"]: g["week"] for g in games}
+    cutoff = (datetime.date.fromisoformat(second) - datetime.timedelta(days=10)).isoformat()
+    return {g["id"]: 0 if g["week"] == 1 and g["startDate"][:10] < cutoff else g["week"] for g in games}
+
+
 def build(year: int) -> dict:
     teams = raw(year, "teams.json")
     fbs = {t["school"] for t in teams}
@@ -111,13 +122,14 @@ def build(year: int) -> dict:
 
     fcs = {}
     schedule = []
-    for g in sorted(games, key=lambda g: (g["week"], g["startDate"], g["id"])):
+    weeks = week_of(games)
+    for g in sorted(games, key=lambda g: (weeks[g["id"]], g["startDate"], g["id"])):
         if g["id"] in titles:
             continue
         for side in ("home", "away"):
             if g[f"{side}Team"] not in fbs:
                 fcs[team_id(g[f"{side}Team"])] = g[f"{side}Team"]
-        stage = f"late-{g['week']}" if g["week"] > title_week else f"week-{g['week']}"
+        stage = f"late-{g['week']}" if g["week"] > title_week else f"week-{weeks[g['id']]}"
         schedule.append({"id": str(g["id"]), "stage": stage,
                          "home": team_id(g["homeTeam"]), "away": team_id(g["awayTeam"]),
                          "neutral": bool(g["neutralSite"]), "conference": bool(g["conferenceGame"])})

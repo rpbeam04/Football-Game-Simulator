@@ -62,3 +62,5 @@ about as good as 2025-26 although the model was fitted on 2022-26).
 | Rosters and player usage, for named players and box scores | `get_roster`, `get_player_usage`, `get_player_season_stats` |
 | Coaching carousel | `get_coaches` |
 | Drive-level model, if ever needed | `get_drives` |
+
+Week 0: CFBD numbers the opening games before the first full week as week 1. `week_of` in `scripts/build_season.py` moves week 1 games more than 10 days before the first week 2 game to stage `week-0` (2016, 2021, 2024-2026 have one), so no team plays twice in a week; the season plays it as its own stage with its own poll.
