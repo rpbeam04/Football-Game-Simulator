@@ -16,16 +16,22 @@ export const fbsTeams = (alignment: SeasonData["alignment"]) => [
 /** A season ready to play, with the preseason poll made from roster talent alone. */
 export function createSeason(format: SeasonFormat, data: SeasonData, seed: string): SeasonState {
   const { alignment, talent } = data;
-  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [] });
+  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal });
   return { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
 }
 
-/** One stage per week of the regular season, then the format's postseason. */
+/**
+ * One stage per week of the regular season, then the format's postseason. The first postseason stage
+ * is the conference championships; a scheduled week after them (Army-Navy, "late-15") plays right
+ * after them, before the playoff.
+ */
 export function stagesOf(season: SeasonState, format: SeasonFormat): Stage[] {
-  const weeks = [...new Set(season.schedule.map((g) => g.stage))].map(
-    (id): Stage => ({ id, name: `Week ${id.replace("week-", "")}`, poll: true, games: (s) => s.schedule.filter((g) => g.stage === id) }),
-  );
-  return [...weeks, ...format.postseason];
+  const weeks = (prefix: string) =>
+    [...new Set(season.schedule.map((g) => g.stage).filter((id) => id.startsWith(prefix)))].map(
+      (id): Stage => ({ id, name: `Week ${id.slice(prefix.length)}`, poll: true, games: (s) => s.schedule.filter((g) => g.stage === id) }),
+    );
+  const [championships, ...playoff] = format.postseason;
+  return [...weeks("week-"), ...(championships ? [championships] : []), ...weeks("late-"), ...playoff];
 }
 
 export const isOver = (season: SeasonState, format: SeasonFormat) => season.played >= stagesOf(season, format).length;

@@ -1,7 +1,8 @@
 /** Numbers any front end shows about a season in progress or finished. */
 import type { Conference, GameRecord, SeasonFormat, SeasonState } from "./types.ts";
 
-export const isRegular = (r: GameRecord) => r.stage.startsWith("week-");
+/** A regular-season game: a numbered week, or a late week such as Army-Navy. */
+export const isRegular = (r: GameRecord) => /^(week|late)-/.test(r.stage);
 export const beforePlayoff = (r: GameRecord) => !r.stage.startsWith("cfp-");
 
 export function record(records: GameRecord[], team: string): { wins: number; losses: number } {

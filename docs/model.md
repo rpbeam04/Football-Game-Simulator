@@ -181,7 +181,7 @@ between them. Each way a season can differ is a separate piece, joined in a
 | Schedule | A function that returns the regular-season games | The real schedule; a generator can replace it |
 | Standings | Orders one conference from its games | Conference win %, then head to head, then margin, then a seeded draw |
 | Ranking | Makes a poll of every team from the games so far and the polls before it | A model of the AP poll: see below |
-| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, then the 12-team playoff, seeded from the latest poll |
+| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, Army-Navy (the scheduled week after them), then the 12-team playoff, seeded from the latest poll |
 
 A season steps through one stage per week of the regular season, then the
 postseason stages. Games are simulated with the seed `<season seed>:<game id>`.
@@ -195,12 +195,18 @@ of 2025 and 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team
 
 ```
 score = talent weight x roster talent + (1 - talent weight) x results + last poll's position
-talent weight = h / (h + games played)     (h = 3.1: talent counts 76% after 1 game, 34% after 6, 20% after 12)
+talent weight = h / (h + games played)     (h = 5.1: talent counts 84% after 1 game, 46% after 6, 30% after 12)
 results = win %, strength of schedule (opponents' roster talent), margin, the latest game,
           wins over teams ranked at the time, losses to teams that were not
 ```
 
-The preseason poll is roster talent alone. Last week's position carries a lot of
+The preseason poll is fitted separately, from two things: roster talent and where the team
+finished last season (the year before's final AP poll, `lastFinal` in the season file, built by
+`build_season.py`). Talent alone put 14 SEC teams in the preseason top 25 where the real AP had 9 or 10
+and none from the Big 12 where it had 4, and missed teams that had earned their ranking the year before
+(Indiana was #74 in 2025, #38 in 2026; the AP had them #20 and #6). With last season's finish the
+preseason poll gets 19 to 22 of the real top 25 (16 and 18 from talent alone), and a season fitted on the
+other held up. The SEC is still about 3 teams heavy. Last week's position carries a lot of
 weight, because voters move teams slowly: a win barely moves a ranked team and a
 loss drops it. The last three results terms were added because each one improved
 predictions of a season the fit had not seen, with the same sign in both seasons.
@@ -222,11 +228,24 @@ no neighbors need swapping. It barely moves the numbers below (rank error 5.59 t
 2026, 4.29 to 4.28 in 2025) because real polls rarely break it, but it keeps simulated polls from
 ranking a team behind one it beat.
 
+A second rule of the same kind, `holdIdleTeams`, keeps teams that did not play in the latest stage in their
+previous order relative to each other; only teams that played can pass them. The previous-poll term is a
+feedback loop, so without this idle teams kept drifting for a week or two after a result, and the poll after
+a stage with one game (Army-Navy) still moved about one top-25 team in four places or more. The real AP
+reorders two idle teams in 1 to 2% of pairs; the model did in 8 to 14%, and now never does. It costs under
+0.1 places of rank error against the real polls. Army-Navy is scheduled after the championship
+week (`late-15`, from `build_season.py`) and is played after the championships, before the playoff.
+
 `node scripts/rankcheck.ts 2026` replays the real results through it, the model
-seeing only its own earlier polls. It gets 16 to 22 of the real top 25 right
-(about 20 on average; 16 in the preseason from talent alone), 7 to 10 of the top 10,
-and is off by about 5 places on average (5.6 in 2026, 4.3 in 2025). Fitted on one season and tested on the
+seeing only its own earlier polls. It gets 18 to 23 of the real top 25 right
+(about 21 on average; 19 to 21 in the preseason), 6 to 10 of the top 10,
+and is off by about 4.3 places on average in both seasons. Fitted on one season and tested on the
 other, it scores about the same as on the season it was fitted to.
+
+Conference bias is not fixed yet. Replaying the real results, the model still ranks SEC teams above Big 12
+teams with 2 or more fewer losses in about 1 in 5 top-25 pairs where the real AP never did, and it puts
+fewer Big 12 teams in the top 25 than the AP does. Two seasons are too few to fit conference terms (a term fitted
+on one season overshot the other); the plan is to fit the poll on more seasons.
 
 The playoff is seeded from this poll. The real playoff uses a selection committee, whose
 rankings differ from the AP; that is a separate ranking to build. The AP poll is never an

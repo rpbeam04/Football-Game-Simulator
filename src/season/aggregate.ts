@@ -1,5 +1,5 @@
 /** What a run of many seasons keeps from each one, and how the seasons add up. */
-import { playoffField } from "./postseason.ts";
+import { playoffField, regularRecords } from "./postseason.ts";
 import type { SeasonState } from "./types.ts";
 
 export interface SeasonSummary {
@@ -18,7 +18,7 @@ export function summarize(season: SeasonState): SeasonSummary {
   const final = season.records.find((r) => r.stage === "cfp-final")!;
   const records: SeasonSummary["records"] = {};
   const fbs = new Set([...season.alignment.conferences.flatMap((c) => c.teams), ...season.alignment.independents]);
-  for (const game of season.records.filter((r) => r.stage.startsWith("week-"))) {
+  for (const game of regularRecords(season.records)) {
     for (const team of [game.home, game.away]) {
       if (!fbs.has(team)) continue;
       const line = (records[team] ??= [0, 0, 0, 0]);

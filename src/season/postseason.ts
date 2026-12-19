@@ -1,8 +1,9 @@
 /** The conference championship stage and the 12-team College Football Playoff stages. */
 import { championshipTeams } from "./standings.ts";
+import { isRegular } from "./summary.ts";
 import type { GameRecord, ScheduledGame, SeasonFormat, SeasonState, Stage } from "./types.ts";
 
-export const regularRecords = (records: GameRecord[]) => records.filter((r) => r.stage.startsWith("week-"));
+export const regularRecords = (records: GameRecord[]) => records.filter(isRegular);
 
 export const conferenceChampionships: Stage = {
   id: "championships",

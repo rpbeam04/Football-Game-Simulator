@@ -48,7 +48,14 @@ export interface ApParams {
   rankedWins: number;
   badLosses: number;
   lastMargin: number;
+  /** preseason poll: weight on roster talent */
+  preTalent: number;
+  /** preseason poll: weight on where the team finished last season */
+  carry: number;
 }
+
+/** 1 for first place down to 1/25 for 25th; teams outside the top 25 get nothing. */
+const placeScores = (order: string[]) => new Map(order.slice(0, TOP).map((t, i) => [t, (TOP - i) / TOP]));
 
 /**
  * Head to head: when two teams that played each other are ranked next to each
@@ -92,15 +99,37 @@ export function honorHeadToHead(order: string[], records: GameRecord[]): string[
 }
 
 /**
- * A model of the AP poll. Early on a team's score is mostly roster talent; the
+ * Teams that did not play in the latest stage keep their order relative to each other. Their results have not
+ * changed, so nothing should reorder them; only teams that played can pass them. Without this the previous-poll
+ * term keeps moving idle teams for a week or two after a result (and in a week with almost no games, such as
+ * Army-Navy's). The real AP almost never reorders two teams that were both idle (1 to 2% of pairs; the model did 8 to 14%).
+ */
+export function holdIdleTeams(order: string[], records: GameRecord[], history: string[][]): string[] {
+  const played = new Set<string>();
+  for (const game of records) if (game.round === history.length - 1) played.add(game.home).add(game.away);
+  const before = new Map(history[history.length - 1].map((t, i) => [t, i]));
+  const idle = order.filter((t) => !played.has(t)).sort((a, b) => before.get(a)! - before.get(b)!);
+  let next = 0;
+  return order.map((t) => (played.has(t) ? t : idle[next++]));
+}
+
+/**
+ * A model of the AP poll. Before the season, a team's score is its roster talent plus where it finished last
+ * season (the final poll of the year before). Then early on a team's score is mostly roster talent; the
  * weight on talent is h / (h + games), so results take over as games are played.
  * Results are win percentage, strength of schedule (opponents' roster talent, so a
  * weak conference counts against a team), margin, wins over teams ranked at the time, losses to unranked teams, and the latest game. Last week's
- * poll position also counts, because voters move teams slowly. Head to head then
- * settles neighbors (honorHeadToHead); this rule is not part of the fit.
+ * poll position also counts, because voters move teams slowly. Teams that did not play keep
+ * their order (holdIdleTeams) and head to head then settles neighbors (honorHeadToHead);
+ * these two rules are not part of the fit.
  */
-export function apRanking(p: ApParams, options: { headToHead?: boolean } = {}): RankingRule {
-  return ({ records, teams, talent, history }) => {
+export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold?: boolean } = {}): RankingRule {
+  return ({ records, teams, talent, history, lastFinal = [] }) => {
+    if (history.length === 0) {
+      const last = placeScores(lastFinal);
+      const preseason = (team: string) => p.preTalent * (talent[team] ?? 0) + p.carry * (last.get(team) ?? 0);
+      return [...teams].sort((a, b) => preseason(b) - preseason(a) || a.localeCompare(b));
+    }
     const fbs = new Set(teams);
     const lines = new Map(teams.map((t) => [t, { games: 0, wins: 0, margin: 0, opponents: 0, fcs: 0, ranked: 0, bad: 0, last: 0 }]));
     for (const game of records) {
@@ -125,7 +154,7 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean } = {}): 
         line.last = Math.max(-LAST_MARGIN_CAP, Math.min(LAST_MARGIN_CAP, (own - other) / 10));
       }
     }
-    const previous = new Map((history.at(-1) ?? []).slice(0, TOP).map((t, i) => [t, (TOP - i) / TOP]));
+    const previous = placeScores(history.at(-1) ?? []);
 
     const score = (team: string) => {
       const line = lines.get(team)!;
@@ -140,6 +169,7 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean } = {}): 
     };
     const scored = new Map(teams.map((t) => [t, score(t)]));
     const order = [...teams].sort((a, b) => scored.get(b)! - scored.get(a)! || a.localeCompare(b));
-    return options.headToHead === false ? order : honorHeadToHead(order, records);
+    const held = options.idleHold === false ? order : holdIdleTeams(order, records, history);
+    return options.headToHead === false ? held : honorHeadToHead(held, records);
   };
 }

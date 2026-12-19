@@ -10,6 +10,7 @@ export function loadSeasonData(year: number): SeasonData {
     alignment: { conferences: file.conferences, independents: file.independents },
     fcs: file.fcs,
     talent: file.talent,
+    lastFinal: file.lastFinal,
     schedule: file.schedule,
   };
 }

@@ -25,7 +25,7 @@ export interface Alignment {
 /** One game to be played. Teams are ids; FCS opponents have ids too. */
 export interface ScheduledGame {
   id: string;
-  /** the stage that plays it, e.g. "week-3" or "cfp-final" */
+  /** the stage that plays it, e.g. "week-3", "late-15" (after the conference championships) or "cfp-final" */
   stage: string;
   home: string;
   away: string;
@@ -54,6 +54,8 @@ export interface SeasonData {
   fcs: { id: string; name: string }[];
   /** roster talent as a z-score by FBS team id: the ranking model's starting point */
   talent: Record<string, number>;
+  /** last season's final poll, best first: the preseason poll starts from it. Missing when unknown. */
+  lastFinal?: string[];
   schedule: ScheduledGame[];
 }
 
@@ -94,6 +96,8 @@ export interface RankingInput {
   talent: Record<string, number>;
   /** the polls so far, best first; history[k] came before stage k */
   history: string[][];
+  /** last season's final poll, best first. Only the preseason poll (empty history) uses it. */
+  lastFinal?: string[];
 }
 
 /** Every FBS team from best to worst, for the poll that comes next. */

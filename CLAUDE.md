@@ -23,8 +23,8 @@ Roadmap and code standards: `features.md`. Model notes: `docs/model.md`.
 
 State (Dec 2026): the engine, ratings, penalties, season model (schedule, standings, AP-style poll, 12-team playoff)
 and the web app (game sim, power ratings, Season page with one or many seasons) are built and deployed to the
-`gh-pages` branch. The open work is the High Priority Backlog in `features.md`; known problems there include week 0,
-Army-Navy ordering, preseason poll accuracy and a Big 12 bias in season results.
+`gh-pages` branch. The open work is the High Priority Backlog in `features.md`; known problems there include week 0
+and a Big 12 bias in season results (the poll ranks SEC teams above Big 12 teams too often; see `docs/model.md`).
 
 - Ask before committing, pushing or deploying (`npm run deploy` publishes `gh-pages`). Do these only when told to.
 - `data/raw/` and `data/eval/` are not in git. Anything that refits models or rebuilds a season file needs the CFBD

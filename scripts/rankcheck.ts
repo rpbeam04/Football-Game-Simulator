@@ -7,7 +7,7 @@
  * Usage: node scripts/rankcheck.ts [year, default 2026]
  */
 import { readFileSync } from "node:fs";
-import { loadRankingParams } from "../src/data/season.ts";
+import { loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { apRanking } from "../src/season/rankings.ts";
 import type { GameRecord, RankingRule } from "../src/season/types.ts";
 
@@ -36,12 +36,13 @@ for (const entry of raw("rankings.json")) {
 }
 
 const params = loadRankingParams();
+const lastFinal: string[] = loadSeasonData(year).lastFinal ?? [];
 
 /** The model's polls from the real results, and how they compare with the real ones, week by week. */
 function replay(rank: RankingRule) {
   const history: string[][] = [];
   const weeks = [...real.keys()].sort((a, b) => a - b).map((week) => {
-    const order = rank({ records: records.filter((r) => r.week < week), teams, talent, history });
+    const order = rank({ records: records.filter((r) => r.week < week), teams, talent, history, lastFinal });
     history.push(order);
     const [top, actual] = [order.slice(0, 25), real.get(week)!];
     const error = actual.reduce((sum, t, i) => sum + Math.abs((top.includes(t) ? top.indexOf(t) : 30) - i), 0) / 25;
@@ -53,6 +54,7 @@ function replay(rank: RankingRule) {
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 const withRule = replay(apRanking(params));
 const without = replay(apRanking(params, { headToHead: false }));
+const noHold = replay(apRanking(params, { idleHold: false }));
 
 const rows: string[][] = [["Poll week", "In real top 25", "In real top 10", "Rank error"]];
 for (const w of withRule) rows.push([String(w.week), `${w.inTop25}/25`, `${w.inTop10}/10`, w.error.toFixed(1)]);
@@ -63,6 +65,7 @@ const summary = (label: string, weeks: typeof withRule) =>
 console.log();
 summary("With head to head   ", withRule);
 summary("Without head to head", without);
+summary("Without idle hold   ", noHold);
 
 const last = withRule.at(-1)!;
 console.log(`\nWeek ${last.week}, model vs real AP:`);

@@ -8,8 +8,9 @@ import { loadConfig, loadFcsProfile, loadTeams } from "../src/data/load.ts";
 import { loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { realFormat2026 } from "../src/season/format.ts";
 import { playoffField } from "../src/season/postseason.ts";
-import { apRanking, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
-import { createSeason, playNextStage, simulateSeason } from "../src/season/season.ts";
+import { apRanking, holdIdleTeams, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
+import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
+import { isRegular } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import { championshipTeams, naiveStandings } from "../src/season/standings.ts";
 import type { Conference, GameRecord, SeasonState } from "../src/season/types.ts";
@@ -75,7 +76,11 @@ test("a real season plays every game once, replays from its seed and crowns one 
 
   const season = run("t");
   const played = (stage: string) => season.records.filter((r) => r.stage === stage).length;
-  assert.equal(season.records.filter((r) => r.stage.startsWith("week-")).length, data.schedule.length);
+  assert.equal(season.records.filter(isRegular).length, data.schedule.length);
+  // Army-Navy is scheduled after the championship week, so it is played after the championships and before the playoff
+  const order = stagesOf(season, format).map((s) => s.id);
+  assert.deepEqual(order.slice(-6, -4), ["championships", "late-15"]);
+  assert.deepEqual(season.records.filter((r) => r.stage === "late-15").map((r) => [r.home, r.away]), [["army", "navy"]]);
   assert.deepEqual(
     ["championships", "cfp-first-round", "cfp-quarterfinals", "cfp-semifinals", "cfp-final"].map(played),
     [10, 4, 4, 2, 1],
@@ -188,4 +193,25 @@ test("many seasons add up, and adding in any order gives the same totals", () =>
   assert.deepEqual(left.playoff, { a: 2, b: 2 });
   assert.deepEqual(left.top25.a, { seasons: 2, top10: 2, places: 3 });
   assert.deepEqual(left.records.a, [23, 3, 15, 3]);
+});
+
+test("the preseason poll starts from talent and where each team finished last season", () => {
+  const rank = apRanking(loadRankingParams());
+  const teams = ["a", "b", "c", "d"];
+  const talent = { a: 2, b: 1, c: 0, d: -1 };
+  assert.deepEqual(rank({ records: [], teams, talent, history: [] }), ["a", "b", "c", "d"]);
+  // d has the least talent but finished first last season: it moves up past b and c
+  assert.deepEqual(rank({ records: [], teams, talent, history: [], lastFinal: ["d"] }), ["a", "d", "b", "c"]);
+});
+
+test("teams that did not play keep their order, and only teams that played can pass them", () => {
+  const history = [["a", "b", "c", "d", "e"], ["a", "b", "c", "d", "e"]];
+  // only a and d played in the latest stage (round 1); the new scores put the idle teams in the order e, c, b
+  const records = [game("a", "x", [10, 7], { round: 1 }), game("d", "y", [10, 7], { round: 1 })];
+  const scored = ["e", "c", "d", "b", "a"];
+  // the idle teams fill their own slots in their previous order, b, c, e; a and d stay where they were scored
+  assert.deepEqual(holdIdleTeams(scored, records, history), ["b", "c", "d", "e", "a"]);
+  // with no idle teams nothing moves
+  const everyone = ["a", "b", "c", "d", "e"].map((t) => game(t, "z", [1, 0], { round: 1 }));
+  assert.deepEqual(holdIdleTeams(scored, everyone, history), scored);
 });

@@ -141,6 +141,7 @@ function season(): void {
         alignment: { conferences: file.conferences, independents: file.independents },
         fcs: file.fcs,
         talent: file.talent,
+        lastFinal: file.lastFinal,
         schedule: file.schedule,
       };
       stop = showSeason(app, { teams, fcsProfile, data, config, ranking });

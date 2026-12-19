@@ -9,6 +9,10 @@ that were not, and how the latest game went. Last week's poll rank also counts,
 because voters move teams slowly. The weights are fitted to the real polls with
 a ranking likelihood (Plackett-Luce) and checked on the season the fit did not see.
 
+The preseason poll is fitted on its own: roster talent plus where the team finished last season
+(the final AP poll of the year before), two weights. Talent alone misplaced teams that had earned
+their ranking the year before, and put far too many SEC and too few Big 12 teams in the top 25.
+
 src/season/rankings.ts does the same arithmetic; scripts/rankcheck.ts checks it.
 
 Usage: python scripts/fit_ranking.py            (checks each season on the other, then writes data/ranking.json)
@@ -27,6 +31,8 @@ SEASONS = [2025, 2026]
 POLL = "AP Top 25"
 FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin")
 START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7])
+PRESEASON = ("preTalent", "carry")
+PRESEASON_START = np.array([2.0, 3.0])
 TOP = 25
 LAST_MARGIN_CAP = 3  # in tens of points
 
@@ -39,10 +45,25 @@ class Season:
     games: list
     #  poll week -> the real top 25 as team indexes, best first
     polls: dict
+    #  last season's final AP poll as previous_score values (0 for teams that were not in it)
+    prior: np.ndarray
 
 
 def previous_score(rank: int) -> float:
     return (TOP + 1 - rank) / TOP
+
+
+def last_final(year: int, index: dict) -> np.ndarray:
+    """Where each team finished in the final AP poll of the season before `year`."""
+    prior = np.zeros(len(index))
+    entries = [e for e in raw(year - 1, "rankings.json") if any(p["poll"] == POLL for p in e["polls"])]
+    final = max(entries, key=lambda e: (e["seasonType"] == "postseason", e["week"]))
+    for poll in final["polls"]:
+        if poll["poll"] == POLL:
+            for r in poll["ranks"]:
+                if r["school"] in index:
+                    prior[index[r["school"]]] = previous_score(r["rank"])
+    return prior
 
 
 def load_year(year: int) -> Season:
@@ -59,7 +80,7 @@ def load_year(year: int) -> Season:
                     polls[entry["week"]] = [index[r["school"]] for r in sorted(poll["ranks"], key=lambda r: r["rank"])]
     played = [(g["week"], index.get(g["homeTeam"], -1), index.get(g["awayTeam"], -1), g["homePoints"], g["awayPoints"])
               for g in games]
-    return Season(year, talent, played, polls)
+    return Season(year, talent, played, polls, last_final(year, index))
 
 
 def features(season: Season, week: int, history: list) -> dict:
@@ -110,6 +131,10 @@ def scores(theta: np.ndarray, f: dict) -> np.ndarray:
     return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"]
 
 
+def preseason_scores(pre: np.ndarray, season: Season) -> np.ndarray:
+    return pre[0] * season.talent + pre[1] * season.prior
+
+
 def log_likelihood(s: np.ndarray, top: list) -> float:
     """The chance of the real top 25 order when each next place goes to teams with probability ~ exp(score)."""
     total, remaining = 0.0, np.ones(len(s), bool)
@@ -120,9 +145,15 @@ def log_likelihood(s: np.ndarray, top: list) -> float:
 
 
 def teacher_forced(season: Season) -> list:
-    """(features, real top 25) for each poll, with the real earlier polls as history."""
+    """(features, real top 25) for each poll after the preseason one, with the real earlier polls as history."""
     weeks = sorted(season.polls)
-    return [(features(season, w, [season.polls[k] for k in weeks if k < w]), season.polls[w]) for w in weeks]
+    return [(features(season, w, [season.polls[k] for k in weeks if k < w]), season.polls[w]) for w in weeks[1:]]
+
+
+def fit_preseason(seasons: list) -> np.ndarray:
+    first = lambda s: s.polls[min(s.polls)]
+    loss = lambda pre: -sum(log_likelihood(preseason_scores(pre, s), first(s)) for s in seasons)
+    return minimize(loss, PRESEASON_START, method="L-BFGS-B").x
 
 
 def fit(sets: list) -> np.ndarray:
@@ -131,19 +162,20 @@ def fit(sets: list) -> np.ndarray:
     return minimize(loss, START, method="L-BFGS-B", bounds=bounds, options={"maxiter": 500}).x
 
 
-def free_run(theta: np.ndarray, season: Season) -> list:
+def free_run(theta: np.ndarray, pre: np.ndarray, season: Season) -> list:
     """Each poll made only from the results and the model's own earlier polls."""
     history = []
     for week in sorted(season.polls):
-        order = list(np.argsort(-scores(theta, features(season, week, history))))
+        s = preseason_scores(pre, season) if not history else scores(theta, features(season, week, history))
+        order = list(np.argsort(-s))
         history.append(order[:TOP])
     return history
 
 
-def report(theta: np.ndarray, season: Season, sets: list, label: str) -> None:
+def report(theta: np.ndarray, pre: np.ndarray, season: Season, sets: list, label: str) -> None:
     ll = np.mean([log_likelihood(scores(theta, f), top) for f, top in sets])
     weeks = sorted(season.polls)
-    polls = free_run(theta, season)
+    polls = free_run(theta, pre, season)
     real = [season.polls[w] for w in weeks]
     overlap = [len(set(p) & set(r)) for p, r in zip(polls, real)]
     top10 = [len(set(p[:10]) & set(r[:10])) for p, r in zip(polls, real)]
@@ -166,15 +198,18 @@ def main() -> None:
     seasons = {y: load_year(y) for y in SEASONS}
     sets = {y: teacher_forced(seasons[y]) for y in SEASONS}
     for train, test in ((2025, 2026), (2026, 2025)):
-        theta = fit(sets[train])
-        print(f"fitted on {train}:", {k: round(v, 2) for k, v in describe(theta).items() if k != "hLog"})
-        report(theta, seasons[train], sets[train], f"  {train} (fitted)")
-        report(theta, seasons[test], sets[test], f"  {test} (not seen)")
-    theta = fit([s for y in SEASONS for s in sets[y]])
-    print("fitted on both:", {k: round(v, 3) for k, v in describe(theta).items() if k != "hLog"})
+        theta, pre = fit(sets[train]), fit_preseason([seasons[train]])
+        print(f"fitted on {train}:", {k: round(v, 2) for k, v in describe(theta).items() if k != "hLog"},
+              dict(zip(PRESEASON, np.round(pre, 2))))
+        report(theta, pre, seasons[train], sets[train], f"  {train} (fitted)")
+        report(theta, pre, seasons[test], sets[test], f"  {test} (not seen)")
+    theta, pre = fit([s for y in SEASONS for s in sets[y]]), fit_preseason(list(seasons.values()))
+    print("fitted on both:", {k: round(v, 3) for k, v in describe(theta).items() if k != "hLog"},
+          dict(zip(PRESEASON, np.round(pre, 3))))
     for y in SEASONS:
-        report(theta, seasons[y], sets[y], f"  {y}")
-    out = {"seasons": SEASONS, "poll": POLL, **{k: round(v, 4) for k, v in describe(theta).items() if k != "hLog"}}
+        report(theta, pre, seasons[y], sets[y], f"  {y}")
+    out = {"seasons": SEASONS, "poll": POLL, **{k: round(v, 4) for k, v in describe(theta).items() if k != "hLog"},
+           **{k: round(float(v), 4) for k, v in zip(PRESEASON, pre)}}
     (ROOT / "data" / "ranking.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print("wrote data/ranking.json")
 
