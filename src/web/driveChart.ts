@@ -27,21 +27,6 @@ function span(e: PlayEvent): { from: number; to: number } {
   return { from: start, to: clamp(start + direction * e.yards) };
 }
 
-/** A tint of a hex color toward white. */
-function lighten(color: string, share: number): string {
-  const channels = [1, 3, 5].map((i) => Math.round(parseInt(color.slice(i, i + 2), 16) + (255 - parseInt(color.slice(i, i + 2), 16)) * share));
-  return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
-}
-
-/** The alternate color, or a tint of the main one when the alternate is white or too close to it to show on the field. */
-function alternate(team: Team, main: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(team.altColor.slice(i, i + 2), 16) || 0);
-  const [mr, mg, mb] = [1, 3, 5].map((i) => parseInt(main.slice(i, i + 2), 16) || 0);
-  const light = 0.299 * r + 0.587 * g + 0.114 * b > 215;
-  const near = Math.abs(r - mr) + Math.abs(g - mg) + Math.abs(b - mb) < 120;
-  return light || near || !/^#[0-9a-f]{6}$/i.test(team.altColor) ? lighten(main, 0.55) : team.altColor;
-}
-
 /** Kicks, returns and plays that end with the other team having the ball. */
 function special(e: PlayEvent): boolean {
   return e.type === "kickoff" || e.type === "punt" || e.type === "fieldGoal" || e.result === "interception" || e.result === "fumble" || e.turnoverOnDowns;
@@ -54,7 +39,7 @@ export const chartPlays = (events: PlayEvent[]): PlayEvent[] =>
 export function driveChart(events: PlayEvent[], teams: [Team, Team]): HTMLElement {
   const [home, away] = teams;
   const main: [string, string] = [teamColor(home), teamColor(away) === teamColor(home) ? "#8a8a8a" : teamColor(away)];
-  const alt: [string, string] = [alternate(home, main[0]), alternate(away, main[1])];
+  const alt: [string, string] = [home.altColor, away.altColor]; // as on file from CFBD
 
   const lines = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((yard) => h("div", { className: yard % 50 === 0 ? "yard goal" : "yard", style: `left:${percent(yard)}` }));
   const endZone = (side: 0 | 1) => h("div", { className: "endzone", style: `background:${main[side]};color:${textOn(main[side])};${side === 0 ? "left:0" : "right:0"};width:${percent(0)}` }, logo(teams[side], main[side]));

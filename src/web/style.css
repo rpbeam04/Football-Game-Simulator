@@ -172,7 +172,7 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 .drivechart .endzone { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0.92; }
 .drivechart .endzone .logo { width: 1.5rem; height: 1.5rem; font-size: 0.5rem; border: 0; }
 .drivechart .playrow { position: relative; height: 0.875rem; }
-.drivechart .bar { position: absolute; top: 0.0625rem; height: 0.75rem; border-radius: 2px; background: var(--team); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.drivechart .bar { position: absolute; top: 0.0625rem; height: 0.75rem; border-radius: 2px; background: var(--team); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
 .drivechart .bar.penalty { background: repeating-linear-gradient(45deg, #999, #999 4px, #ddd 4px, #ddd 8px); }
 .drivechart .bar.mark { width: 0.375rem !important; margin-left: -0.1875rem; }
 .live-controls .row.pace { flex-wrap: nowrap; }
