@@ -123,7 +123,7 @@ export function showSeries(root: HTMLElement, job: SeriesJob): () => void {
   const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = (message: MessageEvent<SeriesResult>) => {
     status.textContent = `${job.games.toLocaleString()} games · ${where} · seed ${job.seed}`;
-    root.append(shareButton(() => seriesCard({ teams, result: message.data, neutralSite: job.neutralSite, seed: job.seed, start: job.start }), job.start ? "situation" : `${job.away.abbr}-at-${job.home.abbr}`), ...results(teams, message.data, !!job.start));
+    root.append(...results(teams, message.data, !!job.start), shareButton(() => seriesCard({ teams, result: message.data, neutralSite: job.neutralSite, seed: job.seed, start: job.start }), job.start ? "situation" : `${job.away.abbr}-at-${job.home.abbr}`));
     worker.terminate();
   };
   worker.onerror = () => (status.textContent = "The simulation failed to run in this browser.");

@@ -4,8 +4,9 @@ import { RATIOS, renderCard, type CardSpec } from "./canvas.ts";
 
 let ratioIndex = 0; // 3:4 tall is the default; the choice is kept while the page is open
 
-export function shareButton(build: () => CardSpec, name: string): HTMLButtonElement {
-  return h("button", { onclick: () => openDialog(build, name) }, "Share as picture");
+/** The button, centered on a row of its own; pages put it at the bottom. */
+export function shareButton(build: () => CardSpec, name: string): HTMLElement {
+  return h("div", { className: "sharerow" }, h("button", { onclick: () => openDialog(build, name) }, "Share as picture"));
 }
 
 function openDialog(build: () => CardSpec, name: string): void {

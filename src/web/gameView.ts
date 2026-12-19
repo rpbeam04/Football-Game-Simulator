@@ -43,6 +43,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });
   const feed = h("ul", { className: "plays" });
   const stats = h("div");
+  const shareSlot = h("div"); // the share button, at the bottom of the page once the game is over
   let shown = 0;
   const playersOpen = [false, false];
   let timer: number | undefined;
@@ -125,9 +126,9 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     }
     if (shown === events.length) {
       const lines = actors ? playerBox(events, actors) : undefined;
-      stats.append(h("div", { style: "margin-bottom:0.75rem" }, shareButton(() => gameCard({
+      shareSlot.replaceChildren(shareButton(() => gameCard({
         teams, events, neutralSite: settings.neutralSite, seed: settings.seed, ranks: settings.ranks, label: settings.label, players: lines,
-      }), `${away.abbr}-at-${home.abbr}`)));
+      }), `${away.abbr}-at-${home.abbr}`));
       stats.append(card("Scoring", h("ul", { className: "plays" }, ...scoringPlays(events).map((e) => playRow(e, true)))));
     }
   }
@@ -186,12 +187,12 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     }
     controls = live.element;
     liveFeed = card("Play by play", feed);
-    root.append(note, scorebug, controls, liveFeed, stats);
+    root.append(note, scorebug, controls, liveFeed, stats, shareSlot);
     draw();
     schedule();
   } else {
     const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), byDrive());
-    root.append(note, scorebug, stats, all);
+    root.append(note, scorebug, stats, all, shareSlot);
     shown = events.length;
     draw();
   }

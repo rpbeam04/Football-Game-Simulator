@@ -62,7 +62,6 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
         h("button", { disabled: busy, onclick: () => void toEnd() }, "Simulate to the end"),
       );
     }
-    if (winner) buttons.push(shareButton(() => seasonCard(session), `${season.year}-season`));
     buttons.push(h("button", { onclick: () => { cancelled = true; stopLive(); exit(); } }, "New season"));
     head.replaceChildren(h("p", { className: "muted" }, `${season.year} season · seed ${options.seed} · ${status}`), ...buttons);
   }
@@ -76,7 +75,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       ...TABS.map(([id, label]) =>
         h("button", { className: ui.tab === id ? "active" : "", onclick: () => { ui.tab = id; redraw(); } }, label)),
     );
-    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx));
+    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx), ...(champion(season) ? [shareButton(() => seasonCard(session), `${season.year}-season`)] : []));
   }
 
   function openTeam(team: string): void {
