@@ -8,7 +8,8 @@ Each team gets weighted lists to draw from, each entry [name, jersey, position, 
   target  pass catchers (including backs): share of the team's pass usage
   defend  defenders: [name, jersey, position, tackles, sacks] from the season's defensive stats
   kicker, punter: [name, jersey]
-Offense comes from usage.json when the season has it, else from the season's passing, rushing and receiving stats.
+Offense comes from usage.json when the season has it, else from the season's passing, rushing and receiving stats, and for teams
+those stats miss (2005 has almost none) from the names in the play-by-play text ("X pass complete to Y", "X rush for").
 Defense comes from defense.json; a season without it (before about 2013) draws defenders from the roster by position group,
 weighted by how much of all tackles each group made in the newest season that has the stats.
 
@@ -16,6 +17,7 @@ Usage: python scripts/build_players.py 2026
 """
 import argparse
 import json
+import re
 from collections import defaultdict
 
 from build_season import slug
@@ -48,6 +50,56 @@ def tackle_shares(year: int) -> dict:
     return {"DL": 0.3, "LB": 0.35, "DB": 0.35}
 
 
+PASS = re.compile(r"^(.+?) pass (?:complete|incomplete|intercepted)")
+CATCH = re.compile(r" pass (?:complete|incomplete) to (.+?)(?: for | to the |\.|,|$)")
+SACK = re.compile(r"^(.+?) sacked")
+RUSH = re.compile(r"^(.+?) rush ")
+KICK = re.compile(r"^(.+?) (?:\d+ yard field goal|extra point)")
+PUNT = re.compile(r"^(.+?) punt for")
+SACKER = re.compile(r" sacked by (.+?)(?: at | for |\.|,|$)")
+PLAYMAKER = re.compile(r"(?:intercepted|broken up) by (.+?)(?: at |, | for |\.|$)")
+
+
+def text_players(year: int, fbs: set, position: dict) -> dict:
+    """
+    The players named in the plays' text, for a season whose stats and roster positions are missing:
+    offense (team, name) -> [position, rushes, passes], defenders (team, name) -> [mentions, sacks], and each team's
+    kicker and punter (the name that appears most). Passes count for the passer and the target. Tacklers are not named
+    in these plays, so defenders are the ones credited with sacks, interceptions and pass breakups.
+    """
+    offense = defaultdict(lambda: ["", 0.0, 0.0])
+    defense = defaultdict(lambda: [0.0, 0.0])
+    kickers, punters = defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int))
+    for file in sorted((ROOT / "data" / "raw" / "cfbd" / str(year)).glob("plays_week*.json")):
+        for play in json.loads(file.read_text(encoding="utf-8")):
+            team, other, text = play["offense"], play["defense"], (play["playText"] or "").strip()
+            if team not in fbs:
+                continue
+            for pattern, slot, role in ((PASS, 2, "QB"), (SACK, 2, "QB"), (RUSH, 1, "RB"), (CATCH, 2, "WR")):
+                match = pattern.search(text)
+                if match and (pattern is not RUSH or play["playType"] == "Rush"):
+                    name = match.group(1).strip()
+                    row = offense[(team, name)]
+                    row[slot] += 1
+                    row[0] = "QB" if "QB" in (role, row[0]) else position.get((team, name), role)
+            for pattern, bucket in ((KICK, kickers), (PUNT, punters)):
+                match = pattern.search(text)
+                if match:
+                    bucket[team][match.group(1).strip()] += 1
+            if other in fbs:
+                for name in re.split(r" and |, ", (SACKER.search(text) or [None, ""])[1]):
+                    if name:
+                        defense[(other, name)][0] += 1
+                        defense[(other, name)][1] += 1
+                made = PLAYMAKER.search(text)
+                if made:
+                    defense[(other, made.group(1).strip())][0] += 1
+    offense = {k: v for k, v in offense.items() if v[1] + v[2] >= 3}  # drops misread names and one-off trick plays
+    best = lambda counts: max(counts, key=counts.get) if counts else None
+    return {"offense": offense, "defense": defense,
+            "kicker": {t: best(c) for t, c in kickers.items()}, "punter": {t: best(c) for t, c in punters.items()}}
+
+
 def build(year: int) -> dict:
     fbs = {t["school"] for t in raw(year, "teams.json")}
     roster = defaultdict(list)
@@ -57,6 +109,7 @@ def build(year: int) -> dict:
     full = lambda p: f'{p["firstName"]} {p["lastName"]}'.strip()
     jersey = {(team, full(p)): p["jersey"] for team, ps in roster.items() for p in ps}
 
+    named = None
     # offense: (team, name) -> [position, rush, pass]
     offense = defaultdict(lambda: ["", 0.0, 0.0])
     if exists(year, "usage.json"):
@@ -71,6 +124,17 @@ def build(year: int) -> dict:
                     row = offense[(r["team"], r["player"])]
                     row[0] = row[0] or r["position"]
                     row[slot] += float(r["stat"])
+        # a team counts as covered only when the stats have its passers, rushers and receivers
+        has = {file: {r["team"] for r in raw(year, file) if r["statType"] == stat and float(r["stat"] or 0) > 0}
+               for file, stat in (("rushing.json", "CAR"), ("receiving.json", "REC"), ("passing.json", "ATT"))}
+        covered = set.intersection(*has.values())
+        position = {(team, full(p)): p["position"] for team, ps in roster.items() for p in ps}
+        named = text_players(year, fbs, position)
+        for key, value in named["offense"].items():
+            if key[0] not in covered:
+                offense[key] = value
+        for key in [k for k in offense if k[0] not in covered and k not in named["offense"]]:
+            del offense[key]  # half a team from the stats mixed with the text would double count
     for row in offense.values():  # older stats name every position (ILB, ?); keep the offensive ones
         if row[0] not in CARRIERS:
             row[0] = "RB" if row[1] >= row[2] else "WR"
@@ -82,6 +146,10 @@ def build(year: int) -> dict:
         for key, value in tackles.items():
             if key[0] in fbs and value > 0 and GROUP.get(positions[key]):
                 defense[key] = [positions[key], value, sacks.get(key, 0.0)]
+    elif sum(bool(p["position"]) for ps in roster.values() for p in ps) < 0.2 * sum(len(ps) for ps in roster.values()):
+        # no positions on the roster either (2005): the defenders named for sacks, interceptions and pass breakups
+        for key, (mentions, sacks) in named["defense"].items():
+            defense[key] = ["DEF", mentions, sacks]
     else:
         shares = tackle_shares(year)
         for team, ps in roster.items():
@@ -93,6 +161,10 @@ def build(year: int) -> dict:
                 for p in members:
                     defense[(team, full(p))] = [p["position"], shares[g] / len(members), shares[g] / len(members) * (2 if g == "DL" else 1 if g == "LB" else 0.2)]
 
+    if named:  # a team whose roster has no defensive positions uses the defenders named in the plays
+        for (team, name), (mentions, sacks) in named["defense"].items():
+            if team in fbs and not any(k[0] == team for k in defense):
+                defense[(team, name)] = ["DEF", mentions, sacks]
     teams = {}
     for team in sorted(fbs):
         mine = [(k[1], v) for k, v in offense.items() if k[0] == team]
@@ -106,6 +178,9 @@ def build(year: int) -> dict:
         for role, position in (("kicker", "PK"), ("punter", "P")):
             found = [p for p in roster[team] if p["position"] == position]
             entry[role] = [full(found[0]), found[0]["jersey"]] if found else None
+            seen = named["kicker" if role == "kicker" else "punter"].get(team) if named else None
+            if not entry[role] and seen:
+                entry[role] = [seen, jersey.get((team, seen))]
         if all(entry[k] for k in ("pass", "rush", "target", "defend")):
             teams[slug(team)] = entry
     return {"year": year, "teams": teams}
