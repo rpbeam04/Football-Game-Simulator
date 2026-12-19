@@ -37,6 +37,13 @@ export interface Panel {
   draw: (paint: Paint, x: number, y: number, width: number, height: number) => void;
 }
 
+/** A panel that takes whatever height is left (the last one of a card): it is built for that room, with as many rows as fit. */
+export interface FlexPanel {
+  /** the least height it is worth drawing at */
+  min: number;
+  build: (room: number) => Panel;
+}
+
 export interface CardSpec {
   title: string;
   subtitle?: string;
@@ -45,7 +52,7 @@ export interface CardSpec {
   /** teams whose logos are shown in the header and used by the panels */
   teams: Team[];
   footer: string;
-  panels: Panel[];
+  panels: (Panel | FlexPanel)[];
 }
 
 export function text(paint: Paint, value: string, x: number, y: number, style: TextStyle = {}): void {
@@ -163,6 +170,8 @@ export function panel(title: string | undefined, contentHeight: number, content:
 const GAP = 18;
 /** how far a panel may be squeezed to fit, as a fraction of its height */
 const SHRINK = 0.72;
+/** the squeeze a card accepts to make room for its flex panel */
+const FLEX_SHRINK = 0.9;
 
 export async function renderCard(spec: CardSpec, ratio: [number, number]): Promise<HTMLCanvasElement> {
   const height = Math.round((WIDTH * ratio[1]) / ratio[0]);
@@ -193,17 +202,26 @@ export async function renderCard(spec: CardSpec, ratio: [number, number]): Promi
   const footerHeight = 58;
   let y = headerHeight + GAP;
   const bottom = height - footerHeight - GAP;
-  // as many panels as fit, from the top; if they are slightly too tall they are all squeezed a little
+  // as many panels as fit, from the top; if they are slightly too tall they are all squeezed a little. A flex panel
+  // (last) takes the room that is left, and only comes along if the others need no more than a slight squeeze.
   const room = bottom - y;
-  let count = spec.panels.length;
+  const fixed = spec.panels.filter((p): p is Panel => "height" in p);
+  const flex = spec.panels.find((p): p is FlexPanel => "build" in p);
+  const heightOf = (n: number) => fixed.slice(0, n).reduce((sum, p) => sum + p.height + GAP, -GAP);
+  let count = fixed.length;
+  let withFlex = !!flex;
   let scale = 1;
   for (; count > 1; count--) {
-    const total = spec.panels.slice(0, count).reduce((sum, p) => sum + p.height + GAP, -GAP);
-    scale = Math.min(1, room / total);
+    scale = Math.min(1, room / (heightOf(count) + (flex && count === fixed.length ? GAP + flex.min : 0)));
+    if (flex && count === fixed.length && scale >= FLEX_SHRINK) break;
+    withFlex = false;
+    scale = Math.min(1, room / heightOf(count));
     if (scale >= SHRINK) break;
   }
-  if (count === 1) scale = Math.min(1, room / spec.panels[0].height);
-  for (const p of spec.panels.slice(0, count)) {
+  if (count === 1) scale = Math.min(1, room / fixed[0].height);
+  const drawn: Panel[] = fixed.slice(0, count);
+  if (flex && withFlex && count === fixed.length) drawn.push(flex.build(room / scale - heightOf(count) - GAP));
+  for (const p of drawn) {
     ctx.save();
     ctx.translate(PAD, y);
     ctx.scale(scale, scale);

@@ -6,14 +6,17 @@ import { shortName } from "../../players/attribute.ts";
 import type { PlayerLine, PlayerLines } from "../../players/types.ts";
 import type { Aggregate } from "../../season/aggregate.ts";
 import { heismanFinalists } from "../../season/heisman.ts";
+import { leaders, PLAYER_CATEGORIES, playerTotals } from "../../season/playerStats.ts";
+import { CATEGORIES, rankTeams, teamTotals } from "../../season/stats.ts";
 import { conferenceChampions, fieldOf } from "../../season/postseason.ts";
+import type { GameRecord } from "../../season/types.ts";
 import { beforePlayoff, champion, record } from "../../season/summary.ts";
 import { formatClock, periodName } from "../../text/describe.ts";
 import { statLines } from "../../text/stats.ts";
 import { teamColor } from "../dom.ts";
-import type { Session } from "../seasonSession.ts";
+import { ranksBefore, type Session } from "../seasonSession.ts";
 import type { CardSpec } from "./canvas.ts";
-import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, scoringPanel, tablePanel, tilesPanel, type Bar, type Score } from "./panels.ts";
+import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, scoringFlex, scoringPanel, moreFlex, tablePanel, tilesPanel, type Bar, type Score } from "./panels.ts";
 
 const percent = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
 /** two teams in the same color would be unreadable side by side */
@@ -95,7 +98,7 @@ export function gameCard(o: GameCardInput): CardSpec {
       ], overtime ? "Final/OT" : "Final"),
       tablePanel("Team stats", ["", away.abbr, home.abbr], KEY_STATS.map((label) => [label, stat.get(label)!(box[1]), stat.get(label)!(box[0])]), [2.4, 1, 1]),
       ...(o.players ? [linesPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
-      scoringPanel("Scoring", scoringSummary(o)),
+      scoringFlex("Scoring", scoringSummary(o)),
     ],
   };
 }
@@ -198,13 +201,15 @@ export function seasonCard(session: Session): CardSpec {
   const conferenceName = new Map(season.alignment.conferences.map((c) => [c.id, c.name.replace("Conference", "").trim()]));
   const champions = [...conferenceChampions(season, format)].filter(([, id]) => id);
   const poll = season.polls.at(-1)!.slice(0, 10);
+  const rest = season.polls.at(-1)!.slice(10, 25);
+  const more = rest.map((id, i) => ({ team: team(id), text: `${i + 11}  ${name(id)} ${recordText(id)}` }));
   const finalists = heismanFinalists(season.records, season.polls.at(-1)!, 3);
   return {
     title: `${season.year} season`,
     subtitle: `${name(winnerId)} are the national champions · ${format.playoff.name}`,
     accent: teamColor(team(winnerId)),
     // every team drawn on the picture needs its logo loaded, not only the two in the header
-    teams: [team(winnerId), team(runnerUp), ...new Set([...season.records.filter((r) => r.stage.startsWith("cfp-")).flatMap((r) => [r.home, r.away]), ...poll, ...champions.map(([, id]) => id), ...finalists.map((f) => f.team)])].map((t) => (typeof t === "string" ? team(t) : t)),
+    teams: [team(winnerId), team(runnerUp), ...new Set([...season.records.filter((r) => r.stage.startsWith("cfp-")).flatMap((r) => [r.home, r.away]), ...poll, ...champions.map(([, id]) => id), ...finalists.map((f) => f.team), ...rest])].map((t) => (typeof t === "string" ? team(t) : t)),
     footer: `Seed ${season.seed}`,
     panels: [
       bracketPanel(format.playoff, season.records, team, seeds),
@@ -213,8 +218,66 @@ export function seasonCard(session: Session): CardSpec {
       ...(finalists.length
         ? [listPanel("Heisman finalists", finalists.map((f, i) => ({ team: team(f.team), head: `${i + 1}  ${shortName(f.player.name)}, ${f.player.position} · ${name(f.team)}`, sub: f.summary, right: `${Math.round(100 * f.share)}%` })))]
         : []),
+      // taller pictures have room for more
+      ...(leaderRows(session).length ? [tablePanel("Season leaders", ["", "Leader", "Total"], leaderRows(session), [1.5, 2.6, 1.3])] : []),
+      scoringPanel("Season highlights", highlights(session)),
+      moreFlex("Final poll, 11-25", more, 3, 46, 34),
     ],
   };
+}
+
+/** The leading players and teams of the season, one line each. */
+function leaderRows(session: Session): string[][] {
+  const { season } = session;
+  const players = playerTotals(season.records);
+  const fbs = [...session.conferenceOf.keys(), ...season.alignment.independents];
+  const totals = teamTotals(season.records);
+  const team = (id: string) => session.teams.get(id)!;
+  const player = (id: string, unit: string): string[] => {
+    const category = PLAYER_CATEGORIES.find((c) => c.id === id)!;
+    const best = leaders(players, category, undefined, 1)[0];
+    return best ? [category.label.replace(/ yards$/, ""), `${shortName(best.name)} (${team(best.team!).abbr})`, `${category.value(best).toLocaleString("en-US")} ${unit}`.trim()] : [];
+  };
+  const squad = (id: string, label: string): string[] => {
+    const category = CATEGORIES.find((c) => c.id === id)!;
+    const best = rankTeams(totals, category, fbs)[0];
+    return best ? [label, team(best.team).name, `${best.value.toFixed(1)} ppg`] : [];
+  };
+  return [player("passYards", "yds"), player("rushYards", "yds"), player("receivingYards", "yds"), player("sacks", "sacks"), squad("scoringOffense", "Best offense"), squad("scoringDefense", "Best defense")].filter((r) => r.length);
+}
+
+/** Notable games and teams of the season: the biggest upset, the highest-scoring game and the unbeaten teams. */
+function highlights(session: Session): Score[] {
+  const { season } = session;
+  const team = (id: string) => session.teams.get(id)!;
+  const games = season.records.filter((r) => beforePlayoff(r) && !r.home.startsWith("fcs-") && !r.away.startsWith("fcs-"));
+  const stage = (r: GameRecord) => session.stages[r.round].name;
+  const score = (r: GameRecord) => `${team(r.home).name} ${r.score[0]}, ${team(r.away).name} ${r.score[1]}`;
+  const out: Score[] = [];
+
+  // an upset: a team beating a ranked team that was ranked far above it (unranked counts as 40th)
+  const gap = (r: GameRecord) => {
+    const ranks = ranksBefore(session, r.round);
+    const loser = r.winner === r.home ? r.away : r.home;
+    const [a, b] = [ranks.get(r.winner) ?? 40, ranks.get(loser) ?? 99];
+    return b <= 25 ? a - b : 0;
+  };
+  const upset = games.reduce<GameRecord | undefined>((best, r) => (gap(r) > (best ? gap(best) : 0) ? r : best), undefined);
+  if (upset) {
+    const ranks = ranksBefore(session, upset.round);
+    const loser = upset.winner === upset.home ? upset.away : upset.home;
+    const place = (id: string) => (ranks.get(id) && ranks.get(id)! <= 25 ? `#${ranks.get(id)} ` : "");
+    out.push({ head: `Biggest upset · ${stage(upset)}`, text: `${place(upset.winner)}${team(upset.winner).name} beat #${ranks.get(loser)} ${team(loser).name}, ${score(upset)}`, color: teamColor(team(upset.winner)) });
+  }
+  const shootout = games.reduce<GameRecord | undefined>((best, r) => (!best || r.score[0] + r.score[1] > best.score[0] + best.score[1] ? r : best), undefined);
+  if (shootout) out.push({ head: `Highest-scoring game · ${stage(shootout)}`, text: score(shootout), color: teamColor(team(shootout.winner)) });
+  const fbs = new Set([...session.conferenceOf.keys(), ...season.alignment.independents]);
+  const unbeaten = [...fbs].filter((id) => {
+    const r = record(games, id);
+    return r.losses === 0 && r.wins >= 10;
+  });
+  if (unbeaten.length) out.push({ head: "Unbeaten before the playoff", text: unbeaten.map((id) => `${team(id).name} (${record(games, id).wins}-0)`).join(", "), color: teamColor(team(unbeaten[0])) });
+  return out;
 }
 
 // ---- many seasons

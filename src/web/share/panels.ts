@@ -4,7 +4,7 @@ import { bracketLayout } from "../../season/bracketLayout.ts";
 import type { Match, Postseason } from "../../season/postseason.ts";
 import type { GameRecord } from "../../season/types.ts";
 import { teamColor, textOn } from "../dom.ts";
-import { drawLogo, INK, LINE, MUTED, panel, roundRect, text, wrap, type Paint, type Panel } from "./canvas.ts";
+import { drawLogo, INK, LINE, MUTED, panel, roundRect, text, wrap, type FlexPanel, type Paint, type Panel } from "./canvas.ts";
 
 export interface Bar {
   label: string;
@@ -231,21 +231,52 @@ export interface Score {
   color: string;
 }
 
-/** Scoring plays: when, the score after it, and a line of what happened. */
-export function scoringPanel(title: string, scores: Score[]): Panel {
+/**
+ * Scoring plays: when, the score after it, and what happened (up to two lines). `compact` keeps one line each, and `more`
+ * adds a closing line for the plays left out.
+ */
+export function scoringPanel(title: string, scores: Score[], compact = false, more = 0): Panel {
   const textWidth = 1080 - 2 * 44 - 56 - 22; // the picture's width less its margins, the panel's padding and the color bar
-  const lines = scores.map((s) => wrap(s.text, textWidth, 24));
-  const heights = lines.map((l) => 42 + l.length * 30 + 12);
-  return panel(title, heights.reduce((a, b) => a + b, 0), (paint, x, y, width) => {
+  const lines = scores.map((s) => (compact ? [s.text] : wrap(s.text, textWidth, 24)));
+  const heights = lines.map((l) => (compact ? 58 : 42 + l.length * 30 + 12));
+  const note = more > 0 ? 40 : 0;
+  return panel(title, heights.reduce((a, b) => a + b, 0) + note, (paint, x, y, width) => {
     let top = y;
     scores.forEach((s, i) => {
       paint.ctx.fillStyle = s.color;
       paint.ctx.fillRect(x, top + 6, 8, heights[i] - 12);
-      text(paint, s.head, x + 22, top + 28, { size: 22, weight: 700, color: MUTED, width: width - 22 });
-      lines[i].forEach((line, k) => text(paint, line, x + 22, top + 58 + k * 30, { size: 24, width: width - 22 }));
+      text(paint, s.head, x + 22, top + 26, { size: 22, weight: 700, color: MUTED, width: width - 22 });
+      lines[i].forEach((line, k) => text(paint, line, x + 22, top + (compact ? 52 : 58 + k * 30), { size: 24, width: width - 22 }));
       top += heights[i];
     });
+    if (more > 0) text(paint, `+ ${more} more scoring ${more === 1 ? "play" : "plays"}`, x + 22, top + 28, { size: 22, color: MUTED });
   });
+}
+
+/** The scoring box takes the room that is left: in full, then one line each, then the first plays and a count of the rest. */
+export function scoringFlex(title: string, scores: Score[]): FlexPanel {
+  return {
+    min: scoringPanel(title, scores.slice(0, 2), true).height,
+    build(room) {
+      const full = scoringPanel(title, scores);
+      if (full.height <= room) return full;
+      const compact = scoringPanel(title, scores, true);
+      if (compact.height <= room) return compact;
+      const n = Math.min(scores.length - 1, Math.max(2, Math.floor((room - 54 - 22 - 40) / 58)));
+      return scoringPanel(title, scores.slice(0, n), true, scores.length - n);
+    },
+  };
+}
+
+/** The rest of a ranking in as many rows of columns as there is room for. */
+export function moreFlex(title: string, chips: Chip[], columns: number, row: number, logo: number): FlexPanel {
+  return {
+    min: chipsPanel(title, chips.slice(0, columns * 2), columns, row, logo, true).height,
+    build(room) {
+      const rows = Math.max(2, Math.floor((room - 54 - 22) / row));
+      return chipsPanel(title, chips.slice(0, rows * columns), columns, row, logo, true);
+    },
+  };
 }
 
 export interface Row {
