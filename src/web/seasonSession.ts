@@ -3,6 +3,7 @@ import type { Config, Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
 import type { PlayerFile, TeamPlayers } from "../players/types.ts";
 import type { KalmanParams } from "../season/kalman.ts";
+import type { PostseasonKey } from "../season/postseason.ts";
 import type { ApParams } from "../season/rankings.ts";
 import { actualTeam, createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
@@ -34,8 +35,8 @@ export interface Session {
   players?: PlayerFile;
 }
 
-export function newSession(setup: SeasonSetup, seed: string): Session {
-  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman);
+export function newSession(setup: SeasonSetup, seed: string, postseason: PostseasonKey = "cfp12"): Session {
+  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman, postseason);
   const season = createSeason(format, setup.data, seed);
   const conferenceOf = new Map(setup.data.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
   return {

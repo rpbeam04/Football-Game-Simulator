@@ -122,10 +122,20 @@ h3 { font-size: 0.875rem; margin: 0.5rem 0 0.25rem; color: var(--muted); }
 .seasonhead .muted { flex: 1 1 12rem; margin: 0; }
 .progress { height: 0.75rem; background: var(--line); border-radius: 6px; overflow: hidden; margin: 0.5rem 0 0.75rem; }
 .progress span { display: block; height: 100%; background: var(--ink); }
-.bracket { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
-.bracket .round { flex: 0 0 15rem; display: grid; gap: 0.5rem; align-content: start; }
-.bracket h3 { margin-top: 0; }
+.bracket { position: relative; }
+.bracket svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bracket path { fill: none; stroke: var(--muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.bracket .roundname { position: absolute; top: 0; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.bracket .bnode { position: absolute; display: flex; align-items: center; }
+.bracket .bnode > * { flex: 1; margin: 0; min-width: 0; }
+.bracket .gamebox .team { padding: 0.25rem 0.5rem; gap: 0.5rem; }
+.bracket .gamebox .logo { width: 1.75rem; height: 1.75rem; font-size: 0.625rem; }
+.bracket .gamebox .score { font-size: 1.25rem; }
+.bracket .gamebox .status { padding: 0.25rem 0.5rem; font-size: 0.8125rem; }
 .bracket .waiting { border: 1px dashed #bbb; border-radius: 10px; padding: 0.5rem 0.75rem; color: var(--muted); font-size: 0.875rem; background: var(--surface); }
+.bracket .waiting small { display: block; margin-top: 0.25rem; }
+.bracket .champion { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem; border-radius: 10px; font-size: 1rem; }
+.bracket .champion .logo { border: 2px solid currentColor; width: 2.25rem; height: 2.25rem; flex: none; }
 .change.up { color: #1a7f37; }
 .change.down { color: #b42318; }
 .sub { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }

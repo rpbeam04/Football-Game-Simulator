@@ -1,4 +1,5 @@
 /** The season page (beta): choose one season or many, then play them. */
+import { POSTSEASONS, type PostseasonKey } from "../season/postseason.ts";
 import { card, h } from "./dom.ts";
 import { showManySeasons } from "./manySeasons.ts";
 import type { SeasonSetup } from "./seasonSession.ts";
@@ -7,7 +8,7 @@ import { showSingleSeason } from "./singleSeason.ts";
 export type { SeasonSetup };
 
 const MAX_SEASONS = 1000;
-const choices = { many: false, weekly: false, count: 100, seed: "" };
+const choices = { many: false, weekly: false, count: 100, seed: "", postseason: "cfp12" as PostseasonKey };
 
 /** Returns a function that stops whatever is running. */
 export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
@@ -17,8 +18,8 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
     const seed = choices.seed || String(Math.floor(Math.random() * 1e9));
     root.replaceChildren();
     stop = choices.many
-      ? showManySeasons(root, setup, { seed, count: choices.count }, menu)
-      : showSingleSeason(root, setup, { seed, weekly: choices.weekly }, menu);
+      ? showManySeasons(root, setup, { seed, count: choices.count, postseason: choices.postseason }, menu)
+      : showSingleSeason(root, setup, { seed, weekly: choices.weekly, postseason: choices.postseason }, menu);
   }
 
   function menu(): void {
@@ -54,6 +55,11 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
     const seed = h("input", { type: "text", value: choices.seed, placeholder: "Random" });
     seed.oninput = () => (choices.seed = seed.value.trim());
 
+    const format = h("select", {}, ...POSTSEASONS.map(([key, name]) => h("option", { value: key }, name)));
+    format.value = choices.postseason;
+    format.onchange = () => (choices.postseason = format.value as PostseasonKey);
+    const postseasonRow = h("label", {}, h("span", { className: "muted" }, "Postseason format"), format);
+
     const { years, changeYear } = setup;
     const year = h("select", {}, ...(years ?? [setup.data.season]).map((y) => h("option", { value: String(y) }, String(y))));
     year.value = String(setup.data.season);
@@ -69,10 +75,10 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
         { className: "muted" },
         "Beta. Plays the real schedule with simulated results, then conference championships and the 12-team playoff. " +
           "The rankings imitate the AP poll, standings use simple tiebreakers, and bowls outside the playoff are not played yet." +
-          (older ? " For this older season the playoff is today's format applied to that year's teams." : "") +
+          (older ? " For this older season the playoff format you choose is applied to that year's teams." : "") +
           (setup.data.season < 2015 ? " Ratings come from plays alone (no roster talent)." : ""),
       ),
-      card(null, yearRow, kind, paceRow, countRow, h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed)),
+      card(null, yearRow, postseasonRow, kind, paceRow, countRow, h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed)),
       h("button", { className: "primary", onclick: start }, "Simulate"),
     );
   }

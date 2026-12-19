@@ -1,4 +1,5 @@
 /** One season: simulated to the end, or week by week with games to watch. */
+import type { PostseasonKey } from "../season/postseason.ts";
 import { gameSeed } from "../season/season.ts";
 import type { GameRecord, ScheduledGame } from "../season/types.ts";
 import { champion } from "../season/summary.ts";
@@ -25,11 +26,12 @@ const TABS: [Tab, string, (ctx: Ctx) => HTMLElement][] = [
 export interface SingleOptions {
   seed: string;
   weekly: boolean;
+  postseason: PostseasonKey;
 }
 
 /** Returns a function that stops anything still running. */
 export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options: SingleOptions, exit: () => void): () => void {
-  const session = newSession(setup, options.seed);
+  const session = newSession(setup, options.seed, options.postseason);
   const { season } = session;
   const first = setup.data.alignment.conferences[0];
   const ui: Ui = {

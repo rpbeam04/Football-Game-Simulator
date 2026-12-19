@@ -45,8 +45,9 @@ export function stagesOf(season: SeasonState, format: SeasonFormat): Stage[] {
     [...new Set(season.schedule.map((g) => g.stage).filter((id) => id.startsWith(prefix)))].map(
       (id): Stage => ({ id, name: `Week ${id.slice(prefix.length)}`, poll: true, games: (s) => s.schedule.filter((g) => g.stage === id) }),
     );
-  const [championships, ...playoff] = format.postseason;
-  return [...weeks("week-"), ...(championships ? [championships] : []), ...weeks("late-"), ...playoff];
+  const championships = format.postseason.filter((s) => s.id === "championships");
+  const playoff = format.postseason.filter((s) => s.id !== "championships");
+  return [...weeks("week-"), ...championships, ...weeks("late-"), ...playoff];
 }
 
 export const isOver = (season: SeasonState, format: SeasonFormat) => season.played >= stagesOf(season, format).length;

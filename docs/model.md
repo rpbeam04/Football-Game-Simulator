@@ -181,7 +181,7 @@ between them. Each way a season can differ is a separate piece, joined in a
 | Schedule | A function that returns the regular-season games | The real schedule; a generator can replace it |
 | Standings | Orders one conference from its games | Conference win %, then head to head, then margin, then a seeded draw |
 | Ranking | Makes a poll of every team from the games so far and the polls before it | A model of the AP poll: see below |
-| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, Army-Navy (the scheduled week after them), then the 12-team playoff, seeded from the latest poll |
+| Postseason | A list of stages, each choosing its games from what has been played | Conference championships, Army-Navy (the scheduled week after them), then the playoff of the chosen format (BCS, 4, 8, 12 or 24 teams; 12 by default), seeded from the latest poll |
 
 A season steps through one stage per week of the regular season, then the
 postseason stages. Games are simulated with the seed `<season seed>:<game id>`.
@@ -266,10 +266,15 @@ input to a game, only to who is chosen for the playoff.
   rating fitted from the FBS-vs-FCS plays (`fcs` in the team file).
 - Conference championship games are not in the schedule; they are played between whoever
   finishes first. Ten conferences have one (top two, or the Sun Belt's division winners).
-- The playoff takes the five highest-ranked conference champions and the seven highest-ranked
-  others, seeded by ranking. Seeds 5-12 play a first round on the higher seed's campus. The
-  quarterfinals (Fiesta, Cotton, Peach, Rose) and semifinals (Orange, Sugar) follow the
-  2026-27 sites; which seed plays in which quarterfinal bowl is a placeholder.
+- The postseason format is a choice (`postseasonFormat` in `src/season/postseason.ts`: one description of the field and
+  the bracket per format, which also drives the stages and the Playoff tab). **12 teams** (default): the five
+  highest-ranked conference champions and the seven highest-ranked others, seeded by ranking. Seeds 5-12 play a first round
+  on the higher seed's campus. The quarterfinals (Fiesta, Cotton, Peach, Rose) and semifinals (Orange, Sugar) follow the
+  2026-27 sites; which seed plays in which quarterfinal bowl is a placeholder. **BCS**: the top two of the poll after the
+  championship games play for the title. **4 teams**: the top four, 1 v 4 and 2 v 3. **8 teams**: five automatic
+  bids for the best-ranked conference champions plus three others, seeded by ranking; quarterfinals on the higher seed's
+  campus, then the Orange and Sugar bowls. **24 teams**: no conference championship games; the top 24 of the poll after
+  the regular season, seeds 1-8 with byes, the first two rounds on campus. The field is picked by ranking in every format.
 - Real scores are ignored: every game is simulated, though the ratings were fitted from the
   same season.
 
@@ -282,8 +287,9 @@ The web app's Season page (marked beta) starts with a choice.
   earlier weeks. Opening a played game replays it from its seed (`season seed:game id`), which
   gives the same game with its box score and plays. Week by week, ticking games on the coming
   week and advancing plays them live one at a time, then simulates the rest. Polls picks the
-  week, Standings the conference, and the playoff tab shows the projected field until the
-  championship games are played.
+  week, Standings the conference, and the playoff tab draws the bracket
+  of the chosen format (set on the Season menu), each game beside the games that feed it with connecting lines and the champion
+  at the end, and shows the projected field until the championship games (or, in the 24-team format, the regular season) are over.
 - Stats ranks teams by category nationally and within a conference, and shows one team's
   numbers with their rankings. Categories are per-game team numbers from each game's box score
   (`src/season/stats.ts`). Player statistics come from the real names layer (see Players).

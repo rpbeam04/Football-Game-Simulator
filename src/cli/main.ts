@@ -7,6 +7,7 @@ import { simulateGame } from "../engine/game.ts";
 import { simulateSeries } from "../engine/series.ts";
 import { SKILLS, type Ratings, type Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
+import { POSTSEASONS, type PostseasonKey } from "../season/postseason.ts";
 import { createSeason, simulateSeason } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
 import { seasonReport } from "./seasonReport.ts";
@@ -22,7 +23,8 @@ const HELP = `Usage (away team first, like "AWAY at HOME"):
   npm run validate -- [-n 4000]                                      sim averages vs real FBS
   npm run playseason -- [--seed N] --teams data/teams/fbs-2026.json   a whole season and playoff
   npm run teams
-Add --teams <file.json> to use another team file, e.g. --teams data/teams/fbs-2026.json`;
+Add --teams <file.json> to use another team file, e.g. --teams data/teams/fbs-2026.json
+Add --postseason bcs|cfp4|cfp8|cfp12|cfp24 to a season run for another playoff format (default cfp12)`;
 
 const { values: flags, positionals } = parseArgs({
   allowPositionals: true,
@@ -32,6 +34,7 @@ const { values: flags, positionals } = parseArgs({
     neutral: { type: "boolean" },
     teams: { type: "string" },
     games: { type: "string", short: "n" },
+    postseason: { type: "string" },
   },
 });
 
@@ -102,7 +105,9 @@ function matrix(teams: Team[]): void {
 function playSeason(): void {
   const year = seasonOf(flags.teams);
   const data = loadSeasonData(year);
-  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
+  const key = (flags.postseason ?? "cfp12") as PostseasonKey;
+  if (!POSTSEASONS.some(([k]) => k === key)) throw new Error(`--postseason is one of ${POSTSEASONS.map(([k]) => k).join(", ")}`);
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams(), key);
   const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
   const season = simulateSeason(createSeason(format, data, seed), format, teams, config, true, loadPlayers(year));
   console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);

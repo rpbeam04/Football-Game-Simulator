@@ -15,12 +15,12 @@ export function seasonReport(season: SeasonState, format: SeasonFormat, teams: M
     const rows = conferenceTable(season, format, conference).map((r) => [name(r.team), r.conference, r.overall]);
     out.push(`${conference.name}\n` + table([["", "Conf", "All"], ...rows]));
   }
-  out.push("Conference championships\n" + stage("championships").map(line).join("\n"));
+  if (format.playoff.championships) out.push("Conference championships\n" + stage("championships").map(line).join("\n"));
   out.push(
     "Poll going into the playoff\n" +
       table(topOfPoll(season).map((r) => [r.rank, name(r.team), r.record])),
   );
-  for (const [id, title] of [["cfp-first-round", "Playoff first round"], ["cfp-quarterfinals", "Quarterfinals"], ["cfp-semifinals", "Semifinals"], ["cfp-final", "National championship"]]) {
+  for (const { id, name: title } of format.playoff.rounds) {
     out.push(`${title}\n` + stage(id).map(line).join("\n"));
   }
   const winner = champion(season);

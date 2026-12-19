@@ -8,7 +8,7 @@ import { loadConfig, loadFcsProfile, loadTeams } from "../src/data/load.ts";
 import { simulateGame } from "../src/engine/game.ts";
 import { loadKalmanParams, loadPlayers, loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { realFormat2026 } from "../src/season/format.ts";
-import { playoffField } from "../src/season/postseason.ts";
+import { fieldOf, playoffField, POSTSEASONS, postseasonFormat, type PostseasonKey } from "../src/season/postseason.ts";
 import { apRanking, holdIdleTeams, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
 import { startBeliefs, updateBeliefs } from "../src/season/kalman.ts";
 import { actualTeam, createSeason, gameSeed, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
@@ -303,4 +303,47 @@ test("a played game replays from its seed with the same score, hidden strength a
   assert.ok(record.players, "the game has player lines");
   const { game } = simulateGame(actualTeam(teams.get(record.home), season, format)!, actualTeam(teams.get(record.away), season, format)!, loadConfig(2026), { seed: gameSeed(season, record), neutralSite: record.neutral });
   assert.deepEqual([game.score[0], game.score[1]], record.score);
+});
+
+test("every postseason format plays its own bracket and crowns one champion", () => {
+  const data = loadSeasonData(2026);
+  const path = new URL("../data/teams/fbs-2026.json", import.meta.url).pathname;
+  const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
+  const config = loadConfig(2026);
+  const shape: Record<PostseasonKey, [string, number][]> = {
+    bcs: [["championships", 10], ["cfp-final", 1]],
+    cfp4: [["championships", 10], ["cfp-semifinals", 2], ["cfp-final", 1]],
+    cfp8: [["championships", 10], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
+    cfp12: [["championships", 10], ["cfp-first-round", 4], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
+    cfp24: [["championships", 0], ["cfp-first-round", 8], ["cfp-round-of-16", 8], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
+  };
+  assert.deepEqual(POSTSEASONS.map(([key]) => key), Object.keys(shape));
+  for (const [key] of POSTSEASONS) {
+    const format = realFormat2026(data.schedule, loadRankingParams(), undefined, key);
+    const season = simulateSeason(createSeason(format, data, "bracket"), format, teams, config, false);
+    for (const [stage, count] of shape[key]) assert.equal(season.records.filter((r) => r.stage === stage).length, count, `${key} ${stage}`);
+    assert.equal(new Set(season.records.map((r) => r.id)).size, season.records.length, key);
+    // every game of the bracket is played by two different teams, each of them in the field or a winner of an earlier round
+    const field = fieldOf(season, format.playoff).seeds;
+    assert.equal(field.length, format.playoff.size);
+    for (const r of season.records.filter((g) => g.stage.startsWith("cfp-") && g.stage !== "cfp-first-round" && g.stage !== "cfp-round-of-16" && format.playoff.matches.find((m) => m.id === g.id)?.a && "seed" in format.playoff.matches.find((m) => m.id === g.id)!.a)) {
+      assert.ok(field.includes(r.home) && field.includes(r.away), `${key} ${r.id}`);
+    }
+    // the better seed is the home team, and games at a campus are not neutral
+    for (const r of season.records.filter((g) => g.stage.startsWith("cfp-"))) {
+      assert.ok(field.indexOf(r.home) < field.indexOf(r.away), `${key} ${r.id} home is the better seed`);
+      assert.equal(r.neutral, format.playoff.matches.find((m) => m.id === r.id)!.neutral);
+    }
+  }
+  // the 8-team field is the five best champions plus the best others; the 24-team field is the top 24 of the poll
+  const eight = realFormat2026(data.schedule, loadRankingParams(), undefined, "cfp8");
+  const season8 = simulateSeason(createSeason(eight, data, "bracket"), eight, teams, config, false);
+  const champions = season8.records.filter((r) => r.stage === "championships").map((r) => r.winner);
+  const rank = (t: string) => season8.polls.at(-1)!.indexOf(t);
+  const topFive = [...champions].sort((a, b) => rank(a) - rank(b)).slice(0, 5);
+  assert.ok(topFive.every((t) => fieldOf(season8, eight.playoff).seeds.includes(t)));
+  const twentyFour = realFormat2026(data.schedule, loadRankingParams(), undefined, "cfp24");
+  const season24 = simulateSeason(createSeason(twentyFour, data, "bracket"), twentyFour, teams, config, false);
+  assert.deepEqual(fieldOf(season24, twentyFour.playoff).seeds, season24.polls.at(-1)!.slice(0, 24));
+  assert.equal(postseasonFormat("cfp12").matches.length, 11);
 });

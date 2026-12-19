@@ -1,5 +1,6 @@
 /** Many seasons: how often each team wins the title, finishes ranked, and what records to expect. */
 import { mergeAggregates, emptyAggregate, type Aggregate } from "../season/aggregate.ts";
+import type { PostseasonKey } from "../season/postseason.ts";
 import { card, h, table } from "./dom.ts";
 import type { ManyJob, ManyMessage } from "./manyWorker.ts";
 import type { SeasonSetup } from "./seasonSession.ts";
@@ -8,6 +9,7 @@ import { select } from "./seasonUi.ts";
 export interface ManyOptions {
   seed: string;
   count: number;
+  postseason: PostseasonKey;
 }
 
 const percent = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
@@ -54,7 +56,7 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
       }
     };
     worker.onerror = () => (status.textContent = "The simulation failed to run in this browser.");
-    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, ranking: setup.ranking, kalman: setup.kalman, seeds };
+    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, ranking: setup.ranking, kalman: setup.kalman, seeds, postseason: options.postseason };
     worker.postMessage(job);
   }
   function stop(): void {

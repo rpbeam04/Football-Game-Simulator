@@ -1,6 +1,7 @@
 import type { TeamStats } from "../engine/boxScore.ts";
 import type { PlayerLines } from "../players/types.ts";
 import type { Beliefs, KalmanParams } from "./kalman.ts";
+import type { Postseason } from "./postseason.ts";
 
 /**
  * Shapes shared by the season code. Like the engine it is pure, and a season is
@@ -125,6 +126,8 @@ export interface SeasonFormat {
   ranking: RankingRule;
   /** how team strength is believed and drawn; leave out to play every team exactly as rated */
   strength?: KalmanParams;
-  /** played in order after the regular season */
+  /** played in order after the regular season: the conference championships (when the format has them) and the playoff rounds */
   postseason: Stage[];
+  /** the playoff those stages play: its field and bracket, for front ends that draw it */
+  playoff: Postseason;
 }
