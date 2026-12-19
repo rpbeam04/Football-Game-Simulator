@@ -48,6 +48,8 @@ export interface ApParams {
   rankedWins: number;
   badLosses: number;
   lastMargin: number;
+  /** added to the score of every team in the conference (by name): the AP ranks the SEC lower and the Big 12 higher than talent and schedule say */
+  conference: Record<string, number>;
   /** preseason poll: weight on roster talent */
   preTalent: number;
   /** preseason poll: weight on where the team finished last season */
@@ -124,7 +126,7 @@ export function holdIdleTeams(order: string[], records: GameRecord[], history: s
  * these two rules are not part of the fit.
  */
 export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold?: boolean } = {}): RankingRule {
-  return ({ records, teams, talent, history, lastFinal = [] }) => {
+  return ({ records, teams, talent, history, lastFinal = [], conferences = {} }) => {
     if (history.length === 0) {
       const last = placeScores(lastFinal);
       const preseason = (team: string) => p.preTalent * (talent[team] ?? 0) + p.carry * (last.get(team) ?? 0);
@@ -165,7 +167,10 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold
       const resume =
         p.win * record + p.schedule * schedule + (p.margin * margin) / 10 +
         p.rankedWins * line.ranked + p.badLosses * line.bad + p.lastMargin * line.last;
-      return weight * p.talent * (talent[team] ?? 0) + (1 - weight) * resume + p.previous * (previous.get(team) ?? 0);
+      return (
+        weight * p.talent * (talent[team] ?? 0) + (1 - weight) * resume + p.previous * (previous.get(team) ?? 0) +
+        (p.conference[conferences[team]] ?? 0)
+      );
     };
     const scored = new Map(teams.map((t) => [t, score(t)]));
     const order = [...teams].sort((a, b) => scored.get(b)! - scored.get(a)! || a.localeCompare(b));

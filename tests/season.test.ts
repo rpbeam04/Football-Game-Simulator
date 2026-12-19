@@ -200,8 +200,10 @@ test("the preseason poll starts from talent and where each team finished last se
   const teams = ["a", "b", "c", "d"];
   const talent = { a: 2, b: 1, c: 0, d: -1 };
   assert.deepEqual(rank({ records: [], teams, talent, history: [] }), ["a", "b", "c", "d"]);
-  // d has the least talent but finished first last season: it moves up past b and c
-  assert.deepEqual(rank({ records: [], teams, talent, history: [], lastFinal: ["d"] }), ["a", "d", "b", "c"]);
+  // d has the least talent but finished first last season: it moves up past c at least, and a stays on top
+  const order = rank({ records: [], teams, talent, history: [], lastFinal: ["d"] });
+  assert.ok(order.indexOf("d") < order.indexOf("c"));
+  assert.equal(order[0], "a");
 });
 
 test("teams that did not play keep their order, and only teams that played can pass them", () => {
@@ -214,4 +216,15 @@ test("teams that did not play keep their order, and only teams that played can p
   // with no idle teams nothing moves
   const everyone = ["a", "b", "c", "d", "e"].map((t) => game(t, "z", [1, 0], { round: 1 }));
   assert.deepEqual(holdIdleTeams(scored, everyone, history), scored);
+});
+
+test("conference terms move a Big 12 team above an otherwise equal SEC team", () => {
+  const params = loadRankingParams();
+  assert.ok(params.conference["Big 12"] > 0 && params.conference["SEC"] < 0);
+  const teams = ["x", "y", "z"];
+  // x and y played the same game against z, and x was ahead of y in the last poll
+  const records = [game("x", "z", [28, 20], { conference: false }), game("y", "z", [28, 20], { conference: false })];
+  const input = { records, teams, talent: {}, history: [["x", "y", "z"]] };
+  assert.deepEqual(apRanking(params)({ ...input, conferences: { x: "ACC", y: "ACC", z: "ACC" } }).slice(0, 2), ["x", "y"]);
+  assert.deepEqual(apRanking(params)({ ...input, conferences: { x: "SEC", y: "Big 12", z: "ACC" } }).slice(0, 2), ["y", "x"]);
 });

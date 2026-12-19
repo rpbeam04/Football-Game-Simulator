@@ -10,12 +10,16 @@ because voters move teams slowly. The weights are fitted to the real polls with
 a ranking likelihood (Plackett-Luce) and checked on the season the fit did not see.
 
 The preseason poll is fitted on its own: roster talent plus where the team finished last season
-(the final AP poll of the year before), two weights. Talent alone misplaced teams that had earned
+(the final AP poll of the year before), two weights.
+
+Two conference terms (SEC, Big 12) are added to every later poll. Roster talent and schedule strength still ranked
+SEC teams too high and Big 12 teams too low next to the real AP. The terms have the same sign in every season
+of 2022-26 when it is left out of the fit, and they cut the gap in Big 12 top-25 places from 25% too few to 3%. Talent alone misplaced teams that had earned
 their ranking the year before, and put far too many SEC and too few Big 12 teams in the top 25.
 
 src/season/rankings.ts does the same arithmetic; scripts/rankcheck.ts checks it.
 
-Usage: python scripts/fit_ranking.py            (checks each season on the other, then writes data/ranking.json)
+Usage: python scripts/fit_ranking.py            (checks each season with the fit made on the others, then writes data/ranking.json)
 """
 import argparse
 import json
@@ -27,10 +31,11 @@ from scipy.optimize import minimize
 from fit import talent_scores, team_list
 from playdata import ROOT, raw
 
-SEASONS = [2025, 2026]
+SEASONS = [2022, 2023, 2024, 2025, 2026]
 POLL = "AP Top 25"
+CONFERENCES = ("SEC", "Big 12")  # conference names as CFBD gives them
 FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin")
-START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7])
+START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7] + [0.0] * len(CONFERENCES))
 PRESEASON = ("preTalent", "carry")
 PRESEASON_START = np.array([2.0, 3.0])
 TOP = 25
@@ -47,6 +52,8 @@ class Season:
     polls: dict
     #  last season's final AP poll as previous_score values (0 for teams that were not in it)
     prior: np.ndarray
+    #  1 where the team is in CONFERENCES[k]: teams x len(CONFERENCES)
+    conference: np.ndarray
 
 
 def previous_score(rank: int) -> float:
@@ -80,7 +87,9 @@ def load_year(year: int) -> Season:
                     polls[entry["week"]] = [index[r["school"]] for r in sorted(poll["ranks"], key=lambda r: r["rank"])]
     played = [(g["week"], index.get(g["homeTeam"], -1), index.get(g["awayTeam"], -1), g["homePoints"], g["awayPoints"])
               for g in games]
-    return Season(year, talent, played, polls, last_final(year, index))
+    member = {t["school"]: t["conference"] for t in raw(year, "teams.json")}
+    conference = np.array([[member.get(t) == c for c in CONFERENCES] for t in teams], float)
+    return Season(year, talent, played, polls, last_final(year, index), conference)
 
 
 def features(season: Season, week: int, history: list) -> dict:
@@ -117,18 +126,18 @@ def features(season: Season, week: int, history: list) -> dict:
         previous[team] = previous_score(rank)
     return {"games": count, "win": wins / np.maximum(count, 1), "margin": margin / np.maximum(count, 1),
             "talentSum": talent_sum, "fcsGames": fcs_games, "rankedWins": ranked_wins, "badLosses": bad_losses,
-            "last": last, "previous": previous, "talent": season.talent}
+            "last": last, "previous": previous, "talent": season.talent, "conference": season.conference}
 
 
 def scores(theta: np.ndarray, f: dict) -> np.ndarray:
     h = np.exp(theta[0])
-    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm = theta[1:]
+    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm = theta[1:10]
     played = h / (h + f["games"])  # weight on talent
     # average opponent talent; an FCS opponent counts as `fcs`
     schedule = np.where(f["games"] > 0, (f["talentSum"] + fcs * f["fcsGames"]) / np.maximum(f["games"], 1), 0.0)
     resume = (win * (f["win"] - 0.5) + schedule_w * schedule + margin * f["margin"] / 10
               + ranked * f["rankedWins"] + bad * f["badLosses"] + lastm * f["last"])
-    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"]
+    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"] + f["conference"] @ theta[10:]
 
 
 def preseason_scores(pre: np.ndarray, season: Season) -> np.ndarray:
@@ -190,6 +199,7 @@ def report(theta: np.ndarray, pre: np.ndarray, season: Season, sets: list, label
 def describe(theta: np.ndarray) -> dict:
     values = dict(zip(FIELD, (float(v) for v in theta)))
     values["h"] = float(np.exp(theta[0]))
+    values["conference"] = {c: round(float(v), 4) for c, v in zip(CONFERENCES, theta[len(FIELD):])}
     return values
 
 
@@ -197,18 +207,18 @@ def main() -> None:
     argparse.ArgumentParser(description=__doc__).parse_args()
     seasons = {y: load_year(y) for y in SEASONS}
     sets = {y: teacher_forced(seasons[y]) for y in SEASONS}
-    for train, test in ((2025, 2026), (2026, 2025)):
-        theta, pre = fit(sets[train]), fit_preseason([seasons[train]])
-        print(f"fitted on {train}:", {k: round(v, 2) for k, v in describe(theta).items() if k != "hLog"},
-              dict(zip(PRESEASON, np.round(pre, 2))))
-        report(theta, pre, seasons[train], sets[train], f"  {train} (fitted)")
-        report(theta, pre, seasons[test], sets[test], f"  {test} (not seen)")
+    for held in SEASONS:
+        train = [y for y in SEASONS if y != held]
+        theta, pre = fit([s for y in train for s in sets[y]]), fit_preseason([seasons[y] for y in train])
+        report(theta, pre, seasons[held], sets[held], f"  {held} (fitted on the other seasons)")
     theta, pre = fit([s for y in SEASONS for s in sets[y]]), fit_preseason(list(seasons.values()))
-    print("fitted on both:", {k: round(v, 3) for k, v in describe(theta).items() if k != "hLog"},
+    values = describe(theta)
+    print("fitted on all:", {k: (v if k == "conference" else round(v, 3)) for k, v in values.items() if k != "hLog"},
           dict(zip(PRESEASON, np.round(pre, 3))))
     for y in SEASONS:
         report(theta, pre, seasons[y], sets[y], f"  {y}")
-    out = {"seasons": SEASONS, "poll": POLL, **{k: round(v, 4) for k, v in describe(theta).items() if k != "hLog"},
+    out = {"seasons": SEASONS, "poll": POLL,
+           **{k: (v if k == "conference" else round(v, 4)) for k, v in values.items() if k != "hLog"},
            **{k: round(float(v), 4) for k, v in zip(PRESEASON, pre)}}
     (ROOT / "data" / "ranking.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print("wrote data/ranking.json")

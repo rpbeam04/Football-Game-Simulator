@@ -5,6 +5,9 @@ Only `scripts/cfbd_fetch.py` calls the API. Responses are cached in
 
 ## Used now (7 calls per season, plus 1 per week of play-by-play)
 
+The poll fit (`fit_ranking.py`) also needs the four poll inputs of earlier seasons (2022-2024, and only the rankings of 2021, for
+last season's finish): `cfbd_fetch.py <year> --only teams talent rankings games` is 5 calls without the betting lines.
+
 | Endpoint | Used for |
 |---|---|
 | `/plays` | league averages in `data/league-<year>.json` (`calibrate.py`) and team ratings (`fit.py`) |

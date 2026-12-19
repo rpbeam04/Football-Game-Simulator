@@ -98,6 +98,8 @@ export interface RankingInput {
   history: string[][];
   /** last season's final poll, best first. Only the preseason poll (empty history) uses it. */
   lastFinal?: string[];
+  /** conference name by team id, for the polls after the preseason */
+  conferences?: Record<string, string>;
 }
 
 /** Every FBS team from best to worst, for the poll that comes next. */

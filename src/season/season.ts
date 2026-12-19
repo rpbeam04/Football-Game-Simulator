@@ -13,10 +13,14 @@ export const fbsTeams = (alignment: SeasonData["alignment"]) => [
   ...alignment.independents,
 ];
 
+/** Conference name by team id, for rankings that treat conferences differently. */
+const conferenceNames = (alignment: SeasonData["alignment"]) =>
+  Object.fromEntries(alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.name])));
+
 /** A season ready to play, with the preseason poll made from roster talent alone. */
 export function createSeason(format: SeasonFormat, data: SeasonData, seed: string): SeasonState {
   const { alignment, talent } = data;
-  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal });
+  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, conferences: conferenceNames(alignment) });
   return { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
 }
 
@@ -58,7 +62,10 @@ export function playNextStage(season: SeasonState, format: SeasonFormat, teams: 
   season.records.push(...records);
   season.played += 1;
   if (stage.poll) {
-    const ranked = format.ranking({ records: season.records, teams: fbsTeams(season.alignment), talent: season.talent, history: season.polls });
+    const ranked = format.ranking({
+      records: season.records, teams: fbsTeams(season.alignment), talent: season.talent, history: season.polls,
+      conferences: conferenceNames(season.alignment),
+    });
     season.polls.push(ranked);
   }
   return records;

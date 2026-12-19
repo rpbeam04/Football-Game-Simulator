@@ -191,11 +191,11 @@ conference championships, and kept in the season (`polls`).
 ### The poll
 
 `scripts/fit_ranking.py` fits a model of the AP poll to the real weekly AP top 25s
-of 2025 and 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team's score is
+of 2022 to 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team's score is
 
 ```
-score = talent weight x roster talent + (1 - talent weight) x results + last poll's position
-talent weight = h / (h + games played)     (h = 5.1: talent counts 84% after 1 game, 46% after 6, 30% after 12)
+score = talent weight x roster talent + (1 - talent weight) x results + last poll's position + conference term
+talent weight = h / (h + games played)     (h = 4.4: talent counts 82% after 1 game, 42% after 6, 27% after 12)
 results = win %, strength of schedule (opponents' roster talent), margin, the latest game,
           wins over teams ranked at the time, losses to teams that were not
 ```
@@ -205,8 +205,7 @@ finished last season (the year before's final AP poll, `lastFinal` in the season
 `build_season.py`). Talent alone put 14 SEC teams in the preseason top 25 where the real AP had 9 or 10
 and none from the Big 12 where it had 4, and missed teams that had earned their ranking the year before
 (Indiana was #74 in 2025, #38 in 2026; the AP had them #20 and #6). With last season's finish the
-preseason poll gets 19 to 22 of the real top 25 (16 and 18 from talent alone), and a season fitted on the
-other held up. The SEC is still about 3 teams heavy. Last week's position carries a lot of
+preseason poll gets 19 or 20 of the real top 25 in each of five held-out seasons (16 to 18 from talent alone). The SEC is still about 3 teams heavy. Last week's position carries a lot of
 weight, because voters move teams slowly: a win barely moves a ranked team and a
 loss drops it. The last three results terms were added because each one improved
 predictions of a season the fit had not seen, with the same sign in both seasons.
@@ -239,13 +238,18 @@ week (`late-15`, from `build_season.py`) and is played after the championships, 
 `node scripts/rankcheck.ts 2026` replays the real results through it, the model
 seeing only its own earlier polls. It gets 18 to 23 of the real top 25 right
 (about 21 on average; 19 to 21 in the preseason), 6 to 10 of the top 10,
-and is off by about 4.3 places on average in both seasons. Fitted on one season and tested on the
-other, it scores about the same as on the season it was fitted to.
+and is off by about 4.3 places on average in both seasons. Fitted on four seasons and tested on the
+fifth, it scores about the same as on the seasons it was fitted to (`fit_ranking.py` prints that check).
 
-Conference bias is not fixed yet. Replaying the real results, the model still ranks SEC teams above Big 12
-teams with 2 or more fewer losses in about 1 in 5 top-25 pairs where the real AP never did, and it puts
-fewer Big 12 teams in the top 25 than the AP does. Two seasons are too few to fit conference terms (a term fitted
-on one season overshot the other); the plan is to fit the poll on more seasons.
+The conference term is a number added to every SEC team's score (-0.14) and every Big 12 team's (+0.52) in the polls
+after the preseason. Talent and schedule strength alone ranked the SEC too high and the Big 12 too low next to the
+real AP: over 2022-26, each season predicted from a fit to the other four, the model put 12% more SEC teams in the top 25
+than the AP did and 25% fewer Big 12 teams. The terms have the same sign in every one of those fits, and with them the
+Big 12 gap is 3% and the SEC's 8%; likelihood is a little better and rank error about the same (4.22 to 4.28 places).
+Terms for the Big Ten and ACC were about zero and are left out; the same terms did not help the preseason poll.
+In simulated seasons an SEC team with 2 or more extra losses now ranks above a Big 12 team in 5 to 12% of top-25
+pairs (9 to 20% before; the real AP: none), and above a Big Ten team in 2 to 4%. The SEC is still about 8% heavy
+(10% replaying 2025-26) and ACC places run a little low.
 
 The playoff is seeded from this poll. The real playoff uses a selection committee, whose
 rankings differ from the AP; that is a separate ranking to build. The AP poll is never an
