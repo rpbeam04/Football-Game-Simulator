@@ -53,12 +53,14 @@ export function bracketTab(ctx: Ctx): HTMLElement {
   const left = (col: number) => col * (WIDTH + GAP);
   const top = (y: number) => TOP + y * ROW;
   const totalWidth = left(columns - 1) + WIDTH;
+  // across, the bracket takes the width it is given (never less than its natural size, then it scrolls); down, rem
+  const across = (rem: number) => `${((rem / totalWidth) * 100).toFixed(3)}%`;
   const totalHeight = TOP + next * ROW;
 
-  const nodes: HTMLElement[] = spec.rounds.map((round, i) => h("div", { className: "roundname", style: `left:${left(i)}rem;width:${WIDTH}rem` }, round.name));
-  nodes.push(h("div", { className: "roundname", style: `left:${left(columns - 1)}rem;width:${WIDTH}rem` }, "Champion"));
+  const nodes: HTMLElement[] = spec.rounds.map((round, i) => h("div", { className: "roundname", style: `left:${across(left(i))};width:${across(WIDTH)}` }, round.name));
+  nodes.push(h("div", { className: "roundname", style: `left:${across(left(columns - 1))};width:${across(WIDTH)}` }, "Champion"));
   const place_ = (el: HTMLElement, col: number, y: number) => {
-    const node = h("div", { className: "bnode", style: `left:${left(col)}rem;top:${top(y)}rem;width:${WIDTH}rem;height:${ROW}rem` }, el);
+    const node = h("div", { className: "bnode", style: `left:${across(left(col))};top:${top(y)}rem;width:${across(WIDTH)};height:${ROW}rem` }, el);
     nodes.push(node);
   };
   for (const m of spec.matches) place_(box(m), column(m), row.get(m.id)!);
@@ -108,7 +110,7 @@ export function bracketTab(ctx: Ctx): HTMLElement {
       ? "Shown is the projected field if the season ended now, with each conference's current leader as its champion; it is set after the conference championships."
       : "Shown is the projected field if the season ended now; it is set after the regular season."}`),
     h("section", { className: "card" }, h("div", { className: "scroll" },
-      h("div", { className: "bracket", style: `width:${totalWidth}rem;height:${totalHeight}rem` }, lines, ...nodes))),
+      h("div", { className: "bracket", style: `--natural:${totalWidth}rem;--tight:${totalWidth * 0.8}rem;height:${totalHeight}rem` }, lines, ...nodes))),
     ...(bowls ? [bowls] : []),
   );
 }

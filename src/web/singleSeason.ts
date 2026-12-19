@@ -44,7 +44,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
   let busy = false;
   let stopLive = () => {};
 
-  const head = h("div", { className: "seasonhead" });
+  const head = h("div", { className: "seasonhead wide-page" });
   const tabs = h("div", { className: "tabs" });
   const body = h("div");
   const ctx: Ctx = { session, ui, weekly: options.weekly, redraw, open, openTeam };

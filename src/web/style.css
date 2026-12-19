@@ -193,3 +193,36 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 .drivechart .scrimmage, .drivechart .togain { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; pointer-events: none; }
 .drivechart .scrimmage { background: rgba(30, 90, 230, 0.5); }
 .drivechart .togain { background: rgba(255, 200, 0, 0.75); }
+
+/* Larger screens (iPad, desktop): pages with a .wide-page marker use more of the width; menus and forms stay narrow */
+@media (min-width: 700px) {
+  .statsbox { columns: 2; column-gap: 0.75rem; }
+  .statsbox > * { break-inside: avoid; }
+  main:has(.wide-page) > .row > button { flex: 0 0 auto; padding-inline: 1.75rem; }
+}
+@media (min-width: 900px) {
+  main:has(.wide-page) { max-width: 72rem; }
+  /* tables and pickers read badly when stretched across the whole page */
+  main:has(.wide-page) .card > table, main:has(.wide-page) .card > div > table { max-width: 56rem; }
+  main:has(.wide-page) select { max-width: 30rem; }
+  main:has(.wide-page) .filters { grid-template-columns: repeat(2, minmax(0, 24rem)); }
+}
+@media (min-width: 1400px) {
+  main:has(.wide-page) { max-width: 84rem; }
+}
+/* a live game: score, controls and field on the left, the play by play beside them */
+@media (min-width: 1000px) {
+  .gameview.livegame { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+  .gameview.livegame > * { grid-column: 1; }
+  .gameview.livegame > .muted, .gameview.livegame > .statsbox, .gameview.livegame > :last-child { grid-column: 1 / -1; }
+  .gameview.livegame > .feedcard { grid-column: 2; grid-row: 2 / span 4; max-height: 38rem; overflow-y: auto; margin-bottom: 0; }
+  .gameview.livegame .scorebug.live { position: static; }
+  .gameview .drivechart .playrow { height: 1.375rem; }
+  .gameview .drivechart .bar { top: 0.125rem; height: 1.125rem; }
+  .gameview .drivechart .scorerow span { font-size: 0.9375rem; line-height: 1.25rem; }
+}
+/* cards side by side where there is room, none wider than a table needs */
+.cardgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 38rem)); column-gap: 0.75rem; }
+/* the bracket scrolls when narrower than its natural width; large screens let its games shrink a little so it fits */
+.bracket { min-width: var(--natural); }
+@media (min-width: 1000px) { .bracket { min-width: var(--tight); } }

@@ -37,14 +37,15 @@ export interface GameSettings {
 /** Returns a function that stops the live feed. */
 export function showGame(root: HTMLElement, teams: [Team, Team], config: Config, settings: GameSettings): () => void {
   const { events } = simulateGame(teams[0], teams[1], config, settings);
+  root.classList.add("gameview", "wide-page"); // wider than the menus on large screens
   const [home, away] = teams;
   const actors = settings.players ? attributePlays(events, settings.players, settings.seed, starterMayMiss(settings.stage)) : undefined;
   const describe = (e: PlayEvent) => describePlay(e, teams, actors?.[events.indexOf(e)]);
 
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });
   const feed = h("ul", { className: "plays" });
-  const stats = h("div");
-  const chart = h("div"); // the drive chart, live games only
+  const stats = h("div", { className: "statsbox" });
+  const chart = h("div", { className: "chartslot" }); // the drive chart, live games only
   const shareSlot = h("div"); // the share button, at the bottom of the page once the game is over
   let shown = 0;
   const playersOpen = [false, false];
@@ -160,6 +161,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     stop();
     shown = events.length;
     summary = true;
+    root.classList.remove("livegame");
     const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), byDrive());
     root.replaceChildren(note, scorebug, stats, all, shareSlot);
     draw();
@@ -202,7 +204,10 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
       }, live.milliseconds() + (beat ? EXTRA_PAUSE_MILLISECONDS : 0));
     }
     controls = live.element;
-    root.append(note, scorebug, controls, chart, card("Play by play", feed), stats, shareSlot);
+    const feedCard = card("Play by play", feed);
+    feedCard.classList.add("feedcard");
+    root.classList.add("livegame");
+    root.append(note, scorebug, controls, chart, feedCard, stats, shareSlot);
     draw();
     schedule();
   } else {

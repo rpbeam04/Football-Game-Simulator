@@ -21,6 +21,6 @@ export function standingsTab(ctx: Ctx): HTMLElement {
     select(conferences.map((c): [string, string] => [c.id, c.name]), conference.id, (v) => { ui.conference = v; ctx.redraw(); }, "Conference"),
     h("p", { className: "muted", style: "margin-top:0.5rem" },
       conference.championship ? `Standings use conference win percentage, then head to head, then margin. ${conference.divisions ? "The division winners" : "The top two"} meet in the championship game.` : "No championship game."),
-    ...tables,
+    h("div", { className: "cardgrid" }, ...tables),
   );
 }
