@@ -53,3 +53,25 @@ test("short names", () => {
   assert.equal(shortName("Gunner Stockton"), "G. Stockton");
   assert.equal(shortName("Dwight Phillips Jr."), "D. Phillips Jr.");
 });
+
+test("the starting quarterback plays nearly every game; backups come in only when he is out or the game is won", () => {
+  const starter = [...names.teams.georgia.pass].sort((a, b) => b[3] - a[3])[0][0];
+  let games = 0, starterGames = 0;
+  for (let i = 0; i < 60; i++) {
+    const { events } = simulateGame(home, away, config, { seed: `qb${i}` });
+    const actors = attributePlays(events, [sides[0], sides[1]], `qb${i}`);
+    const passers = new Set(events.flatMap((e, k) => (e.offense === 0 && actors[k].passer ? [actors[k].passer!.name] : [])));
+    games += 1;
+    starterGames += passers.has(starter) ? 1 : 0;
+    if (!passers.has(starter)) assert.ok(passers.size > 0);
+  }
+  assert.ok(starterGames / games > 0.85, `starter played ${starterGames} of ${games}`);
+  // in a close game he plays every snap unless he is out: a backup never replaces him while the lead is under 21
+  for (let i = 0; i < 60; i++) {
+    const { events } = simulateGame(home, away, config, { seed: `close${i}` });
+    const actors = attributePlays(events, [sides[0], sides[1]], `close${i}`);
+    const names0 = new Set(events.flatMap((e, k) => (e.offense === 0 && actors[k].passer ? [actors[k].passer!.name] : [])));
+    const closest = Math.max(...events.map((e) => e.score[0] - e.score[1]));
+    if (closest < 21 && names0.size > 0) assert.ok(names0.size === 1, "one quarterback all game");
+  }
+});

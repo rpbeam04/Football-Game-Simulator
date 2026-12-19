@@ -333,7 +333,9 @@ threw, caught, tackled, sacked and kicked, from weighted lists in `data/players/
 The draw uses its own random stream (the game seed plus ":players"), so scores are unchanged and a replay from the seed brings
 the same names back (tested). Weights: passers, ball carriers and pass catchers by the real season's usage shares
 (`usage.json`; for 2011 from season carries, receptions and attempts), defenders by real tackles and sacks (`defense.json`).
-One quarterback takes the snaps of each game, drawn by pass usage. Player lines (`playerBox`) add up to the team box score
+The starting quarterback (most pass usage) takes every snap of a game unless he is out (5.5% of games, chosen so the share
+of passes thrown by non-starters matches the median 2026 team) or his team leads by 35 in the third quarter or 21 in the fourth;
+the backups then share the snaps by their usage. Player lines (`playerBox`) add up to the team box score
 (tested), the season keeps them per game (`GameRecord.players`) and the Stats tab ranks and lists them. Names only: a player's
 absence does not change a team's strength (players phase 6 in `features.md`).
 

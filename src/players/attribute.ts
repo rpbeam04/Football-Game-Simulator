@@ -7,6 +7,11 @@ import { createRng, random, type Rng } from "../engine/rng.ts";
 import type { PlayEvent, Side } from "../engine/types.ts";
 import type { Actors, Entry, Player, TeamPlayers } from "./types.ts";
 
+/** Chance a starting quarterback does not play the game (hurt, out or in a platoon). Chosen so the simulated share of passes by non-starters matches the median team of 2026 (7.8%); no injury data is used yet. */
+export const QB_OUT = 0.055;
+/** The starter sits for the rest of a game once his team leads by this much: 21 in the fourth quarter, 35 in the third. */
+const BLOWOUT: Record<number, number> = { 3: 35, 4: 21 };
+
 const DEFENSIVE_BACKS = new Set(["DB", "S", "CB"]);
 
 const asPlayer = ([name, jersey, position]: Entry): Player => ({ name, jersey, position });
@@ -28,10 +33,17 @@ const some = (entry: Entry | undefined): Player | undefined => (entry ? asPlayer
 /** One Actors per event, in order. A side with no player data gets empty ones. */
 export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string): Actors[] {
   const rng = createRng(`${seed}:players`);
-  // a quarterback takes the snaps of the game, drawn once
-  const quarterbacks: [Entry | undefined, Entry | undefined] = [undefined, undefined];
-  const quarterback = (side: Side) => (quarterbacks[side] ??= sides[side] ? pick(rng, sides[side].pass) : undefined);
-
+  // The starter (most pass usage) plays, unless he is out for the game or his team has the game won; then the
+  // backups share the snaps in proportion to their usage. Whether he is out is drawn once per game for each team.
+  const out = [random(rng) < QB_OUT, random(rng) < QB_OUT];
+  const backups: [Entry | undefined, Entry | undefined] = [undefined, undefined];
+  const quarterback = (side: Side, e: PlayEvent) => {
+    const passers = sides[side]?.pass ?? [];
+    const starter = passers.reduce<Entry | undefined>((best, p) => (!best || p[3] > best[3] ? p : best), undefined);
+    const lead = e.score[side] - e.score[side === 0 ? 1 : 0];
+    if (!starter || passers.length < 2 || !(out[side] || lead >= (BLOWOUT[Math.min(e.quarter, 4)] ?? Infinity))) return starter;
+    return (backups[side] ??= pick(rng, passers.filter((p) => p !== starter)));
+  };
   return events.map((e) => {
     const offense = sides[e.offense];
     const defense = sides[e.offense === 0 ? 1 : 0];
@@ -43,7 +55,7 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
         if (defense && !scored) actors.tackler = some(pick(rng, defense.defend));
         break;
       case "pass":
-        actors.passer = some(quarterback(e.offense));
+        actors.passer = some(quarterback(e.offense, e));
         if (offense && e.result !== "interception") actors.target = some(pick(rng, offense.target));
         if (defense && e.result === "interception") {
           const backs = defense.defend.filter((d) => DEFENSIVE_BACKS.has(d[2]));
@@ -51,7 +63,7 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
         } else if (defense && e.result === "complete" && !scored) actors.tackler = some(pick(rng, defense.defend));
         break;
       case "sack":
-        actors.passer = some(quarterback(e.offense));
+        actors.passer = some(quarterback(e.offense, e));
         if (defense) actors.sacker = some(pick(rng, defense.defend, (d) => d[4] ?? 0) ?? pick(rng, defense.defend));
         break;
       case "punt":
