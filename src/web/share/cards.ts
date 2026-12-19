@@ -206,15 +206,24 @@ export function seasonCard(session: Session): CardSpec {
   const rest = season.polls.at(-1)!.slice(10, 25);
   const more = rest.map((id, i) => ({ team: team(id), text: `${i + 11}  ${name(id)} ${recordText(id)}` }));
   const finalists = heismanFinalists(season.records, season.polls.at(-1)!, 3);
+  // the New Year's Six bowls the smaller formats play besides their semifinals, with the poll place of each team
+  const ranks = new Map(season.polls.at(-1)!.slice(0, 25).map((id, i) => [id, i + 1]));
+  const bowls = format.playoff.bowls ? season.records.filter((r) => r.stage === "bowls") : [];
+  const bowlRows: Score[] = bowls.map((r) => {
+    const [winner, loser] = r.winner === r.home ? [0, 1] : [1, 0];
+    const side = (id: string, points: number) => `${ranks.has(id) ? `#${ranks.get(id)} ` : ""}${name(id)} ${points}`;
+    return { head: r.label ?? "Bowl", text: `${side(r.winner, r.score[winner])}, ${side(r.winner === r.home ? r.away : r.home, r.score[loser])}`, color: teamColor(team(r.winner)) };
+  });
   return {
     title: `${season.year} season`,
     subtitle: `${name(winnerId)} are the national champions · ${format.playoff.name}`,
     accent: teamColor(team(winnerId)),
     // every team drawn on the picture needs its logo loaded, not only the two in the header
-    teams: [team(winnerId), team(runnerUp), ...new Set([...season.records.filter((r) => r.stage.startsWith("cfp-")).flatMap((r) => [r.home, r.away]), ...poll, ...champions.map(([, id]) => id), ...finalists.map((f) => f.team), ...rest])].map((t) => (typeof t === "string" ? team(t) : t)),
+    teams: [team(winnerId), team(runnerUp), ...new Set([...season.records.filter((r) => r.stage.startsWith("cfp-")).flatMap((r) => [r.home, r.away]), ...bowls.flatMap((r) => [r.home, r.away]), ...poll, ...champions.map(([, id]) => id), ...finalists.map((f) => f.team), ...rest])].map((t) => (typeof t === "string" ? team(t) : t)),
     footer: `Seed ${season.seed}`,
     panels: [
       bracketPanel(format.playoff, season.records, team, seeds),
+      ...(bowlRows.length ? [scoringPanel("New Year's Six bowls", bowlRows, true)] : []),
       chipsPanel("Final poll", poll.map((id, i) => ({ team: team(id), text: `${i + 1}  ${name(id)} ${recordText(id)}` })), 2, 46, 36, true),
       chipsPanel(format.playoff.championships ? "Conference champions" : "Conference leaders", champions.map(([c, id]) => ({ team: team(id), text: name(id), sub: conferenceName.get(c) })), 2, 56, 40),
       ...(finalists.length
