@@ -36,7 +36,7 @@ Then `calibrate.py 2011`, `build_teams.py 2011` and `build_season.py 2011`. Diff
 differently (`modernize` in `playdata.py` rewrites them), there is no talent file (everyone counts as average talent, so
 ratings come from plays alone), no returning production, no Kalman priors (`strength` is empty, so the season runs without the
 filter), and title games carry no notes (`build_season.py` treats a late same-conference game in a conference with divisions
-as the title game). The Season page can play any year listed in `SEASON_YEARS` (`src/web/main.ts`) and `OLDER_SEASONS`
+as the title game: now `title_games` in `build_season.py`, which picks the late conference game whose two teams played one more conference game than their conference's usual count, and in a divided conference the one late cross-division game if the count finds none; 2021 lost its AAC and Big 12 title games to the old rule). The Season page can play any year listed in `SEASON_YEARS` (`src/web/main.ts`) and `OLDER_SEASONS`
 (`scripts/build_web.ts`); the playoff is today's 12-team format applied to that year's teams.
 Talent exists from 2015, returning production from 2016 and Kalman priors only for 2022 and later (a season without priors runs
 without the filter). 2005 calls every pass "Pass", so `modernize` reads how it ended from the play text. Player data: 2025, 2024, 2021 and 2016 have usage and defensive stats; 2011 uses season passing, rushing and receiving stats.

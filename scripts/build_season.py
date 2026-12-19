@@ -11,6 +11,7 @@ Usage: python scripts/build_season.py 2026
 import argparse
 import json
 import re
+from collections import Counter, defaultdict
 
 from fit import talent_scores, team_list
 from playdata import ROOT, raw
@@ -20,14 +21,44 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def is_championship(game: dict, divisional: frozenset = frozenset()) -> bool:
+def title_games(games: list, division: dict) -> set:
     """
-    A conference title game. Newer seasons say so in the game's notes; older ones do not, so a late conference game
-    inside a conference that has divisions counts too (the only conferences that held title games then).
+    Ids of the conference title games. Newer seasons say so in the game's notes. Older ones do not, so a late
+    conference game counts when both teams played more conference games than is usual in their conference: the regular
+    schedule gives every team the same number, and only the title game adds one for exactly two teams. A conference with
+    divisions that the count misses (unbalanced schedules) has its one late cross-division game instead.
     """
-    late = game["week"] >= 14
-    return late and ((game["notes"] or "").endswith("Championship")
-                     or (game["conferenceGame"] and game["homeConference"] == game["awayConference"] in divisional))
+    if any((g["notes"] or "").endswith("Championship") for g in games):
+        return {g["id"] for g in games if g["week"] >= 14 and (g["notes"] or "").endswith("Championship")}
+    played = defaultdict(int)
+    for g in games:
+        if g["conferenceGame"] and g["homeConference"] == g["awayConference"]:
+            played[g["homeTeam"]] += 1
+            played[g["awayTeam"]] += 1
+    usual = {}
+    teams_of = defaultdict(list)
+    for team, n in played.items():
+        teams_of[team_conference(games, team)].append(n)
+    for conference, counts in teams_of.items():
+        usual[conference] = Counter(counts).most_common(1)[0][0]
+    late = [g for g in games if g["week"] >= 14 and g["conferenceGame"] and g["homeConference"] == g["awayConference"]]
+    found = [g for g in late if played[g["homeTeam"]] > usual.get(g["homeConference"], 99)
+             and played[g["awayTeam"]] > usual.get(g["homeConference"], 99)]
+    for conference in {g["homeConference"] for g in late} - {g["homeConference"] for g in found}:
+        across = [g for g in late if g["homeConference"] == conference and division.get(g["homeTeam"])
+                  and division.get(g["homeTeam"]) != division.get(g["awayTeam"])]
+        if len(across) == 1:
+            found += across
+    return {g["id"] for g in found}
+
+
+def team_conference(games: list, team: str) -> str:
+    for g in games:
+        if g["homeTeam"] == team:
+            return g["homeConference"]
+        if g["awayTeam"] == team:
+            return g["awayConference"]
+    return ""
 
 
 def last_final(year: int, fbs: set) -> list:
@@ -55,10 +86,9 @@ def build(year: int) -> dict:
     teams = raw(year, "teams.json")
     fbs = {t["school"] for t in teams}
     games = raw(year, "games_regular.json")
-    divisional = frozenset(t["conference"] for t in teams if t["division"]) if not any(
-        (g["notes"] or "").endswith("Championship") for g in games) else frozenset()
-    with_title_game = {g["homeConference"] for g in games if is_championship(g, divisional)}
-    title_week = max(g["week"] for g in games if is_championship(g, divisional))
+    titles = title_games(games, {t["school"]: t["division"] for t in teams if t["division"]})
+    with_title_game = {g["homeConference"] for g in games if g["id"] in titles}
+    title_week = max(g["week"] for g in games if g["id"] in titles)
 
     conferences, independents = [], []
     for name in sorted({t["conference"] for t in teams}):
@@ -82,7 +112,7 @@ def build(year: int) -> dict:
     fcs = {}
     schedule = []
     for g in sorted(games, key=lambda g: (g["week"], g["startDate"], g["id"])):
-        if is_championship(g, divisional):
+        if g["id"] in titles:
             continue
         for side in ("home", "away"):
             if g[f"{side}Team"] not in fbs:
