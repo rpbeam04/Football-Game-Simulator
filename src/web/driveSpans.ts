@@ -31,3 +31,14 @@ export function span(e: PlayEvent, next: PlayEvent | undefined): { from: number;
   const gained = place(e.offense, e.yardsToGoal) + (e.offense === 0 ? e.yards : -e.yards);
   return { from, to: Math.max(0, Math.min(100, gained)) };
 }
+
+/**
+ * The line of scrimmage and the line to gain for the play about to be snapped, or none when it is a kickoff or a try.
+ * The line to gain stops at the goal line when there is less than the distance left.
+ */
+export function downLines(next: PlayEvent | undefined): { scrimmage: number; toGain: number } | undefined {
+  if (!next || next.down < 1 || next.type === "kickoff") return undefined;
+  const scrimmage = place(next.offense, next.yardsToGoal);
+  const toGain = next.offense === 0 ? scrimmage + next.distance : scrimmage - next.distance;
+  return { scrimmage, toGain: Math.max(0, Math.min(100, toGain)) };
+}

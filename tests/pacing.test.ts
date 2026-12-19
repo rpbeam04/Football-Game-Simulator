@@ -28,3 +28,9 @@ test("a punt returned for a touchdown is not described by its net yards", () => 
   const punt = { ...play("punt", 0, [0, 6]), result: "return", yards: 0, touchdown: 1, timeout: null, penalty: null } as PlayEvent;
   assert.equal(describePlay(punt, teams), "Home punt, returned by Away. TOUCHDOWN Away!");
 });
+
+test("halftime gets a pause, the end of the other periods does not", () => {
+  const end = (quarter: number) => ({ ...play("periodEnd", 0, [0, 0]), quarter }) as PlayEvent;
+  const events = [play("rush", 0, [0, 0]), end(1), play("rush", 0, [0, 0]), end(2), play("kickoff", 1, [0, 0])];
+  assert.deepEqual([1, 3].map((i) => deservesPause(events, i)), [false, true]);
+});

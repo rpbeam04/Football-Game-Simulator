@@ -4,7 +4,7 @@
  */
 import type { PlayEvent, Team } from "../engine/types.ts";
 import { h, logo, teamColor, textOn } from "./dom.ts";
-import { following, span } from "./driveSpans.ts";
+import { downLines, following, span } from "./driveSpans.ts";
 
 /** How many plays the chart keeps. */
 export const CHART_PLAYS = 8;
@@ -43,13 +43,18 @@ export function chartRows(events: PlayEvent[], shown: number): ChartRow[] {
 }
 
 /** `events` is the whole game and `shown` how many of its plays have been played; the next play tells where the last one ended. */
-export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Team]): HTMLElement {
+export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Team], neutralSite = false): HTMLElement {
   const [home, away] = teams;
   const main: [string, string] = [teamColor(home), teamColor(away) === teamColor(home) ? "#8a8a8a" : teamColor(away)];
   const alt: [string, string] = [home.altColor, away.altColor]; // as on file from CFBD
   const tint: [string, string] = [lighten(main[0], 0.55), lighten(main[1], 0.55)]; // kicks
   const lines = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((yard) => h("div", { className: yard % 50 === 0 ? "yard goal" : "yard", style: `left:${percent(yard)}` }));
   const endZone = (side: 0 | 1) => h("div", { className: "endzone", style: `background:${main[side]};color:${textOn(main[side])};${side === 0 ? "left:0" : "right:0"};width:${percent(0)}` }, logo(teams[side], main[side]));
+  // where the next snap will be, and how far it must go
+  const down = downLines(shown < events.length ? following(events, shown - 1) : undefined);
+  const downMarks = down ? [h("div", { className: "scrimmage", style: `left:${percent(down.scrimmage)}` }), h("div", { className: "togain", style: `left:${percent(down.toGain)}` })] : [];
+  // the home team's logo, faded, at midfield; a neutral field has none
+  const midfield = neutralSite ? [] : [h("div", { className: "midlogo" }, logo(home, "#e3efe0"))];
   // newest first; the chart keeps its height before the game has produced enough plays
   const plays = chartRows(events, shown).reverse();
   const rows = Array.from({ length: CHART_PLAYS }, (_, i) => {
@@ -66,5 +71,5 @@ export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Tea
     const kind = e.type === "penalty" ? "penalty" : "";
     return h("div", { className: "playrow" }, h("div", { className: `bar ${kind}${right === left ? " mark" : ""}`, style: `left:${percent(left)};width:calc(${percent(right)} - ${percent(left)});--team:${color}` }));
   });
-  return h("div", { className: "drivechart" }, h("div", { className: "field" }, ...lines, endZone(0), endZone(1), ...rows));
+  return h("div", { className: "drivechart" }, h("div", { className: "field" }, ...lines, ...midfield, ...downMarks, endZone(0), endZone(1), ...rows));
 }

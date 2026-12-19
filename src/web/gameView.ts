@@ -101,7 +101,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
 
   /** The latest plays as bars on a field; it goes away with the live feed once the game is over. */
   function drawChart(): void {
-    chart.replaceChildren(...(settings.live && !summary ? [driveChart(events, shown, teams)] : []));
+    chart.replaceChildren(...(settings.live && !summary ? [driveChart(events, shown, teams, settings.neutralSite)] : []));
   }
 
   function drawStats(): void {

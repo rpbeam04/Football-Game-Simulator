@@ -40,7 +40,7 @@ export function liveControls(actions: LiveActions) {
       "div",
       { className: "live-controls" },
       h("div", { className: "row" }, pause, h("button", { onclick: actions.skip }, "Skip to end"), speed),
-      h("label", { className: "toggle" }, "Extra second after scores, turnovers", extra),
+      h("label", { className: "toggle" }, "Extra second after scores, turnovers, halftime", extra),
     ),
     milliseconds: () => Number(speed.value) * 1000,
     extraPause: () => extra.checked,
