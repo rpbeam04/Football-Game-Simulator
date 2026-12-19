@@ -174,16 +174,18 @@ export function seasonCard(session: Session): CardSpec {
   };
   const conferenceName = new Map(season.alignment.conferences.map((c) => [c.id, c.name.replace("Conference", "").trim()]));
   const champions = [...conferenceChampions(season, format)].filter(([, id]) => id);
+  const poll = season.polls.at(-1)!.slice(0, 10);
   const finalists = heismanFinalists(season.records, season.polls.at(-1)!, 3);
   return {
     title: `${season.year} season`,
     subtitle: `${name(winnerId)} are the national champions · ${format.playoff.name}`,
     accent: teamColor(team(winnerId)),
-    teams: [team(winnerId), team(runnerUp)],
+    // every team drawn on the picture needs its logo loaded, not only the two in the header
+    teams: [team(winnerId), team(runnerUp), ...new Set([...season.records.filter((r) => r.stage.startsWith("cfp-")).flatMap((r) => [r.home, r.away]), ...poll, ...champions.map(([, id]) => id), ...finalists.map((f) => f.team)])].map((t) => (typeof t === "string" ? team(t) : t)),
     footer: `Seed ${season.seed}`,
     panels: [
       bracketPanel(format.playoff, season.records, team, seeds),
-      chipsPanel("Final poll", season.polls.at(-1)!.slice(0, 10).map((id, i) => ({ team: team(id), text: `${i + 1}  ${name(id)} ${recordText(id)}` })), 2, 46, 36, true),
+      chipsPanel("Final poll", poll.map((id, i) => ({ team: team(id), text: `${i + 1}  ${name(id)} ${recordText(id)}` })), 2, 46, 36, true),
       chipsPanel(format.playoff.championships ? "Conference champions" : "Conference leaders", champions.map(([c, id]) => ({ team: team(id), text: name(id), sub: conferenceName.get(c) })), 2, 56, 40),
       ...(finalists.length
         ? [listPanel("Heisman finalists", finalists.map((f, i) => ({ team: team(f.team), head: `${i + 1}  ${shortName(f.player.name)}, ${f.player.position} · ${name(f.team)}`, sub: f.summary, right: `${Math.round(100 * f.share)}%` })))]
