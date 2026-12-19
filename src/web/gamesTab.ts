@@ -18,6 +18,22 @@ export function sortGames<G extends ScheduledGame>(games: G[], ranks: Map<string
   );
 }
 
+/** Each team's overall record from the games of the weeks up to and including `through`. */
+function recordsThrough(records: GameRecord[], through: number): Map<string, string> {
+  const tally = new Map<string, [number, number]>();
+  for (const r of records) {
+    if (r.round > through) continue;
+    const loser = r.winner === r.home ? r.away : r.home;
+    for (const [team, won] of [[r.winner, 1], [loser, 0]] as const) {
+      if (team.startsWith("fcs-")) continue; // their other games are not played here
+      const line = tally.get(team) ?? [0, 0];
+      line[won ? 0 : 1] += 1;
+      tally.set(team, line);
+    }
+  }
+  return new Map([...tally].map(([team, [wins, losses]]) => [team, `${wins}-${losses}`]));
+}
+
 export function gamesTab(ctx: Ctx): HTMLElement {
   const { session, ui } = ctx;
   const { season, stages } = session;
@@ -26,6 +42,9 @@ export function gamesTab(ctx: Ctx): HTMLElement {
   const ranks = ranksBefore(session, stage);
   const place = (team: string) => ranks.get(team) ?? UNRANKED;
   const conference = (team: string) => session.conferenceOf.get(team);
+  // a played week shows the records after its games, the next week the records going into it
+  const records = recordsThrough(season.records, upcoming ? stage - 1 : stage);
+  for (const team of session.teams.keys()) if (!records.has(team) && !team.startsWith("fcs-")) records.set(team, "0-0");
 
   const matches = (g: ScheduledGame) =>
     ui.filter === "all" ||
@@ -61,6 +80,8 @@ export function gamesTab(ctx: Ctx): HTMLElement {
         home: session.teams.get(game.home)!,
         away: session.teams.get(game.away)!,
         ranks,
+        records,
+        compact: true,
         open: upcoming ? undefined : () => ctx.open(game),
         watch: upcoming && ctx.weekly
           ? { checked: ui.watch.has(game.id), change: (on) => (on ? ui.watch.add(game.id) : ui.watch.delete(game.id)) }
