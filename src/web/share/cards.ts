@@ -16,7 +16,7 @@ import { statLines } from "../../text/stats.ts";
 import { teamColor } from "../dom.ts";
 import { ranksBefore, type Session } from "../seasonSession.ts";
 import type { CardSpec } from "./canvas.ts";
-import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, scoringFlex, scoringPanel, moreFlex, tablePanel, tilesPanel, type Bar, type Score } from "./panels.ts";
+import { barsPanel, bracketPanel, chipsPanel, columnsPanel, linesPanel, listPanel, scoreboardPanel, scoringFlex, scoringPanel, moreFlex, tablePanel, tilesPanel, type Bar, type Score } from "./panels.ts";
 
 const percent = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
 /** two teams in the same color would be unreadable side by side */
@@ -26,9 +26,9 @@ const colorsOf = ([a, b]: [Team, Team]): [string, string] => [teamColor(a), team
 
 const KEY_STATS = ["Total yards", "Yards per play", "Rush att-yds", "Comp-att", "Pass yards", "3rd down", "Turnovers", "Penalties-yards", "Possession"];
 
-function topPerformers(teams: [Team, Team], lines: [PlayerLines, PlayerLines]): string[] {
+function topPerformers(teams: [Team, Team], lines: [PlayerLines, PlayerLines]): string[][] {
   const best = (players: PlayerLine[], value: (p: PlayerLine) => number) => players.filter((p) => value(p) > 0).sort((a, b) => value(b) - value(a))[0];
-  return ([1, 0] as const).flatMap((side) => {
+  return ([1, 0] as const).map((side) => {
     const players = Object.values(lines[side]);
     const [passer, rusher, receiver, defender] = [
       best(players, (p) => p.passYards), best(players, (p) => p.rushYards), best(players, (p) => p.receivingYards), best(players, (p) => p.tackles + 3 * p.sacks + 3 * p.picks),
@@ -99,7 +99,7 @@ export function gameCard(o: GameCardInput): CardSpec {
         { team: home, place: place(0), score: String(score[0]), winner: winner === 0, quarters: lines(0).slice(1, -1) },
       ], overtime ? "Final/OT" : "Final"),
       tablePanel("Team stats", ["", away.abbr, home.abbr], KEY_STATS.map((label) => [label, stat.get(label)!(box[1]), stat.get(label)!(box[0])]), [2.4, 1, 1]),
-      ...(o.players ? [linesPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
+      ...(o.players ? [columnsPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
       scoringFlex("Scoring", scoringSummary(o)),
     ],
   };
@@ -223,7 +223,7 @@ export function seasonCard(session: Session): CardSpec {
     footer: `Seed ${season.seed}`,
     panels: [
       bracketPanel(format.playoff, season.records, team, seeds),
-      ...(bowlRows.length ? [scoringPanel("New Year's Six bowls", bowlRows, true)] : []),
+      ...(bowlRows.length ? [scoringPanel("New Year's Six bowls", bowlRows, true, 0, 2)] : []),
       chipsPanel("Final poll", poll.map((id, i) => ({ team: team(id), text: `${i + 1}  ${name(id)} ${recordText(id)}` })), 2, 46, 36, true),
       chipsPanel(format.playoff.championships ? "Conference champions" : "Conference leaders", champions.map(([c, id]) => ({ team: team(id), text: name(id), sub: conferenceName.get(c) })), 2, 56, 40),
       ...(finalists.length

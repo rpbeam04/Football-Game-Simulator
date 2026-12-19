@@ -88,6 +88,16 @@ export function linesPanel(title: string | undefined, lines: string[], size = 24
   });
 }
 
+/** Lines of text side by side: one list for each column. Text too long for its column shrinks to fit. */
+export function columnsPanel(title: string | undefined, columns: string[][], size = 24): Panel {
+  const row = size + 14;
+  return panel(title, Math.max(...columns.map((c) => c.length)) * row, (paint, x, y, width) => {
+    const gap = 28;
+    const w = (width - gap * (columns.length - 1)) / columns.length;
+    columns.forEach((lines, c) => lines.forEach((line, i) => text(paint, line, x + c * (w + gap), y + (i + 1) * row - 10, { size, width: w, shrink: true })));
+  });
+}
+
 export interface Side {
   team: Team;
   /** shown after the name, such as a poll place */
@@ -248,20 +258,27 @@ export function pickScores(scores: Score[], n: number): Score[] {
  * Scoring plays: when, the score after it, and what happened (up to two lines). `compact` keeps one line each, and `more`
  * adds a closing line for the plays left out.
  */
-export function scoringPanel(title: string, scores: Score[], compact = false, more = 0): Panel {
+export function scoringPanel(title: string, scores: Score[], compact = false, more = 0, columns = 1): Panel {
   const textWidth = 1080 - 2 * 44 - 56 - 22; // the picture's width less its margins, the panel's padding and the color bar
   const lines = scores.map((s) => (compact ? [s.text] : wrap(s.text, textWidth, 24)));
   const heights = lines.map((l) => (compact ? 58 : 42 + l.length * 30 + 12));
   const note = more > 0 ? 40 : 0;
-  return panel(title, heights.reduce((a, b) => a + b, 0) + note, (paint, x, y, width) => {
-    let top = y;
+  // with several columns the plays run down the first column, then the next
+  const perColumn = Math.ceil(scores.length / columns);
+  const sum = (from: number, to: number) => heights.slice(from, to).reduce((a, b) => a + b, 0);
+  const tallest = Math.max(...Array.from({ length: columns }, (_, c) => sum(c * perColumn, (c + 1) * perColumn)));
+  return panel(title, tallest + note, (paint, x, y, width) => {
+    const gap = 28;
+    const w = (width - gap * (columns - 1)) / columns;
     scores.forEach((s, i) => {
+      const column = Math.floor(i / perColumn);
+      const [left, top] = [x + column * (w + gap), y + sum(column * perColumn, i)];
       paint.ctx.fillStyle = s.color;
-      paint.ctx.fillRect(x, top + 6, 8, heights[i] - 12);
-      text(paint, s.head, x + 22, top + 26, { size: 22, weight: 700, color: MUTED, width: width - 22 });
-      lines[i].forEach((line, k) => text(paint, line, x + 22, top + (compact ? 52 : 58 + k * 30), { size: 24, width: width - 22 }));
-      top += heights[i];
+      paint.ctx.fillRect(left, top + 6, 8, heights[i] - 12);
+      text(paint, s.head, left + 22, top + 26, { size: 22, weight: 700, color: MUTED, width: w - 22 });
+      lines[i].forEach((line, k) => text(paint, line, left + 22, top + (compact ? 52 : 58 + k * 30), { size: 24, width: w - 22, shrink: columns > 1 }));
     });
+    const top = y + tallest;
     if (more > 0) text(paint, `+ ${more} more scoring ${more === 1 ? "play" : "plays"}`, x + 22, top + 28, { size: 22, color: MUTED });
   });
 }
