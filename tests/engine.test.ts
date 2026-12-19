@@ -182,3 +182,23 @@ test("field position is measured where each drive starts", () => {
   const [first, second] = boxScore(events);
   assert.deepEqual([first.drives, first.startYards, second.drives, second.startYards], [4, 210, 1, 40]);
 });
+
+test("a game can start mid-game from a given state", () => {
+  const [home, away] = [get("forge"), get("skyline")];
+  // halftime, home leads 16-7, the away team receives the second-half kickoff
+  const start = { quarter: 3, clock: 900, score: [16, 7] as [number, number], kickoff: 1 as const, openingReceiver: 0 as const };
+  const { game, events } = simulateGame(home, away, config, { seed: 9, start });
+  assert.equal(events[0].type, "kickoff");
+  assert.equal(events[0].quarter, 3);
+  assert.equal(events[0].offense, 1);
+  assert.ok(game.score[0] >= 16 && game.score[1] >= 7);
+  assert.equal(game.phase, "final");
+  // with the ball: it is that offense's play from that spot
+  const ball = { offense: 0 as const, down: 3, distance: 4, yardsToGoal: 30 };
+  const first = createGame(home, away, { seed: 1, start: { quarter: 4, clock: 120, score: [20, 24], ball } });
+  assert.deepEqual([first.quarter, first.clock, first.possession, first.down, first.distance, first.yardsToGoal, first.phase], [4, 120, 0, 3, 4, 30, "scrimmage"]);
+  // a team leading at halftime wins more often than not
+  const result = simulateSeries(home, away, config, 400, { seed: "start", start });
+  assert.ok(result.wins[0] > result.wins[1] * 0.8);
+  assert.equal(result.scores.every(([h, a]) => h >= 16 && a >= 7), true);
+});

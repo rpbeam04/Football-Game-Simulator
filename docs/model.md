@@ -387,3 +387,7 @@ In rough order of how much they are likely to matter:
 - Yardage does not change shape by down, distance or field position, apart from the goal line cutoff.
 - Two-point and extra point rates are fixed values in `tuning.json`, not measured.
 - A safety's free kick always gives the receiving team the ball at its own 40.
+
+## Situation page
+
+`GameStart` (`src/engine/types.ts`) lets a game begin mid-way: quarter, clock, score, timeouts, and either a kickoff to a side or a side's offense with the ball at a given down, distance and spot (`start` in `GameOptions`, also passed through `simulateSeries`). The web app's Situation page (main menu, last item) fills one in and plays the rest of the game 5,000 times in the worker. Only the rest of the game is simulated, with the team ratings of 2026, no injuries or in-game information, so a lead is worth what the model's scoring rates say it is.

@@ -1,6 +1,6 @@
 /** Runs a long series off the main thread so the page stays responsive. */
 import { simulateSeries } from "../engine/series.ts";
-import type { Config, Team } from "../engine/types.ts";
+import type { Config, GameStart, Team } from "../engine/types.ts";
 
 export interface SeriesJob {
   home: Team;
@@ -9,6 +9,8 @@ export interface SeriesJob {
   games: number;
   seed: string;
   neutralSite: boolean;
+  /** the game starts here instead of at the opening kickoff */
+  start?: GameStart;
 }
 
 self.onmessage = (message: MessageEvent<SeriesJob>) => {

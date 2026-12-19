@@ -6,6 +6,7 @@ import { showGame } from "./gameView.ts";
 import { showRatings, type RatingsFile } from "./ratingsView.ts";
 import { kalmanParams } from "../season/kalman.ts";
 import { showSeason } from "./seasonView.ts";
+import { showSituation } from "./situationView.ts";
 import { showSeries } from "./seriesView.ts";
 import { textSizeButtons } from "./textSize.ts";
 
@@ -50,6 +51,7 @@ function menu(): void {
       item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
       item("Season (beta)", "Beta: a real schedule (2026, or an older season back to 2005), conference titles and playoff, simulated", () => (location.hash = "#/season")),
       item("Dynasty", "Coming soon"),
+      item("Situation", "Enter a game state, such as the score at halftime, and simulate the rest of the game", () => (location.hash = "#/situation")),
     ),
   );
 }
@@ -200,6 +202,7 @@ function route(): void {
   else if (location.hash === "#/play") play();
   else if (location.hash === "#/ratings") showRatings(app, teams, ratings);
   else if (location.hash === "#/season") season();
+  else if (location.hash === "#/situation") stopCurrent = showSituation(app, teams, config);
   else menu();
   window.scrollTo(0, 0);
 }

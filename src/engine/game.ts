@@ -11,11 +11,13 @@ import { passPlay, runPlay } from "./outcomes.ts";
 import { callPlay, callTimeout, goForTwo } from "./playcall.ts";
 import { chance, createRng, random } from "./rng.ts";
 import { margin } from "./situation.ts";
-import type { Config, GameState, PlayEvent, PlayResult, PlayType, Side, Team } from "./types.ts";
+import type { Config, GameStart, GameState, PlayEvent, PlayResult, PlayType, Side, Team } from "./types.ts";
 
 export interface GameOptions {
   seed?: number | string;
   neutralSite?: boolean;
+  /** begin mid-game (see GameStart) instead of with the opening kickoff */
+  start?: GameStart;
 }
 
 const QUARTER_SECONDS = 900;
@@ -26,7 +28,7 @@ const other = (side: Side): Side => (side === 0 ? 1 : 0);
 export function createGame(home: Team, away: Team, options: GameOptions = {}): GameState {
   const rng = createRng(options.seed ?? 1);
   const openingReceiver: Side = chance(rng, 0.5) ? 0 : 1;
-  return {
+  const state: GameState = {
     teams: [home, away],
     neutralSite: options.neutralSite ?? false,
     rng,
@@ -42,6 +44,25 @@ export function createGame(home: Team, away: Team, options: GameOptions = {}): G
     yardsToGoal: 65,
     overtimePossessions: 0,
   };
+  return options.start ? begin(state, options.start) : state;
+}
+
+/** Moves a new game to the given point: the quarter, clock and score, and either a kickoff or the ball in play. */
+function begin(game: GameState, start: GameStart): GameState {
+  game.quarter = start.quarter ?? game.quarter;
+  game.clock = start.clock ?? QUARTER_SECONDS;
+  game.score = start.score ? [start.score[0], start.score[1]] : game.score;
+  game.timeouts = start.timeouts ? [start.timeouts[0], start.timeouts[1]] : game.timeouts;
+  game.openingReceiver = start.openingReceiver ?? game.openingReceiver;
+  if (start.ball) {
+    const { offense, down, distance, yardsToGoal } = start.ball;
+    game.phase = "scrimmage";
+    game.possession = offense;
+    Object.assign(game, { down, distance, yardsToGoal });
+  } else if (start.kickoff !== undefined) {
+    kickTo(game, start.kickoff);
+  }
+  return game;
 }
 
 export function simulateGame(home: Team, away: Team, config: Config, options: GameOptions = {}) {

@@ -126,6 +126,23 @@ export interface Config {
 /** 0 = home, 1 = away */
 export type Side = 0 | 1;
 
+/** Where a game starts when it is not the opening kickoff. Anything left out is the ordinary value for that point of the game. */
+export interface GameStart {
+  /** 1-4 */
+  quarter?: number;
+  /** seconds left in the quarter */
+  clock?: number;
+  /** [home, away] */
+  score?: [number, number];
+  /** timeouts left in this half, [home, away]; 3 each by default */
+  timeouts?: [number, number];
+  /** who received the opening kickoff, which decides who receives the second half (only matters in the first half) */
+  openingReceiver?: Side;
+  /** either a kickoff to this side, or this side's offense with the ball */
+  kickoff?: Side;
+  ball?: { offense: Side; down: number; distance: number; yardsToGoal: number };
+}
+
 export type Phase = "kickoff" | "scrimmage" | "try" | "final";
 
 /** Plain JSON, so a game in progress can be saved and resumed exactly. */

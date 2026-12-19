@@ -1,7 +1,7 @@
 /** Play the same matchup many times and summarize it. */
 import { boxScore, type TeamStats } from "./boxScore.ts";
 import { simulateGame } from "./game.ts";
-import type { Config, Team } from "./types.ts";
+import type { Config, GameStart, Team } from "./types.ts";
 
 export interface SeriesResult {
   games: number;
@@ -19,7 +19,7 @@ export function simulateSeries(
   away: Team,
   config: Config,
   games: number,
-  options: { seed?: number | string; neutralSite?: boolean } = {},
+  options: { seed?: number | string; neutralSite?: boolean; start?: GameStart } = {},
 ): SeriesResult {
   const wins: [number, number] = [0, 0];
   const totals: Record<string, number>[] = [{}, {}];
@@ -30,6 +30,7 @@ export function simulateSeries(
     const { game, events } = simulateGame(home, away, config, {
       seed: `${options.seed ?? 1}:${i}`,
       neutralSite: options.neutralSite,
+      start: options.start,
     });
     scores.push([game.score[0], game.score[1]]);
     wins[game.score[0] > game.score[1] ? 0 : 1] += 1;

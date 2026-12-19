@@ -76,7 +76,8 @@ function pointsCharts(teams: [Team, Team], result: SeriesResult, colors: string[
   );
 }
 
-function results(teams: [Team, Team], result: SeriesResult): HTMLElement[] {
+/** `remainder`: the games started mid-game, so team stats cover only the rest of the game and are left out. */
+function results(teams: [Team, Team], result: SeriesResult, remainder = false): HTMLElement[] {
   const [home, away] = teams;
   const n = result.games;
   const homeColor = teamColor(home);
@@ -96,17 +97,17 @@ function results(teams: [Team, Team], result: SeriesResult): HTMLElement[] {
   const score = (side: 0 | 1) => result.average[side].points.toFixed(1);
 
   return [
-    h("div", { className: "tiles" }, winner(1), winner(0), tile("Median margin", leader), tile("Average score", `${score(1)}-${score(0)}`)),
+    h("div", { className: "tiles" }, winner(1), winner(0), tile("Median margin", leader), tile(remainder ? "Average final score" : "Average score", `${score(1)}-${score(0)}`)),
     card(
       "Winning margin",
       h("p", { className: "muted" }, `${percent(close)} decided by 8 or fewer · ${percent(result.overtimeGames)} went to overtime`),
       marginChart(teams, result, colors),
     ),
     card("Points scored", pointsCharts(teams, result, colors)),
-    card(
+    ...(remainder ? [] : [card(
       "Average team stats",
       table([["", away.abbr, home.abbr], ...statLines(1).map(([label, pick]) => [label, pick(result.average[1]), pick(result.average[0])])]),
-    ),
+    )]),
   ];
 }
 
@@ -115,12 +116,12 @@ export function showSeries(root: HTMLElement, job: SeriesJob): () => void {
   const teams: [Team, Team] = [job.home, job.away];
   const where = job.neutralSite ? "neutral field" : `at ${job.home.name}`;
   const status = h("p", { className: "muted" }, `Simulating ${job.games.toLocaleString()} games…`);
-  root.append(h("h1", {}, `${job.away.name} vs ${job.home.name}`), status);
+  root.append(...(job.start ? [] : [h("h1", {}, `${job.away.name} vs ${job.home.name}`)]), status);
 
   const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = (message: MessageEvent<SeriesResult>) => {
     status.textContent = `${job.games.toLocaleString()} games · ${where} · seed ${job.seed}`;
-    root.append(...results(teams, message.data));
+    root.append(...results(teams, message.data, !!job.start));
     worker.terminate();
   };
   worker.onerror = () => (status.textContent = "The simulation failed to run in this browser.");
