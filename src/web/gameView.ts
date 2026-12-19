@@ -10,6 +10,7 @@ import { deservesPause } from "../text/pacing.ts";
 import { playerTables } from "../text/playerStats.ts";
 import { scoringPlays, statLines } from "../text/stats.ts";
 import { card, h, logo, table, teamColor, textOn } from "./dom.ts";
+import { driveChart } from "./driveChart.ts";
 import { driveView } from "./driveView.ts";
 import { liveControls } from "./liveControls.ts";
 import { gameCard } from "./share/cards.ts";
@@ -43,6 +44,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });
   const feed = h("ul", { className: "plays" });
   const stats = h("div");
+  const chart = h("div"); // the drive chart, live games only
   const shareSlot = h("div"); // the share button, at the bottom of the page once the game is over
   let shown = 0;
   const playersOpen = [false, false];
@@ -96,6 +98,12 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     scorebug.replaceChildren(team(1), team(0), h("div", { className: "status" }, h("span", {}, clock), h("span", {}, detail)));
   }
 
+  /** The drive in progress as bars on a field; it goes away with the live feed once the game is over. */
+  function drawChart(): void {
+    const drawn = settings.live && shown < events.length ? driveChart(events.slice(0, shown), events[shown], teams) : null;
+    chart.replaceChildren(...(drawn ? [drawn] : []));
+  }
+
   function drawStats(): void {
     const box = boxScore(events.slice(0, shown));
     const overtime = box[0].byQuarter.length > 4;
@@ -135,6 +143,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
 
   function draw(): void {
     drawScorebug();
+    drawChart();
     drawStats();
   }
 
@@ -187,7 +196,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     }
     controls = live.element;
     liveFeed = card("Play by play", feed);
-    root.append(note, scorebug, controls, liveFeed, stats, shareSlot);
+    root.append(note, scorebug, controls, chart, liveFeed, stats, shareSlot);
     draw();
     schedule();
   } else {
