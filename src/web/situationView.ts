@@ -7,8 +7,8 @@ const GAMES = 5000;
 
 /** remembered while the page is open; sides are 0 = home, 1 = away */
 const state = {
-  home: "iowa", away: "tennessee", neutral: true, score: ["16", "7"], quarter: 3, clock: "15:00",
-  ball: "kickoff" as "kickoff" | "scrimmage", team: 1, down: 1, distance: 10, toGoal: 75, timeouts: ["3", "3"], openingReceiver: 0,
+  home: "tennessee", away: "iowa", neutral: false, score: ["7", "16"], quarter: 3, clock: "15:00",
+  ball: "kickoff" as "kickoff" | "scrimmage", team: 0, down: 1, distance: 10, toGoal: 75, timeouts: ["3", "3"], openingReceiver: 1,
 };
 
 const number = (value: string, low: number, high: number, fallback: number) => Math.min(Math.max(Math.round(Number(value)) || fallback, low), high);
