@@ -212,7 +212,7 @@ def fourth_downs(years):
                 lead = play["offenseScore"] - play["defenseScore"]
                 late = play["period"] == 4
                 # the late-game rules in playcall.ts decide these without the fitted effects
-                if late and (lead < -3 or (lead <= 0 and clock <= 240)):
+                if late and (lead < -3 or (lead < 0 and clock <= 240) or (lead == 0 and clock <= 240 and play["yardsToGoal"] <= 40)):
                     continue
                 rows.append((action, bucket(lead, LEADS), late, bucket(play["distance"], DISTANCE_BUCKETS), bucket(play["yardsToGoal"], FIELD_ZONES),
                              play["yardsToGoal"], bucket(play["distance"], DISTANCES), year))

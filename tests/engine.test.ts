@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { findTeam, loadConfig, loadTeams } from "../src/data/load.ts";
 import { boxScore } from "../src/engine/boxScore.ts";
 import { createGame, simulateGame, stepGame } from "../src/engine/game.ts";
+import { callPlay } from "../src/engine/playcall.ts";
 import { simulateSeries } from "../src/engine/series.ts";
 import { SKILLS } from "../src/engine/types.ts";
 
@@ -201,4 +202,20 @@ test("a game can start mid-game from a given state", () => {
   const result = simulateSeries(home, away, config, 400, { seed: "start", start });
   assert.ok(result.wins[0] > result.wins[1] * 0.8);
   assert.equal(result.scores.every(([h, a]) => h >= 16 && a >= 7), true);
+});
+
+test("tied in the last minute on fourth down in its own half, a team punts; trailing, it goes", () => {
+  const home = get("forge");
+  const away = get("skyline");
+  const ball = { offense: 0 as const, down: 4, distance: 6, yardsToGoal: 71 };
+  const calls = (score: [number, number]) => {
+    const tally: Record<string, number> = {};
+    for (let seed = 0; seed < 300; seed++) {
+      const call = callPlay(createGame(home, away, { seed, start: { quarter: 4, clock: 36, score, ball } }), config);
+      tally[call] = (tally[call] ?? 0) + 1;
+    }
+    return tally;
+  };
+  assert.ok((calls([34, 34]).punt ?? 0) > 270);
+  assert.equal(calls([30, 34]).punt, undefined);
 });

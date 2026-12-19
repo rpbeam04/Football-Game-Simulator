@@ -82,7 +82,8 @@ function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal
     if (late && lead < -3) return "go";
     if (late && lead <= 0) {
       if (kickable && (lead > -3 || distance > 2)) return "fieldGoal";
-      if (quarter > 4 || clock <= 120) return "go";
+      // trailing teams must go; a tied team outside field goal range punts, as real teams do (53 of 55 in 2021-26)
+      if (lead < 0 && (quarter > 4 || clock <= 120)) return "go";
     }
   }
 
