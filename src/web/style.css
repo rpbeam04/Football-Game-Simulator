@@ -180,6 +180,10 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 .drivechart .endzone { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0.92; }
 .drivechart .endzone .logo { width: 1.5rem; height: 1.5rem; font-size: 0.5rem; border: 0; }
 .drivechart .playrow { position: relative; height: 0.875rem; }
+.drivechart .scorerow { display: flex; justify-content: center; align-items: center; }
+.drivechart .scorerow span { background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(0, 0, 0, 0.3); border-radius: 999px; padding: 0 0.625rem; font-size: 0.8125rem; font-weight: 700; line-height: 0.875rem; white-space: nowrap; position: relative; }
+.drivechart .scorerow.newest span { animation: pop 0.35s ease-out; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .drivechart .bar { position: absolute; top: 0.0625rem; height: 0.75rem; border-radius: 2px; background: var(--team); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
 .drivechart .bar.penalty { background: repeating-linear-gradient(45deg, #999, #999 4px, #ddd 4px, #ddd 8px); }
 .drivechart .bar.mark { width: 0.375rem !important; margin-left: -0.1875rem; }

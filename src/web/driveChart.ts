@@ -22,9 +22,22 @@ function lighten(color: string, share: number): string {
 const kick = (e: PlayEvent) => e.type === "kickoff" || e.type === "punt" || e.type === "fieldGoal";
 const turnover = (e: PlayEvent) => e.result === "interception" || e.result === "fumble" || e.turnoverOnDowns;
 
-/** The plays the chart draws: the latest few snaps and kickoffs among the first `shown` events, oldest first. */
-export const chartPlays = (events: PlayEvent[], shown: number): number[] =>
-  events.map((e, i) => i).slice(0, shown).filter((i) => !["periodEnd", "extraPoint", "twoPoint"].includes(events[i].type)).slice(-CHART_PLAYS);
+/** A row of the chart: a play, or the score shown in the place of a play just before a kickoff. */
+export interface ChartRow {
+  index: number;
+  score?: boolean;
+}
+
+/** The latest rows among the first `shown` events, oldest first. Every kickoff after the opening one is preceded by the score. */
+export function chartRows(events: PlayEvent[], shown: number): ChartRow[] {
+  const rows: ChartRow[] = [];
+  events.slice(0, shown).forEach((e, index) => {
+    if (e.type === "periodEnd" || e.type === "extraPoint" || e.type === "twoPoint") return;
+    if (e.type === "kickoff" && index > 0) rows.push({ index, score: true });
+    rows.push({ index });
+  });
+  return rows.slice(-CHART_PLAYS);
+}
 
 /** `events` is the whole game and `shown` how many of its plays have been played; the next play tells where the last one ended. */
 export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Team]): HTMLElement {
@@ -35,11 +48,16 @@ export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Tea
   const lines = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((yard) => h("div", { className: yard % 50 === 0 ? "yard goal" : "yard", style: `left:${percent(yard)}` }));
   const endZone = (side: 0 | 1) => h("div", { className: "endzone", style: `background:${main[side]};color:${textOn(main[side])};${side === 0 ? "left:0" : "right:0"};width:${percent(0)}` }, logo(teams[side], main[side]));
   // newest first; the chart keeps its height before the game has produced enough plays
-  const plays = chartPlays(events, shown).reverse();
+  const plays = chartRows(events, shown).reverse();
   const rows = Array.from({ length: CHART_PLAYS }, (_, i) => {
-    if (plays[i] === undefined) return h("div", { className: "playrow" });
-    const e = events[plays[i]];
-    const { from, to } = span(e, following(events, plays[i]));
+    const row = plays[i];
+    if (row === undefined) return h("div", { className: "playrow" });
+    const e = events[row.index];
+    if (row.score) {
+      // the score after the try, centered at midfield; the home team is on the left like its end zone
+      return h("div", { className: `playrow scorerow${i === 0 ? " newest" : ""}` }, h("span", {}, `${home.abbr} ${e.score[0]} - ${away.abbr} ${e.score[1]}`));
+    }
+    const { from, to } = span(e, following(events, row.index));
     const [left, right] = [Math.min(from, to), Math.max(from, to)];
     const color = kick(e) ? tint[e.offense] : turnover(e) ? alt[e.offense] : main[e.offense];
     const kind = e.type === "penalty" ? "penalty" : "";
