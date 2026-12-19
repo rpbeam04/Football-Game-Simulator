@@ -36,6 +36,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const feed = h("ul", { className: "plays" });
   const stats = h("div");
   let shown = 0;
+  const playersOpen = [false, false];
   let timer: number | undefined;
   let controls: HTMLElement | undefined;
 
@@ -103,7 +104,13 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
       const lines = playerBox(events.slice(0, shown), actors.slice(0, shown));
       for (const side of [1, 0] as const) {
         const tables = playerTables(lines[side]);
-        if (tables.length) stats.append(card(`${teams[side].name} players`, ...tables.map((t) => h("div", {}, h("h4", {}, t.title), table([t.header, ...t.rows])))));
+        if (!tables.length) continue;
+        // closed by default, like the play by play; the choice is kept while a live game redraws
+        const box = h("details", { className: "card" }, h("summary", {}, `${teams[side].name} players`),
+          ...tables.map((t) => h("div", {}, h("h4", {}, t.title), table([t.header, ...t.rows]))));
+        box.open = playersOpen[side];
+        box.ontoggle = () => (playersOpen[side] = box.open);
+        stats.append(box);
       }
     }
     if (shown === events.length) {
