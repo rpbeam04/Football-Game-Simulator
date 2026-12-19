@@ -1,6 +1,6 @@
 /**
  * A drive chart for live games: the latest plays as bars on a field, newest at the top, with no text.
- * Offensive plays are in the team's color; punts, field goals and turnovers are in its alternate color, and kickoffs in a tint of its main color.
+ * Offensive plays are in the team's color; kicks (kickoffs, punts, field goals) are a tint of its main color and turnovers its alternate color.
  */
 import type { PlayEvent, Team } from "../engine/types.ts";
 import { h, logo, teamColor, textOn } from "./dom.ts";
@@ -33,10 +33,8 @@ function lighten(color: string, share: number): string {
   return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Kicks, returns and plays that end with the other team having the ball. */
-function special(e: PlayEvent): boolean {
-  return e.type === "kickoff" || e.type === "punt" || e.type === "fieldGoal" || e.result === "interception" || e.result === "fumble" || e.turnoverOnDowns;
-}
+const kick = (e: PlayEvent) => e.type === "kickoff" || e.type === "punt" || e.type === "fieldGoal";
+const turnover = (e: PlayEvent) => e.result === "interception" || e.result === "fumble" || e.turnoverOnDowns;
 
 /** The plays the chart draws: the latest few snaps and kickoffs, oldest first. */
 export const chartPlays = (events: PlayEvent[]): PlayEvent[] =>
@@ -46,7 +44,7 @@ export function driveChart(events: PlayEvent[], teams: [Team, Team]): HTMLElemen
   const [home, away] = teams;
   const main: [string, string] = [teamColor(home), teamColor(away) === teamColor(home) ? "#8a8a8a" : teamColor(away)];
   const alt: [string, string] = [home.altColor, away.altColor]; // as on file from CFBD
-  const tint: [string, string] = [lighten(main[0], 0.55), lighten(main[1], 0.55)]; // kickoffs, for clarity
+  const tint: [string, string] = [lighten(main[0], 0.55), lighten(main[1], 0.55)]; // kicks
 
   const lines = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((yard) => h("div", { className: yard % 50 === 0 ? "yard goal" : "yard", style: `left:${percent(yard)}` }));
   const endZone = (side: 0 | 1) => h("div", { className: "endzone", style: `background:${main[side]};color:${textOn(main[side])};${side === 0 ? "left:0" : "right:0"};width:${percent(0)}` }, logo(teams[side], main[side]));
@@ -57,7 +55,7 @@ export function driveChart(events: PlayEvent[], teams: [Team, Team]): HTMLElemen
     if (!e) return h("div", { className: "playrow" });
     const { from, to } = span(e);
     const [left, right] = [Math.min(from, to), Math.max(from, to)];
-    const color = e.type === "kickoff" ? tint[e.offense] : special(e) ? alt[e.offense] : main[e.offense];
+    const color = kick(e) ? tint[e.offense] : turnover(e) ? alt[e.offense] : main[e.offense];
     const kind = e.type === "penalty" ? "penalty" : "";
     return h("div", { className: "playrow" }, h("div", { className: `bar ${kind}${right === left ? " mark" : ""}`, style: `left:${percent(left)};width:calc(${percent(right)} - ${percent(left)});--team:${color}` }));
   });
