@@ -194,7 +194,7 @@ conference championships, and kept in the season (`polls`).
 of 2022 to 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team's score is
 
 ```
-score = talent weight x roster talent + (1 - talent weight) x results + last poll's position + conference term
+score = talent weight x roster talent + (1 - talent weight) x results + last poll's position + conference term + championship term
 talent weight = h / (h + games played)     (h = 4.4: talent counts 82% after 1 game, 42% after 6, 27% after 12)
 results = win %, strength of schedule (opponents' roster talent), margin, the latest game,
           wins over teams ranked at the time, losses to teams that were not
@@ -209,6 +209,13 @@ preseason poll gets 19 or 20 of the real top 25 in each of five held-out seasons
 weight, because voters move teams slowly: a win barely moves a ranked team and a
 loss drops it. The last three results terms were added because each one improved
 predictions of a season the fit had not seen, with the same sign in both seasons.
+
+The championship term (0.83, about two places) goes to the winner of a conference championship game once it is played. It is
+fitted on the five real polls that follow a championship week (the likelihood gain is small, 3 points over those five polls, so it
+is a small nudge, not a rule). Checked against real polls first: in 2022-26, a champion was ranked above a non-champion with 2 or
+more extra losses in 86% of real top-25 pairs, and the model without the term did the same in 91%; the simulated seasons were
+at 90% (2025) and 85% (2026) with the term, so champions were not under-rewarded. Many-season runs show 50 to 56% of champions outside the top 12,
+which is mostly Group of 6 champions, as in reality.
 
 Strength of schedule uses opponents' roster talent, not their win percentage. Win percentage
 only measures how a team did against its own conference, so an unbeaten team from a weak

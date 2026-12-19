@@ -48,6 +48,8 @@ export interface ApParams {
   rankedWins: number;
   badLosses: number;
   lastMargin: number;
+  /** added to the score of a team that won its conference championship game (only counts once it is played) */
+  champion: number;
   /** added to the score of every team in the conference (by name): the AP ranks the SEC lower and the Big 12 higher than talent and schedule say */
   conference: Record<string, number>;
   /** preseason poll: weight on roster talent */
@@ -160,6 +162,7 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold
       }
     }
     const previous = placeScores(history.at(-1) ?? []);
+    const champions = new Set(records.filter((g) => g.stage === "championships").map((g) => g.winner));
 
     const score = (team: string) => {
       const line = lines.get(team)!;
@@ -172,7 +175,7 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold
         p.rankedWins * line.ranked + p.badLosses * line.bad + p.lastMargin * line.last;
       return (
         weight * p.talent * (talent[team] ?? 0) + (1 - weight) * resume + p.previous * (previous.get(team) ?? 0) +
-        (p.conference[conferences[team]] ?? 0)
+        (p.conference[conferences[team]] ?? 0) + (champions.has(team) ? p.champion : 0)
       );
     };
     const scored = new Map(teams.map((t) => [t, score(t)]));

@@ -231,6 +231,20 @@ test("conference terms move a Big 12 team above an otherwise equal SEC team", ()
   assert.deepEqual(apRanking(params)({ ...input, conferences: { x: "SEC", y: "Big 12", z: "ACC" } }).slice(0, 2), ["y", "x"]);
 });
 
+test("winning the conference championship game adds a modest bonus to the poll score", () => {
+  const params = loadRankingParams();
+  assert.ok(params.champion > 0 && params.champion < 2, "a couple of poll places, not a landslide");
+  const teams = ["x", "y", "z"];
+  // y leads x in the last poll; both beat z and w by the same scores, but only x's win over w was a title game
+  const records = [game("x", "z", [28, 20], { conference: false }), game("y", "z", [28, 20], { conference: false }), game("y", "w", [24, 21], { conference: false })];
+  const champion = { ...game("x", "w", [24, 21], { conference: false }), stage: "championships" } as GameRecord;
+  const input = { records: [...records, champion], teams, talent: {}, history: [["y", "x", "z"]], conferences: {} };
+  const withTitle = apRanking({ ...params, champion: 5 })(input);
+  const without = apRanking({ ...params, champion: 0 })(input);
+  assert.equal(withTitle[0], "x");
+  assert.notEqual(without[0], withTitle[0]);
+});
+
 test("the strength filter moves both teams toward a surprising result, the surer team less", () => {
   const p = { ...loadKalmanParams(), drift: 0 };
   const beliefs = startBeliefs({ steady: [10, 2], shaky: [0, 6] });

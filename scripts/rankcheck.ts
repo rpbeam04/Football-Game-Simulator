@@ -24,7 +24,7 @@ const games = raw("games_regular.json")
   .filter((g: { completed: boolean; homePoints: number | null }) => g.completed && g.homePoints !== null)
   .sort((a: { week: number; startDate: string }, b: { week: number; startDate: string }) => a.week - b.week || a.startDate.localeCompare(b.startDate));
 const records: (GameRecord & { week: number })[] = games.map((g: Record<string, any>) => ({
-  id: String(g.id), stage: `week-${g.week}`, home: id(g.homeTeam), away: id(g.awayTeam), neutral: g.neutralSite,
+  id: String(g.id), stage: g.week >= 14 && (g.notes ?? "").endsWith("Championship") ? "championships" : `week-${g.week}`, home: id(g.homeTeam), away: id(g.awayTeam), neutral: g.neutralSite,
   conference: g.conferenceGame, score: [g.homePoints, g.awayPoints],
   winner: g.homePoints > g.awayPoints ? id(g.homeTeam) : id(g.awayTeam), round: g.week - 1, week: g.week,
 }));

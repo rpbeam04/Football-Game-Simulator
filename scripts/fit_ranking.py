@@ -34,8 +34,8 @@ from playdata import ROOT, raw
 SEASONS = [2022, 2023, 2024, 2025, 2026]
 POLL = "AP Top 25"
 CONFERENCES = ("SEC", "Big 12")  # conference names as CFBD gives them
-FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin")
-START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7] + [0.0] * len(CONFERENCES))
+FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin", "champion")
+START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7, 0.0] + [0.0] * len(CONFERENCES))
 PRESEASON = ("preTalent", "carry", "returning")
 PRESEASON_START = np.array([2.0, 3.0, 0.0])
 TOP = 25
@@ -56,6 +56,8 @@ class Season:
     conference: np.ndarray
     #  share of last season's usage that returns, minus the FBS average (0 for a team CFBD has no figure for)
     returning: np.ndarray
+    #  (week, team index) of each conference championship game's winner
+    champions: list
 
 
 def previous_score(rank: int) -> float:
@@ -98,7 +100,10 @@ def load_year(year: int) -> Season:
               for g in games]
     member = {t["school"]: t["conference"] for t in raw(year, "teams.json")}
     conference = np.array([[member.get(t) == c for c in CONFERENCES] for t in teams], float)
-    return Season(year, talent, played, polls, last_final(year, index), conference, returning_usage(year, teams))
+    champions = [(g["week"], index[g["homeTeam"] if g["homePoints"] > g["awayPoints"] else g["awayTeam"]]) for g in games
+                 if g["week"] >= 14 and (g["notes"] or "").endswith("Championship")
+                 and (g["homeTeam"] if g["homePoints"] > g["awayPoints"] else g["awayTeam"]) in index]
+    return Season(year, talent, played, polls, last_final(year, index), conference, returning_usage(year, teams), champions)
 
 
 def features(season: Season, week: int, history: list) -> dict:
@@ -130,23 +135,27 @@ def features(season: Season, week: int, history: list) -> dict:
             ranked_wins[me] += mine > theirs and them in before
             bad_losses[me] += mine < theirs and them not in before
             last[me] = np.clip((mine - theirs) / 10, -LAST_MARGIN_CAP, LAST_MARGIN_CAP)
+    champion = np.zeros(n)
+    for champion_week, team in season.champions:
+        if champion_week < week:
+            champion[team] = 1.0
     previous = np.zeros(n)
     for rank, team in enumerate(history[-1] if history else [], 1):
         previous[team] = previous_score(rank)
     return {"games": count, "win": wins / np.maximum(count, 1), "margin": margin / np.maximum(count, 1),
             "talentSum": talent_sum, "fcsGames": fcs_games, "rankedWins": ranked_wins, "badLosses": bad_losses,
-            "last": last, "previous": previous, "talent": season.talent, "conference": season.conference}
+            "last": last, "previous": previous, "champion": champion, "talent": season.talent, "conference": season.conference}
 
 
 def scores(theta: np.ndarray, f: dict) -> np.ndarray:
     h = np.exp(theta[0])
-    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm = theta[1:10]
+    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm, champion = theta[1:11]
     played = h / (h + f["games"])  # weight on talent
     # average opponent talent; an FCS opponent counts as `fcs`
     schedule = np.where(f["games"] > 0, (f["talentSum"] + fcs * f["fcsGames"]) / np.maximum(f["games"], 1), 0.0)
     resume = (win * (f["win"] - 0.5) + schedule_w * schedule + margin * f["margin"] / 10
               + ranked * f["rankedWins"] + bad * f["badLosses"] + lastm * f["last"])
-    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"] + f["conference"] @ theta[10:]
+    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"] + champion * f["champion"] + f["conference"] @ theta[11:]
 
 
 def preseason_scores(pre: np.ndarray, season: Season) -> np.ndarray:
