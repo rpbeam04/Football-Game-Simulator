@@ -22,6 +22,18 @@ last season's finish): `cfbd_fetch.py <year> --only teams talent rankings games`
 
 SP+ and season stat totals were tried and are no longer used.
 
+## Older seasons (2011 is built)
+
+`cfbd_fetch.py 2011 --only teams rankings games --weeks 1 2 ... 15` (about 18 calls) plus `--only rankings` for 2010 (last season's final poll).
+Then `calibrate.py 2011`, `build_teams.py 2011` and `build_season.py 2011`. Differences before about 2014: play types are named
+differently (`modernize` in `playdata.py` rewrites them), there is no talent file (everyone counts as average talent, so
+ratings come from plays alone), no returning production, no Kalman priors (`strength` is empty, so the season runs without the
+filter), and title games carry no notes (`build_season.py` treats a late same-conference game in a conference with divisions
+as the title game). The Season page can play any year listed in `SEASON_YEARS` (`src/web/main.ts`) and `OLDER_SEASONS`
+(`scripts/build_web.ts`); the playoff is today's 12-team format applied to that year's teams.
+`node scripts/rankcheck.ts 2011` replays the real results through the poll model (21.3 of the real top 25, rank error 4.7,
+about as good as 2025-26 although the model was fitted on 2022-26).
+
 ## Needed for later phases
 
 | Need | Endpoint (client method) |

@@ -20,8 +20,14 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def is_championship(game: dict) -> bool:
-    return game["week"] >= 14 and (game["notes"] or "").endswith("Championship")
+def is_championship(game: dict, divisional: frozenset = frozenset()) -> bool:
+    """
+    A conference title game. Newer seasons say so in the game's notes; older ones do not, so a late conference game
+    inside a conference that has divisions counts too (the only conferences that held title games then).
+    """
+    late = game["week"] >= 14
+    return late and ((game["notes"] or "").endswith("Championship")
+                     or (game["conferenceGame"] and game["homeConference"] == game["awayConference"] in divisional))
 
 
 def last_final(year: int, fbs: set) -> list:
@@ -49,8 +55,10 @@ def build(year: int) -> dict:
     teams = raw(year, "teams.json")
     fbs = {t["school"] for t in teams}
     games = raw(year, "games_regular.json")
-    with_title_game = {g["homeConference"] for g in games if is_championship(g)}
-    title_week = max(g["week"] for g in games if is_championship(g))
+    divisional = frozenset(t["conference"] for t in teams if t["division"]) if not any(
+        (g["notes"] or "").endswith("Championship") for g in games) else frozenset()
+    with_title_game = {g["homeConference"] for g in games if is_championship(g, divisional)}
+    title_week = max(g["week"] for g in games if is_championship(g, divisional))
 
     conferences, independents = [], []
     for name in sorted({t["conference"] for t in teams}):
@@ -74,7 +82,7 @@ def build(year: int) -> dict:
     fcs = {}
     schedule = []
     for g in sorted(games, key=lambda g: (g["week"], g["startDate"], g["id"])):
-        if is_championship(g):
+        if is_championship(g, divisional):
             continue
         for side in ("home", "away"):
             if g[f"{side}Team"] not in fbs:

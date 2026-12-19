@@ -54,15 +54,24 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
     const seed = h("input", { type: "text", value: choices.seed, placeholder: "Random" });
     seed.oninput = () => (choices.seed = seed.value.trim());
 
+    const { years, changeYear } = setup;
+    const year = h("select", {}, ...(years ?? [setup.data.season]).map((y) => h("option", { value: String(y) }, String(y))));
+    year.value = String(setup.data.season);
+    year.onchange = () => changeYear?.(Number(year.value));
+    const yearRow = h("label", {}, h("span", { className: "muted" }, "Season (real schedule and teams of that year)"), year);
+    yearRow.hidden = !changeYear || (years?.length ?? 0) < 2;
+    const older = setup.data.season < 2024;
+
     root.append(
       h("h1", {}, `${setup.data.season} season (beta)`),
       h(
         "p",
         { className: "muted" },
         "Beta. Plays the real schedule with simulated results, then conference championships and the 12-team playoff. " +
-          "The rankings imitate the AP poll, standings use simple tiebreakers, and bowls outside the playoff are not played yet.",
+          "The rankings imitate the AP poll, standings use simple tiebreakers, and bowls outside the playoff are not played yet." +
+          (older ? " For this older season the playoff is today's format applied to that year's teams, and ratings come from plays alone (no roster talent)." : ""),
       ),
-      card(null, kind, paceRow, countRow, h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed)),
+      card(null, yearRow, kind, paceRow, countRow, h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed)),
       h("button", { className: "primary", onclick: start }, "Simulate"),
     );
   }

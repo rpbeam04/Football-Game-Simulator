@@ -35,6 +35,35 @@ def raw(year: int, name: str):
     return json.loads((ROOT / "data" / "raw" / "cfbd" / str(year) / name).read_text(encoding="utf-8"))
 
 
+def modernize(plays: list) -> None:
+    """
+    Older seasons (CFBD before about 2014) name play types differently: "Pass Completion", "Pass Interception",
+    touchdowns and fumbles inside "Rush", "Pass Completion", "Sack", "Punt" and "Kickoff" plays. Rewrites them in place
+    to the names this project reads. A fumble is lost when the next drive belongs to the defense. Does nothing to newer data.
+    """
+    if not any(p["playType"] == "Pass Completion" for p in plays):
+        return
+    for i, p in enumerate(plays):
+        kind, text = p["playType"], (p["playText"] or "")
+        touchdown = bool(p.get("scoring")) and "touchdown" in text.lower()
+        fumbled = "fumbled" in text.lower() and kind in ("Rush", "Pass Completion", "Sack")
+        if fumbled:
+            after = next((q for q in plays[i + 1:] if q["playType"] not in ("Timeout", "Penalty")), None)
+            lost = bool(after) and after["driveNumber"] != p["driveNumber"] and after["offense"] == p["defense"]
+            p["playType"] = ("Fumble Return Touchdown" if touchdown else
+                             "Fumble Recovery (Opponent)" if lost else "Fumble Recovery (Own)")
+        elif kind == "Pass Completion":
+            p["playType"] = "Passing Touchdown" if touchdown else "Pass Reception"
+        elif kind == "Rush":
+            p["playType"] = "Rushing Touchdown" if touchdown else "Rush"
+        elif kind == "Pass Interception":
+            p["playType"] = "Interception Return Touchdown" if touchdown else "Interception"
+        elif kind == "Punt" and touchdown and "returned" in text.lower():
+            p["playType"] = "Punt Return Touchdown"
+        elif kind == "Kickoff" and touchdown:
+            p["playType"] = "Kickoff Return Touchdown"
+
+
 def load_games(year: int) -> list:
     """Every game with play-by-play, each with its week, site and ordered plays."""
     info = {}
@@ -56,6 +85,7 @@ def load_games(year: int) -> list:
         for game_id, game_plays in plays.items() if game_id in info
     ]
     for game in games:
+        modernize(game["plays"])
         mark_penalties(game["plays"])
     return games
 

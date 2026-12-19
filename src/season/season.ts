@@ -25,7 +25,7 @@ export function createSeason(format: SeasonFormat, data: SeasonData, seed: strin
   const { alignment, talent } = data;
   const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, returning: data.returning, conferences: conferenceNames(alignment) });
   const season: SeasonState = { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
-  if (format.strength && data.strength) {
+  if (format.strength && data.strength && Object.keys(data.strength).length > 0) {
     season.beliefs = startBeliefs(data.strength);
     season.shifts = drawShifts(data.strength, createRng(`${seed}:strength`), format.strength);
   }

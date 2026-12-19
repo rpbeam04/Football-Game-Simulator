@@ -264,3 +264,15 @@ test("a season with a strength filter draws hidden strengths, replays exactly, a
   playNextStage(a, format, teams, loadConfig(2026), false);
   assert.ok(a.beliefs!.georgia.variance !== before);
 });
+
+test("an older season (2011) plays through with its own teams, conferences and no strength priors", () => {
+  const data = loadSeasonData(2011);
+  const path = new URL("../data/teams/fbs-2011.json", import.meta.url).pathname;
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
+  const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
+  const season = simulateSeason(createSeason(format, data, "old"), format, teams, loadConfig(2011), false);
+  assert.equal(season.beliefs, undefined);
+  assert.ok(data.alignment.conferences.some((c) => c.name === "Big East"));
+  assert.equal(season.records.filter((r) => r.stage === "cfp-final").length, 1);
+  assert.equal(season.records.filter(isRegular).length, data.schedule.length);
+});

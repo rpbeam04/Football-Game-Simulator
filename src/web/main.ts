@@ -9,6 +9,8 @@ import { showSeries } from "./seriesView.ts";
 import { textSizeButtons } from "./textSize.ts";
 
 const SEASON = 2026;
+/** Seasons the Season page can play, newest first (npm run build:web copies each year's files). */
+const SEASON_YEARS = [2026, 2011];
 const MAX_GAMES = 10_000;
 
 const app = document.getElementById("app")!;
@@ -20,6 +22,7 @@ let fcsProfile: Team;
 /** remembered while the page is open */
 const setup = { home: "texas", away: "boise-state", neutralSite: false, live: false, many: false, games: 1000, seed: "" };
 let stopCurrent = () => {};
+let seasonYear = SEASON;
 
 async function fetchJson(path: string) {
   const response = await fetch(path);
@@ -37,7 +40,7 @@ function menu(): void {
       h("h1", {}, "Main menu"),
       item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
       item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
-      item("Season (beta)", "Beta: the real 2026 schedule, conference titles and playoff, simulated", () => (location.hash = "#/season")),
+      item("Season (beta)", "Beta: a real schedule (2026 or 2011), conference titles and playoff, simulated", () => (location.hash = "#/season")),
       item("Dynasty", "Coming soon"),
     ),
   );
@@ -133,8 +136,12 @@ function season(): void {
     cancelled = true;
     stop();
   };
-  Promise.all([fetchJson(`data/seasons/${SEASON}.json`), fetchJson("data/ranking.json"), fetchJson("data/kalman.json")]).then(
-    ([file, ranking, kalman]) => {
+  const year = seasonYear;
+  Promise.all([
+    fetchJson(`data/seasons/${year}.json`), fetchJson("data/ranking.json"), fetchJson("data/kalman.json"),
+    fetchJson(`data/league-${year}.json`), fetchJson(`data/teams/fbs-${year}.json`),
+  ]).then(
+    ([file, ranking, kalman, league, teamFile]) => {
       if (cancelled) return;
       app.replaceChildren();
       const data = {
@@ -147,7 +154,15 @@ function season(): void {
         strength: file.strength,
         schedule: file.schedule,
       };
-      stop = showSeason(app, { teams, fcsProfile, data, config, ranking, kalman: kalmanParams(kalman) });
+      const yearConfig: Config = { league, tuning: config.tuning };
+      const changeYear = (next: number) => {
+        seasonYear = next;
+        route();
+      };
+      stop = showSeason(app, {
+        teams: teamFile.teams as Team[], fcsProfile: teamFile.fcs, data, config: yearConfig, ranking, kalman: kalmanParams(kalman),
+        years: SEASON_YEARS, changeYear,
+      });
     },
     (error: Error) => {
       if (!cancelled) app.textContent = `${error.message}. Check your connection and reload.`;

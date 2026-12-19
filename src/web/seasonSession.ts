@@ -15,6 +15,9 @@ export interface SeasonSetup {
   config: Config;
   ranking: ApParams;
   kalman: KalmanParams;
+  /** the seasons that can be played, newest first, and how to switch to another (the page reloads that year's data) */
+  years?: number[];
+  changeYear?: (year: number) => void;
 }
 
 export interface Session {
