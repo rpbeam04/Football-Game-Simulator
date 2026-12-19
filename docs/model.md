@@ -279,7 +279,7 @@ The web app's Season page (marked beta) starts with a choice.
   championship games are played.
 - Stats ranks teams by category nationally and within a conference, and shows one team's
   numbers with their rankings. Categories are per-game team numbers from each game's box score
-  (`src/season/stats.ts`). There are no player statistics because the model has no players.
+  (`src/season/stats.ts`). Player statistics come from the real names layer (see Players).
 - Many seasons run in parallel workers without box scores. Each season is boiled down to its
   champion, finalist, playoff field, final top 25, conference champions and records
   (`src/season/aggregate.ts`), and the results show title, final and playoff odds, top 25
@@ -326,6 +326,17 @@ neutral field, and a variance. `scripts/fit_strength.py` fits the starting belie
 * Not yet used: the polls ignore the beliefs, and the web app does not show them. Coaching or injury shocks that raise a
   team's variance mid-season are in `features.md`.
 
+## Players (names only)
+
+`src/players/`. A game is simulated with teams, as always; afterwards `attributePlays` walks its events and draws who ran,
+threw, caught, tackled, sacked and kicked, from weighted lists in `data/players/<year>.json` (`scripts/build_players.py`).
+The draw uses its own random stream (the game seed plus ":players"), so scores are unchanged and a replay from the seed brings
+the same names back (tested). Weights: passers, ball carriers and pass catchers by the real season's usage shares
+(`usage.json`; for 2011 from season carries, receptions and attempts), defenders by real tackles and sacks (`defense.json`).
+One quarterback takes the snaps of each game, drawn by pass usage. Player lines (`playerBox`) add up to the team box score
+(tested), the season keeps them per game (`GameRecord.players`) and the Stats tab ranks and lists them. Names only: a player's
+absence does not change a team's strength (players phase 6 in `features.md`).
+
 ## Not modeled yet
 
 In rough order of how much they are likely to matter:
@@ -333,7 +344,7 @@ In rough order of how much they are likely to matter:
 1. The other penalties (delay of game, illegal formation, defensive holding).
 2. Spikes and running out of bounds on purpose.
 3. Blocked kicks, onside kicks, fakes.
-4. Individual players: no QB/RB/WR names or injuries yet.
+4. Individual players affecting results: names exist, but no ratings, depth charts or injuries yet.
 5. Weather, momentum, coaching personalities beyond fourth-down aggression.
 6. Situational team skill the play ratings miss. In 2026 Utah went 12-0 against FBS teams where the model
    expected 8.1 wins: they converted 51% of third downs against an expected 42%, and opponents converted 33% of

@@ -1,7 +1,7 @@
 /** Terminal front end. All simulation logic lives in ../engine. */
 import { parseArgs } from "node:util";
 import { findTeam, loadConfig, loadFcsProfile, loadTeams, seasonOf } from "../data/load.ts";
-import { loadKalmanParams, loadRankingParams, loadSeasonData } from "../data/season.ts";
+import { loadKalmanParams, loadPlayers, loadRankingParams, loadSeasonData } from "../data/season.ts";
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { simulateSeries } from "../engine/series.ts";
@@ -11,7 +11,9 @@ import { createSeason, simulateSeason } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
 import { seasonReport } from "./seasonReport.ts";
 import { periodName } from "../text/describe.ts";
-import { lineScore, playByPlay, scoringSummary, statTable, table } from "./format.ts";
+import { attributePlays } from "../players/attribute.ts";
+import { playerBox } from "../players/box.ts";
+import { lineScore, playByPlay, playerStatTables, scoringSummary, statTable, table } from "./format.ts";
 
 const HELP = `Usage (away team first, like "AWAY at HOME"):
   npm run sim      -- <away> <home> [--seed N] [--pbp] [--neutral]   one game
@@ -53,12 +55,15 @@ function playOne(teams: Team[]): void {
   const [home, away] = matchup(teams);
   const { game, events } = simulateGame(home, away, config, { seed, neutralSite: flags.neutral });
   const stats = boxScore(events);
+  const names = loadPlayers(seasonOf(flags.teams));
+  const actors = names ? attributePlays(events, [names.teams[home.id], names.teams[away.id]], seed) : undefined;
   console.log(`\n${away.name} ${flags.neutral ? "vs" : "at"} ${home.name}  (seed ${seed})\n`);
-  if (flags.pbp) console.log(playByPlay(game.teams, events) + "\n");
-  else console.log(scoringSummary(game.teams, events) + "\n");
+  if (flags.pbp) console.log(playByPlay(game.teams, events, actors) + "\n");
+  else console.log(scoringSummary(game.teams, events, actors) + "\n");
   console.log(`FINAL${game.quarter > 4 ? ` (${periodName(game.quarter)})` : ""}`);
   console.log(lineScore(game.teams, stats) + "\n");
   console.log(statTable(game.teams, stats));
+  if (actors) console.log("\n" + playerStatTables(game.teams, playerBox(events, actors)));
 }
 
 function playMany(teams: Team[]): void {
@@ -99,7 +104,7 @@ function playSeason(): void {
   const data = loadSeasonData(year);
   const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
   const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
-  const season = simulateSeason(createSeason(format, data, seed), format, teams, config);
+  const season = simulateSeason(createSeason(format, data, seed), format, teams, config, true, loadPlayers(year));
   console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);
 }
 

@@ -22,6 +22,13 @@ last season's finish): `cfbd_fetch.py <year> --only teams talent rankings games`
 
 SP+ and season stat totals were tried and are no longer used.
 
+## Players
+
+`cfbd_fetch.py <year> --only roster usage defense` is 3 calls (`roster`: every FBS player; `usage`: each offensive player's share of
+the team's rushes and passes; `defense`: season tackles and sacks). Seasons before about 2013 have no usage or defensive stats:
+`--only offense` (passing, rushing and receiving season stats, 3 calls) stands in for usage, and defenders are drawn from the
+roster by position group. `python scripts/build_players.py <year>` writes `data/players/<year>.json`. 2026 and 2011 are built.
+
 ## Older seasons (2011 is built)
 
 `cfbd_fetch.py 2011 --only teams rankings games --weeks 1 2 ... 15` (about 18 calls) plus `--only rankings` for 2010 (last season's final poll).

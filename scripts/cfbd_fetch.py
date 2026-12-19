@@ -9,7 +9,9 @@ Usage: python scripts/cfbd_fetch.py 2026 [--weeks 3 7 11] [--only teams talent r
 `--only` limits the download to some of those groups, for an older season that only the poll fit needs
 (teams, talent, rankings and games; the betting lines grade predictions and are not used for it). `regular` is
 the regular-season games alone. `coaches` is one call for the ten seasons up to the year (every head coach and his
-seasons), and `transfers` is that year's transfer portal.
+seasons), and `transfers` is that year's transfer portal. `roster` (every FBS player with position and jersey) and `usage`
+(each player's share of the team's snaps, carries and targets) are one call each, and name the players in the simulation. `defense` is every player's season defensive stats (tackles, sacks).
+`offense` is passing, rushing and receiving season stats (3 calls), for seasons that have no `usage` file.
 """
 import argparse
 import json
@@ -20,7 +22,7 @@ import cfbd
 from cfbd_config import configuration
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw" / "cfbd"
-GROUPS = ["teams", "talent", "rankings", "games", "regular", "lines", "returning", "transfers", "coaches"]
+GROUPS = ["teams", "talent", "rankings", "games", "regular", "lines", "returning", "transfers", "coaches", "roster", "usage", "defense", "offense"]
 
 
 def fetch(path: Path, call, force: bool, **params) -> None:
@@ -77,6 +79,21 @@ def main() -> None:
         if "coaches" in wanted:
             coaches = cfbd.CoachesApi(client)
             fetch(out / "coaches.json", coaches.get_coaches_with_http_info, force, min_year=year - 10, max_year=year)
+
+        # Every FBS player and how much the team used each one. Used to name the players in games (build_players.py).
+        if "roster" in wanted:
+            fetch(out / "roster.json", teams.get_roster_with_http_info, force, year=year, classification="fbs")
+        if "usage" in wanted:
+            fetch(out / "usage.json", players.get_player_usage_with_http_info, force, year=year)
+
+        if "defense" in wanted:
+            fetch(out / "defense.json", cfbd.StatsApi(client).get_player_season_stats_with_http_info, force,
+                  year=year, category="defensive")
+
+        if "offense" in wanted:
+            for category in ("passing", "rushing", "receiving"):
+                fetch(out / f"{category}.json", cfbd.StatsApi(client).get_player_season_stats_with_http_info, force,
+                      year=year, category=category)
 
         # Schedule and results, plus betting lines (only used to grade predictions).
         for season_type in ("regular", "postseason"):

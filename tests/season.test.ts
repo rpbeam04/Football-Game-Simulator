@@ -5,12 +5,13 @@ import type { TeamStats } from "../src/engine/boxScore.ts";
 import { addSeason, emptyAggregate, mergeAggregates, type SeasonSummary } from "../src/season/aggregate.ts";
 import { CATEGORIES, rankTeams, teamTotals } from "../src/season/stats.ts";
 import { loadConfig, loadFcsProfile, loadTeams } from "../src/data/load.ts";
-import { loadKalmanParams, loadRankingParams, loadSeasonData } from "../src/data/season.ts";
+import { simulateGame } from "../src/engine/game.ts";
+import { loadKalmanParams, loadPlayers, loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { realFormat2026 } from "../src/season/format.ts";
 import { playoffField } from "../src/season/postseason.ts";
 import { apRanking, holdIdleTeams, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
 import { startBeliefs, updateBeliefs } from "../src/season/kalman.ts";
-import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
+import { actualTeam, createSeason, gameSeed, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
 import { isRegular } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import { championshipTeams, naiveStandings } from "../src/season/standings.ts";
@@ -275,4 +276,17 @@ test("an older season (2011) plays through with its own teams, conferences and n
   assert.ok(data.alignment.conferences.some((c) => c.name === "Big East"));
   assert.equal(season.records.filter((r) => r.stage === "cfp-final").length, 1);
   assert.equal(season.records.filter(isRegular).length, data.schedule.length);
+});
+
+test("a played game replays from its seed with the same score, hidden strength and player lines included", () => {
+  const data = loadSeasonData(2026);
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
+  const path = new URL("../data/teams/fbs-2026.json", import.meta.url).pathname;
+  const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
+  const players = loadPlayers(2026)!;
+  const season = createSeason(format, data, "replay");
+  const [record] = playNextStage(season, format, teams, loadConfig(2026), true, players);
+  assert.ok(record.players, "the game has player lines");
+  const { game } = simulateGame(actualTeam(teams.get(record.home), season, format)!, actualTeam(teams.get(record.away), season, format)!, loadConfig(2026), { seed: gameSeed(season, record), neutralSite: record.neutral });
+  assert.deepEqual([game.score[0], game.score[1]], record.score);
 });

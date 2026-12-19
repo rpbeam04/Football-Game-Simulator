@@ -2,8 +2,12 @@
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import type { Config, PlayEvent, Team } from "../engine/types.ts";
+import { attributePlays } from "../players/attribute.ts";
+import { playerBox } from "../players/box.ts";
+import type { TeamPlayers } from "../players/types.ts";
 import { describePlay, formatClock, periodName, situation } from "../text/describe.ts";
 import { deservesPause } from "../text/pacing.ts";
+import { playerTables } from "../text/playerStats.ts";
 import { scoringPlays, statLines } from "../text/stats.ts";
 import { card, h, logo, table, teamColor, textOn } from "./dom.ts";
 import { driveView } from "./driveView.ts";
@@ -17,12 +21,16 @@ export interface GameSettings {
   live: boolean;
   /** poll places to show before the names, [home, away] */
   ranks?: [number | undefined, number | undefined];
+  /** names for the players of [home, away]; plays are described with real names when given */
+  players?: [TeamPlayers | undefined, TeamPlayers | undefined];
 }
 
 /** Returns a function that stops the live feed. */
 export function showGame(root: HTMLElement, teams: [Team, Team], config: Config, settings: GameSettings): () => void {
   const { events } = simulateGame(teams[0], teams[1], config, settings);
   const [home, away] = teams;
+  const actors = settings.players ? attributePlays(events, settings.players, settings.seed) : undefined;
+  const describe = (e: PlayEvent) => describePlay(e, teams, actors?.[events.indexOf(e)]);
 
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });
   const feed = h("ul", { className: "plays" });
@@ -35,14 +43,14 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const note = h("p", { className: "muted" }, `${where} · seed ${settings.seed}`);
 
   function playRow(e: PlayEvent, showScore: boolean): HTMLElement {
-    if (e.type === "periodEnd") return h("li", { className: "period" }, describePlay(e, teams));
+    if (e.type === "periodEnd") return h("li", { className: "period" }, describe(e));
     const when = `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}`;
     const detail = showScore ? `${away.abbr} ${e.score[1]}, ${home.abbr} ${e.score[0]}` : situation(e, teams);
     return h(
       "li",
       { style: `border-left-color:${teamColor(teams[e.offense])}` },
       h("small", {}, [when, detail].filter(Boolean).join(" · ")),
-      describePlay(e, teams),
+      describe(e),
     );
   }
 
@@ -91,6 +99,13 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
         table([["", away.abbr, home.abbr], ...statLines().map(([label, pick]) => [label, pick(box[1]), pick(box[0])])]),
       ),
     );
+    if (actors) {
+      const lines = playerBox(events.slice(0, shown), actors.slice(0, shown));
+      for (const side of [1, 0] as const) {
+        const tables = playerTables(lines[side]);
+        if (tables.length) stats.append(card(`${teams[side].name} players`, ...tables.map((t) => h("div", {}, h("h4", {}, t.title), table([t.header, ...t.rows])))));
+      }
+    }
     if (shown === events.length) {
       stats.append(card("Scoring", h("ul", { className: "plays" }, ...scoringPlays(events).map((e) => playRow(e, true)))));
     }

@@ -1,5 +1,6 @@
 /** The web front end: menu, matchup setup and navigation. The engine does the rest. */
 import type { Config, Team } from "../engine/types.ts";
+import type { PlayerFile } from "../players/types.ts";
 import { card, h, logo } from "./dom.ts";
 import { showGame } from "./gameView.ts";
 import { showRatings, type RatingsFile } from "./ratingsView.ts";
@@ -28,6 +29,13 @@ async function fetchJson(path: string) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`Could not load ${path}`);
   return response.json();
+}
+
+/** A year's player names, or nothing when that year has none (the page then uses team names). */
+const playerFiles = new Map<number, Promise<PlayerFile | undefined>>();
+function loadPlayers(year: number): Promise<PlayerFile | undefined> {
+  if (!playerFiles.has(year)) playerFiles.set(year, fetchJson(`data/players/${year}.json`).catch(() => undefined));
+  return playerFiles.get(year)!;
 }
 
 function menu(): void {
@@ -122,9 +130,22 @@ function play(): void {
     ),
     view,
   );
-  stopCurrent = setup.many
-    ? showSeries(view, { home, away, config, games: setup.games, seed, neutralSite: setup.neutralSite })
-    : showGame(view, [home, away], config, { neutralSite: setup.neutralSite, seed, live: setup.live });
+  if (setup.many) {
+    stopCurrent = showSeries(view, { home, away, config, games: setup.games, seed, neutralSite: setup.neutralSite });
+    return;
+  }
+  let stop = () => {};
+  let cancelled = false;
+  stopCurrent = () => {
+    cancelled = true;
+    stop();
+  };
+  void loadPlayers(SEASON).then((players) => {
+    if (cancelled) return;
+    stop = showGame(view, [home, away], config, {
+      neutralSite: setup.neutralSite, seed, live: setup.live, players: players && [players.teams[home.id], players.teams[away.id]],
+    });
+  });
 }
 
 /** The setup file is fetched on first use, so the menu loads without it. */
@@ -138,10 +159,11 @@ function season(): void {
   };
   const year = seasonYear;
   Promise.all([
+    loadPlayers(year),
     fetchJson(`data/seasons/${year}.json`), fetchJson("data/ranking.json"), fetchJson("data/kalman.json"),
     fetchJson(`data/league-${year}.json`), fetchJson(`data/teams/fbs-${year}.json`),
   ]).then(
-    ([file, ranking, kalman, league, teamFile]) => {
+    ([players, file, ranking, kalman, league, teamFile]) => {
       if (cancelled) return;
       app.replaceChildren();
       const data = {
@@ -161,7 +183,7 @@ function season(): void {
       };
       stop = showSeason(app, {
         teams: teamFile.teams as Team[], fcsProfile: teamFile.fcs, data, config: yearConfig, ranking, kalman: kalmanParams(kalman),
-        years: SEASON_YEARS, changeYear,
+        years: SEASON_YEARS, changeYear, players,
       });
     },
     (error: Error) => {

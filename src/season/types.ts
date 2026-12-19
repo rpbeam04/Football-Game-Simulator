@@ -1,4 +1,5 @@
 import type { TeamStats } from "../engine/boxScore.ts";
+import type { PlayerLines } from "../players/types.ts";
 import type { Beliefs, KalmanParams } from "./kalman.ts";
 
 /**
@@ -45,6 +46,8 @@ export interface GameRecord extends ScheduledGame {
   round: number;
   /** [home, away] box scores, unless the season was played without them */
   stats?: [TeamStats, TeamStats];
+  /** [home, away] player lines, when the season was played with real players (and box scores) */
+  players?: [PlayerLines, PlayerLines];
 }
 
 /** A season's setup, as stored in data/seasons/<year>.json. */

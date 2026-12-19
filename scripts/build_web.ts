@@ -14,12 +14,14 @@ const copy = (from: string, to: string) => cpSync(new URL(from, root), new URL(t
 
 mkdirSync(new URL("dist/data/teams/", root), { recursive: true });
 mkdirSync(new URL("dist/data/seasons/", root), { recursive: true });
+mkdirSync(new URL("dist/data/players/", root), { recursive: true });
 copy("src/web/index.html", "dist/index.html");
 copy("src/web/style.css", "dist/style.css");
 /** Seasons the Season page can play, besides 2026 (python scripts/calibrate.py, build_teams.py and build_season.py for the year). */
 const OLDER_SEASONS = [2011];
 const files = ["league-2026.json", "tuning.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json", "kalman.json"];
-for (const year of OLDER_SEASONS) files.push(`league-${year}.json`, `teams/fbs-${year}.json`, `seasons/${year}.json`);
+files.push("players/2026.json");
+for (const year of OLDER_SEASONS) files.push(`players/${year}.json`, `league-${year}.json`, `teams/fbs-${year}.json`, `seasons/${year}.json`);
 for (const file of files) copy(`data/${file}`, `dist/data/${file}`);
 
 // The ratings only change with the engine, the data or the game count, so a matching fingerprint skips the simulation.

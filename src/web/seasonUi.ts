@@ -14,8 +14,9 @@ export interface Ui {
   /** null follows the latest poll */
   poll: number | null;
   conference: string;
-  statsMode: "national" | "conference" | "team";
+  statsMode: "national" | "conference" | "team" | "players";
   category: string;
+  playerCategory: string;
   team: string;
   showAll: boolean;
   /** upcoming games chosen to be watched live */

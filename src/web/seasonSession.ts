@@ -1,9 +1,10 @@
 /** A season being played in the page: its state, format and teams, and what the screens ask of them. */
 import type { Config, Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
+import type { PlayerFile, TeamPlayers } from "../players/types.ts";
 import type { KalmanParams } from "../season/kalman.ts";
 import type { ApParams } from "../season/rankings.ts";
-import { createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
+import { actualTeam, createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
 import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "../season/types.ts";
 
@@ -15,6 +16,8 @@ export interface SeasonSetup {
   config: Config;
   ranking: ApParams;
   kalman: KalmanParams;
+  /** names for the players; missing when the year has no player file */
+  players?: PlayerFile;
   /** the seasons that can be played, newest first, and how to switch to another (the page reloads that year's data) */
   years?: number[];
   changeYear?: (year: number) => void;
@@ -28,6 +31,7 @@ export interface Session {
   stages: Stage[];
   /** which conference each FBS team is in */
   conferenceOf: Map<string, string>;
+  players?: PlayerFile;
 }
 
 export function newSession(setup: SeasonSetup, seed: string): Session {
@@ -41,6 +45,7 @@ export function newSession(setup: SeasonSetup, seed: string): Session {
     config: setup.config,
     stages: stagesOf(season, format),
     conferenceOf,
+    players: setup.players,
   };
 }
 
@@ -60,7 +65,7 @@ export function gamesOfStage(s: Session, stage: number): (ScheduledGame | GameRe
 
 /** One stage. The page is redrawn by the caller. */
 export function playStage(s: Session): GameRecord[] {
-  return playNextStage(s.season, s.format, s.teams, s.config);
+  return playNextStage(s.season, s.format, s.teams, s.config, true, s.players);
 }
 
 /** Name of the poll that came out before a stage, e.g. "Preseason" or "After Week 4". */
@@ -70,3 +75,13 @@ export function pollName(s: Session, poll: number): string {
 
 export const teamName = (s: Session, id: string) => s.teams.get(id)!.name;
 export const sleep = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/** The two teams of a game as they were played (with this season's hidden strength), for replaying it from its seed. */
+export function gameTeams(s: Session, game: ScheduledGame): [Team, Team] {
+  return [actualTeam(s.teams.get(game.home), s.season, s.format)!, actualTeam(s.teams.get(game.away), s.season, s.format)!];
+}
+
+/** The players of a game's two teams, when the season has names. */
+export function gamePlayers(s: Session, game: ScheduledGame): [TeamPlayers | undefined, TeamPlayers | undefined] | undefined {
+  return s.players ? [s.players.teams[game.home], s.players.teams[game.away]] : undefined;
+}

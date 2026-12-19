@@ -1,5 +1,7 @@
 /** Turns engine events into readable lines. Shared by any front end. */
 import type { PlayEvent, Team } from "../engine/types.ts";
+import { shortName } from "../players/attribute.ts";
+import type { Actors, Player } from "../players/types.ts";
 
 const PENALTY_NAMES = {
   falseStart: "false start",
@@ -32,17 +34,23 @@ export function situation(e: PlayEvent, teams: [Team, Team]): string {
   return `${e.down}${suffix} & ${distance} at ${spot}`;
 }
 
-export function describePlay(e: PlayEvent, teams: [Team, Team]): string {
+/** "J. Daniels", or the team's name when nobody was drawn for the part. */
+const who = (player: Player | undefined, fallback: string) => (player ? shortName(player.name) : fallback);
+
+export function describePlay(e: PlayEvent, teams: [Team, Team], actors: Actors = {}): string {
   const timeout = e.timeout === null ? "" : ` Timeout ${teams[e.timeout].name}.`;
   const foul =
     e.penalty && e.type !== "penalty"
       ? ` PENALTY: personal foul on ${teams[e.penalty.on].name}, ${e.penalty.yards} yards.`
       : "";
-  return describeAction(e, teams) + foul + timeout;
+  return describeAction(e, teams, actors) + foul + timeout;
 }
 
-function describeAction(e: PlayEvent, teams: [Team, Team]): string {
-  const offense = teams[e.offense].name;
+function describeAction(e: PlayEvent, teams: [Team, Team], actors: Actors): string {
+  const team = teams[e.offense].name;
+  const offense = who(actors.rusher ?? actors.passer, team);
+  const tackle = actors.tackler ? ` (${shortName(actors.tackler.name)})` : "";
+  const to = actors.target ? ` to ${shortName(actors.target.name)}` : "";
   const defense = teams[e.offense === 0 ? 1 : 0].name;
   const gain = e.yards === 0 ? "no gain" : e.yards > 0 ? `${e.yards} yards` : `a loss of ${-e.yards}`;
   const scored = e.touchdown === null ? "" : ` TOUCHDOWN ${teams[e.touchdown].name}!`;
@@ -50,35 +58,36 @@ function describeAction(e: PlayEvent, teams: [Team, Team]): string {
     (e.safety ? " SAFETY!" : "") +
     (e.turnoverOnDowns ? " Turnover on downs." : "") +
     (e.firstDown && e.touchdown === null ? " First down." : "");
+  const by = () => (actors.sacker ? ` by ${shortName(actors.sacker.name)}` : "");
   const fumbled = `FUMBLE recovered by ${defense}.${scored}`;
 
   switch (e.type) {
     case "rush":
       if (e.result === "fumble") return `${offense} rush for ${gain}, ${fumbled}`;
-      return `${offense} rush for ${gain}.${scored}${extra}`;
+      return `${offense} rush for ${gain}.${scored}${extra}${tackle}`;
     case "pass":
-      if (e.result === "interception") return `${offense} pass INTERCEPTED by ${defense}.${scored}`;
-      if (e.result === "incomplete") return `${offense} pass incomplete.${extra}`;
-      if (e.result === "fumble") return `${offense} pass complete for ${gain}, ${fumbled}`;
-      return `${offense} pass complete for ${gain}.${scored}${extra}`;
+      if (e.result === "interception") return `${offense} pass INTERCEPTED by ${who(actors.interceptor, defense)}.${scored}`;
+      if (e.result === "incomplete") return `${offense} pass incomplete${to}.${extra}`;
+      if (e.result === "fumble") return `${offense} pass complete${to} for ${gain}, ${fumbled}`;
+      return `${offense} pass complete${to} for ${gain}.${scored}${extra}${tackle}`;
     case "sack":
-      if (e.result === "fumble") return `${offense} QB sacked, ${fumbled}`;
-      return `${offense} QB sacked for ${gain}.${extra}`;
+      if (e.result === "fumble") return `${actors.passer ? offense : `${team} QB`} sacked${by()}, ${fumbled}`;
+      return `${actors.passer ? offense : `${team} QB`} sacked${by()} for ${gain}.${extra}`;
     case "kneel":
-      return `${offense} take a knee.`;
+      return `${team} take a knee.`;
     case "punt":
-      if (e.result === "touchback") return `${offense} punt, touchback.`;
-      if (e.touchdown !== null) return `${offense} punt, returned by ${defense}.${scored}`;
-      return `${offense} punt, net ${e.yards} yards.`;
+      if (e.result === "touchback") return `${who(actors.kicker, team)} punt, touchback.`;
+      if (e.touchdown !== null) return `${who(actors.kicker, team)} punt, returned by ${defense}.${scored}`;
+      return `${who(actors.kicker, team)} punt, net ${e.yards} yards.`;
     case "fieldGoal":
-      return `${offense} ${e.yards}-yard field goal is ${e.result === "good" ? "GOOD" : "NO GOOD"}.`;
+      return `${who(actors.kicker, team)} ${e.yards}-yard field goal is ${e.result === "good" ? "GOOD" : "NO GOOD"}.`;
     case "kickoff":
-      if (e.touchdown !== null) return `Kickoff returned by ${offense}.${scored}`;
-      return `Kickoff to ${offense}, start at own ${e.yards}.`;
+      if (e.touchdown !== null) return `Kickoff returned by ${team}.${scored}`;
+      return `${actors.kicker ? `${shortName(actors.kicker.name)} kickoff` : "Kickoff"} to ${team}, start at own ${e.yards}.`;
     case "extraPoint":
-      return `${offense} extra point is ${e.result === "good" ? "good" : "no good"}.`;
+      return `${who(actors.kicker, team)} extra point is ${e.result === "good" ? "good" : "no good"}.`;
     case "twoPoint":
-      return `${offense} two-point try ${e.result === "good" ? "is GOOD" : "fails"}.`;
+      return `${team} two-point try ${e.result === "good" ? "is GOOD" : "fails"}.`;
     case "penalty": {
       const against = teams[e.penalty!.on].name;
       const chains = e.firstDown ? " First down." : "";

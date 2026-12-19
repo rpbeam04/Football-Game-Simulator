@@ -1,6 +1,8 @@
 /** Plain-text tables for the terminal. */
 import type { TeamStats } from "../engine/boxScore.ts";
 import type { PlayEvent, Team } from "../engine/types.ts";
+import type { Actors, PlayerLines } from "../players/types.ts";
+import { playerTables } from "../text/playerStats.ts";
 import { describePlay, formatClock, periodName, situation } from "../text/describe.ts";
 import { scoringPlays, statLines } from "../text/stats.ts";
 
@@ -28,20 +30,27 @@ export function statTable(teams: [Team, Team], stats: [TeamStats, TeamStats], de
   ]);
 }
 
-export function scoringSummary(teams: [Team, Team], events: PlayEvent[]): string {
+export function scoringSummary(teams: [Team, Team], events: PlayEvent[], actors?: Actors[]): string {
   return scoringPlays(events)
-    .map((e) => logLine(teams, e, false))
+    .map((e) => logLine(teams, e, false, actors?.[events.indexOf(e)]))
     .join("\n");
 }
 
-export function playByPlay(teams: [Team, Team], events: PlayEvent[]): string {
-  return events.map((e) => logLine(teams, e, true)).join("\n");
+export function playByPlay(teams: [Team, Team], events: PlayEvent[], actors?: Actors[]): string {
+  return events.map((e, i) => logLine(teams, e, true, actors?.[i])).join("\n");
 }
 
-function logLine(teams: [Team, Team], e: PlayEvent, withSituation: boolean): string {
+function logLine(teams: [Team, Team], e: PlayEvent, withSituation: boolean, actors?: Actors): string {
   if (e.type === "periodEnd") return `--- ${describePlay(e, teams)} ---`;
   const when = `${periodName(e.quarter).padEnd(3)} ${(e.quarter > 4 ? "" : formatClock(e.clock)).padStart(5)}`;
   const where = withSituation ? `  ${situation(e, teams).padEnd(22)}` : "";
   const score = `[${teams[1].abbr} ${e.score[1]}, ${teams[0].abbr} ${e.score[0]}]`;
-  return `${when}${where}  ${describePlay(e, teams)} ${withSituation ? "" : score}`.trimEnd();
+  return `${when}${where}  ${describePlay(e, teams, actors)} ${withSituation ? "" : score}`.trimEnd();
+}
+
+/** Each team's player tables, away team first. */
+export function playerStatTables(teams: [Team, Team], lines: [PlayerLines, PlayerLines]): string {
+  return ([1, 0] as const)
+    .map((side) => `${teams[side].name}\n\n` + playerTables(lines[side]).map((t) => `${t.title}\n${table([t.header, ...t.rows])}`).join("\n\n"))
+    .join("\n\n");
 }

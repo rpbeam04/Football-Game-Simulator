@@ -6,6 +6,9 @@
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { createRng } from "../engine/rng.ts";
+import { attributePlays } from "../players/attribute.ts";
+import { playerBox } from "../players/box.ts";
+import type { PlayerFile } from "../players/types.ts";
 import { withStrength } from "../engine/strength.ts";
 import type { Config, Team } from "../engine/types.ts";
 import { drawShifts, startBeliefs, updateBeliefs } from "./kalman.ts";
@@ -52,27 +55,29 @@ export const isOver = (season: SeasonState, format: SeasonFormat) => season.play
 export const gameSeed = (season: SeasonState, game: ScheduledGame) => `${season.seed}:${game.id}`;
 
 /** The team as it really is this season: its ratings plus the hidden strength drawn for it. */
-function actualTeam(team: Team | undefined, season: SeasonState, format: SeasonFormat): Team | undefined {
+export function actualTeam(team: Team | undefined, season: SeasonState, format: SeasonFormat): Team | undefined {
   const shift = season.shifts?.[team?.id ?? ""];
   return team && shift && format.strength ? withStrength(team, shift / format.strength.pointsPerShift) : team;
 }
 
-function play(game: ScheduledGame, round: number, season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats: boolean): GameRecord {
+function play(game: ScheduledGame, round: number, season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats: boolean, players?: PlayerFile): GameRecord {
   const home = actualTeam(teams.get(game.home), season, format);
   const away = actualTeam(teams.get(game.away), season, format);
   if (!home || !away) throw new Error(`Game ${game.id}: no team for ${!home ? game.home : game.away}`);
-  const { game: result, events } = simulateGame(home, away, config, { seed: gameSeed(season, game), neutralSite: game.neutral });
+  const seed = gameSeed(season, game);
+  const { game: result, events } = simulateGame(home, away, config, { seed, neutralSite: game.neutral });
   const score = result.score;
   const record: GameRecord = { ...game, score: [score[0], score[1]], winner: score[0] > score[1] ? game.home : game.away, round };
   if (stats) record.stats = boxScore(events);
+  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed));
   return record;
 }
 
-/** Play the next stage and return its games. */
-export function playNextStage(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true): GameRecord[] {
+/** Play the next stage and return its games. With a player file (and box scores) each game also gets player lines. */
+export function playNextStage(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true, players?: PlayerFile): GameRecord[] {
   const stage = stagesOf(season, format)[season.played];
   if (!stage) throw new Error("The season is over");
-  const records = stage.games(season, format).map((game) => play(game, season.played, season, format, teams, config, stats));
+  const records = stage.games(season, format).map((game) => play(game, season.played, season, format, teams, config, stats, players));
   season.records.push(...records);
   if (season.beliefs && format.strength) season.beliefs = updateBeliefs(season.beliefs, records, format.strength);
   season.played += 1;
@@ -87,7 +92,7 @@ export function playNextStage(season: SeasonState, format: SeasonFormat, teams: 
 }
 
 /** `stats` = false skips the box scores, which many-season runs do not need. */
-export function simulateSeason(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true): SeasonState {
-  while (!isOver(season, format)) playNextStage(season, format, teams, config, stats);
+export function simulateSeason(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true, players?: PlayerFile): SeasonState {
+  while (!isOver(season, format)) playNextStage(season, format, teams, config, stats, players);
   return season;
 }
