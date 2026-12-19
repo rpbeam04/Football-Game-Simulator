@@ -11,6 +11,8 @@ export interface BoxOptions {
   /** present while the game is still to be played */
   watch?: { checked: boolean; change: (checked: boolean) => void };
   open?: () => void;
+  /** makes each team a link to its page */
+  openTeam?: (team: string) => void;
   /** seeds shown instead of poll places, for the playoff */
   seeds?: Map<string, number>;
 }
@@ -23,13 +25,20 @@ export function gameBox(game: ScheduledGame | GameRecord, o: BoxOptions): HTMLEl
     const place = o.seeds?.get(t.id) ?? o.ranks?.get(t.id);
     const label = place !== undefined && (o.seeds || place <= 25) ? `${o.seeds ? "" : "#"}${place} ` : "";
     const winner = "winner" in game && game.winner === t.id;
-    return h(
+    const element = h(
       "div",
-      { className: `team${winner ? " winner" : ""}`, style: `background:${color};color:${textOn(color)}` },
+      { className: `team${winner ? " winner" : ""}${o.openTeam ? " link" : ""}`, style: `background:${color};color:${textOn(color)}` },
       logo(t),
       h("span", { className: "name" }, h("small", {}, label), t.name),
       h("span", { className: "score" }, score ? String(score[side]) : ""),
     );
+    if (o.openTeam) {
+      element.onclick = (e) => {
+        e.stopPropagation();
+        o.openTeam!(t.id);
+      };
+    }
+    return element;
   };
 
   const status = h("div", { className: "status" }, h("span", {}, score ? "Final" : "Upcoming"), h("span", {}, game.label ?? (game.neutral ? "Neutral site" : "")));

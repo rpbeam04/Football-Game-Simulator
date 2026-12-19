@@ -9,6 +9,7 @@ import { showGame } from "./gameView.ts";
 import { pollsTab } from "./pollsTab.ts";
 import { standingsTab } from "./standingsTab.ts";
 import { statsTab } from "./statsTab.ts";
+import { teamsTab } from "./teamPage.ts";
 import { type SeasonSetup, gamePlayers, gameTeams, isFinished, newSession, nextStage, playStage, ranksBefore, sleep, teamName } from "./seasonSession.ts";
 import type { Ctx, Tab, Ui } from "./seasonUi.ts";
 
@@ -17,6 +18,7 @@ const TABS: [Tab, string, (ctx: Ctx) => HTMLElement][] = [
   ["polls", "Polls", pollsTab],
   ["standings", "Standings", standingsTab],
   ["stats", "Stats", statsTab],
+  ["teams", "Teams", teamsTab],
   ["bracket", "Playoff", bracketTab],
 ];
 
@@ -32,7 +34,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
   const first = setup.data.alignment.conferences[0];
   const ui: Ui = {
     tab: "games", stage: 0, filter: "all", poll: null, conference: first.id, statsMode: "national",
-    category: "scoringOffense", playerCategory: "passYards", team: first.teams[0], showAll: false, watch: new Set(),
+    category: "scoringOffense", playerCategory: "passYards", team: first.teams[0], teamPage: first.teams[0], teamView: "schedule", showAll: false, watch: new Set(),
   };
   let cancelled = false;
   let busy = false;
@@ -41,7 +43,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
   const head = h("div", { className: "seasonhead" });
   const tabs = h("div", { className: "tabs" });
   const body = h("div");
-  const ctx: Ctx = { session, ui, weekly: options.weekly, redraw, open };
+  const ctx: Ctx = { session, ui, weekly: options.weekly, redraw, open, openTeam };
   root.append(head, tabs, body);
 
   function drawHead(): void {
@@ -72,6 +74,13 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx));
   }
 
+  function openTeam(team: string): void {
+    if (!session.conferenceOf.has(team) && !season.alignment.independents.includes(team)) return; // FCS opponents have no page
+    ui.tab = "teams";
+    ui.teamPage = team;
+    redraw();
+  }
+
   /** The poll places the teams held going into the game. */
   function ranksOf(game: ScheduledGame | GameRecord): [number | undefined, number | undefined] {
     const ranks = ranksBefore(session, "round" in game ? game.round : season.played);
@@ -88,7 +97,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       view,
     );
     stopLive = showGame(view, gameTeams(session, game), session.config, {
-      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game),
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), openTeam,
     });
   }
 

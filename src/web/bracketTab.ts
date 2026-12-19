@@ -18,9 +18,9 @@ export function bracketTab(ctx: Ctx): HTMLElement {
   /** A game that may not have been played: its record, or a placeholder naming who is waiting. */
   function slot(id: string, home: string | undefined, away: string | undefined, hint: string, label: string): HTMLElement {
     const record = byId.get(id) as GameRecord | undefined;
-    if (record) return gameBox(record, { home: team(record.home), away: team(record.away), seeds, open: () => ctx.open(record) });
+    if (record) return gameBox(record, { home: team(record.home), away: team(record.away), seeds, open: () => ctx.open(record), openTeam: ctx.openTeam });
     if (home && away) {
-      return gameBox({ id, stage: "", home, away, neutral: true, conference: false, label }, { home: team(home), away: team(away), seeds });
+      return gameBox({ id, stage: "", home, away, neutral: true, conference: false, label }, { home: team(home), away: team(away), seeds, openTeam: ctx.openTeam });
     }
     return h("div", { className: "waiting" }, `${hint}${home ? ` vs ${team(home).name}` : ""}`);
   }

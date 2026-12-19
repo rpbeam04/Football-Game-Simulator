@@ -23,6 +23,8 @@ export interface GameSettings {
   ranks?: [number | undefined, number | undefined];
   /** names for the players of [home, away]; plays are described with real names when given */
   players?: [TeamPlayers | undefined, TeamPlayers | undefined];
+  /** when given, a click on a team in the scorebug goes to that team's page */
+  openTeam?: (team: string) => void;
 }
 
 /** Returns a function that stops the live feed. */
@@ -68,13 +70,15 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     const team = (side: 0 | 1) => {
       const color = teamColor(teams[side]);
       const hasBall = next && next.type !== "periodEnd" && next.offense === side;
-      return h(
+      const element = h(
         "div",
-        { className: "team", style: `background:${color};color:${textOn(color)}` },
+        { className: `team${settings.openTeam ? " link" : ""}`, style: `background:${color};color:${textOn(color)}` },
         logo(teams[side]),
         h("span", { className: "name" }, `${place(side)}${teams[side].name}${hasBall ? " ●" : ""}`),
         h("span", { className: "score" }, String(score[side])),
       );
+      if (settings.openTeam) element.onclick = () => settings.openTeam!(teams[side].id);
+      return element;
     };
     let clock = "Final";
     let detail = last && last.quarter > 4 ? periodName(last.quarter) : "";

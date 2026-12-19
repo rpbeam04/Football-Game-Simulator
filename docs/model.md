@@ -276,7 +276,7 @@ input to a game, only to who is chosen for the playoff.
 The web app's Season page (marked beta) starts with a choice.
 
 - One season, played straight through or week by week. Its tabs are Games, Polls, Standings,
-  Stats and Playoff. Games lists a week's games as color boxes, best teams first: the order
+  Stats, Teams and Playoff. Games lists a week's games as color boxes, best teams first: the order
   uses the full 138-team poll from before that week, so the ranking decides the order even
   below the top 25. A dropdown filters to the top 25 or one conference and another goes back to
   earlier weeks. Opening a played game replays it from its seed (`season seed:game id`), which
@@ -287,6 +287,9 @@ The web app's Season page (marked beta) starts with a choice.
 - Stats ranks teams by category nationally and within a conference, and shows one team's
   numbers with their rankings. Categories are per-game team numbers from each game's box score
   (`src/season/stats.ts`). Player statistics come from the real names layer (see Players).
+- Teams (`src/web/teamPage.ts`) is one team's page: overall and conference record, conference place and
+  poll rank up top, then Schedule (results open the game), Roster (names with season lines), Stats and Poll
+  history. Clicking a team in any scorebug (game boxes, the playoff bracket, a replayed game) opens it.
 - Many seasons run in parallel workers without box scores. Each season is boiled down to its
   champion, finalist, playoff field, final top 25, conference champions and records
   (`src/season/aggregate.ts`), and the results show title, final and playoff odds, top 25

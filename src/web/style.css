@@ -131,3 +131,14 @@ h3 { font-size: 0.875rem; margin: 0.5rem 0 0.25rem; color: var(--muted); }
 .sub { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
 .sub button { flex: 1; }
 .sub button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.link { cursor: pointer; }
+button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font: inherit; color: inherit; text-decoration: underline; text-align: left; }
+.teamhead { display: flex; align-items: center; gap: 0.75rem; }
+.teamhead h1 { margin: 0; }
+.teamhead p { margin: 0.25rem 0 0; font-size: 0.9375rem; }
+.teamhead .logo { border: 2px solid currentColor; width: 3rem; height: 3rem; flex: none; }
+.teampage .schedule td:nth-child(2), .teampage .schedule th:nth-child(2) { text-align: left; }
+.teampage .schedule td:nth-child(3), .teampage .schedule th:nth-child(3) { text-align: left; white-space: normal; }
+.teampage .roster td:nth-child(2), .teampage .roster th:nth-child(2) { text-align: left; white-space: normal; }
+.teampage td small { display: block; color: var(--muted); font-size: 0.8125rem; }
