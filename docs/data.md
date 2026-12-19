@@ -39,9 +39,14 @@ filter), and title games carry no notes (`build_season.py` treats a late same-co
 as the title game). The Season page can play any year listed in `SEASON_YEARS` (`src/web/main.ts`) and `OLDER_SEASONS`
 (`scripts/build_web.ts`); the playoff is today's 12-team format applied to that year's teams.
 Talent exists from 2015, returning production from 2016 and Kalman priors only for 2022 and later (a season without priors runs
-without the filter). 2005 calls every pass "Pass", so `modernize` reads how it ended from the play text. Player data: 2025, 2024,
-2021 and 2016 have usage and defensive stats; 2011 and 2007 use season passing, rushing and receiving stats (2007 names only the
-87 teams those stats cover, the rest use team names); 2005 has almost no player stats, so it has no player file.
+without the filter). 2005 calls every pass "Pass", so `modernize` reads how it ended from the play text. Player data: 2025, 2024, 2021 and 2016 have usage and defensive stats; 2011 uses season passing, rushing and receiving stats.
+2005 and 2007 have too few stats and no roster positions, so `build_players.py` reads the names from the play-by-play text
+(`text_players`: "X pass complete to Y", "X rush for", kickers and punters, and defenders credited with sacks, interceptions
+and pass breakups, since tacklers are not named; their position shows as DEF). That covers 119 teams in 2005 and 113 in 2007;
+the rest use team names. Older positions are missing or wrong, so for seasons without usage the script classifies by what a
+player did: a passer threw ten or more passes (or any, if listed QB) and more than he caught; anyone else is a back or a
+receiver by his own carries against catches (a listed FB, TE, WR or RB is kept). 2005 lists no positions, so it has no TEs.
+CFBD's 2005 player box scores have no defensive stats and its season defensive stats are empty.
 `node scripts/rankcheck.ts <year>` replays real results through the poll model (week 1 poll, real top 25 matched: 2005 22, 2007 20,
 2016 21, 2021 21, 2024 19, 2025 22). `node scripts/rankcheck.ts 2011` replays the real results through the poll model (21.3 of the real top 25, rank error 4.7,
 about as good as 2025-26 although the model was fitted on 2022-26).

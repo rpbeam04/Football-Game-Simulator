@@ -63,11 +63,11 @@ PLAYMAKER = re.compile(r"(?:intercepted|broken up) by (.+?)(?: at |, | for |\.|$
 def text_players(year: int, fbs: set, position: dict) -> dict:
     """
     The players named in the plays' text, for a season whose stats and roster positions are missing:
-    offense (team, name) -> [position, rushes, passes], defenders (team, name) -> [mentions, sacks], and each team's
+    offense (team, name) -> [position, rushes, passes thrown, passes caught], defenders (team, name) -> [mentions, sacks], and each team's
     kicker and punter (the name that appears most). Passes count for the passer and the target. Tacklers are not named
     in these plays, so defenders are the ones credited with sacks, interceptions and pass breakups.
     """
-    offense = defaultdict(lambda: ["", 0.0, 0.0])
+    offense = defaultdict(lambda: ["", 0.0, 0.0, 0.0])
     defense = defaultdict(lambda: [0.0, 0.0])
     kickers, punters = defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int))
     for file in sorted((ROOT / "data" / "raw" / "cfbd" / str(year)).glob("plays_week*.json")):
@@ -75,13 +75,13 @@ def text_players(year: int, fbs: set, position: dict) -> dict:
             team, other, text = play["offense"], play["defense"], (play["playText"] or "").strip()
             if team not in fbs:
                 continue
-            for pattern, slot, role in ((PASS, 2, "QB"), (SACK, 2, "QB"), (RUSH, 1, "RB"), (CATCH, 2, "WR")):
+            for pattern, slot in ((PASS, 2), (SACK, 2), (RUSH, 1), (CATCH, 3)):
                 match = pattern.search(text)
                 if match and (pattern is not RUSH or play["playType"] == "Rush"):
                     name = match.group(1).strip()
                     row = offense[(team, name)]
                     row[slot] += 1
-                    row[0] = "QB" if "QB" in (role, row[0]) else position.get((team, name), role)
+                    row[0] = position.get((team, name)) or ""
             for pattern, bucket in ((KICK, kickers), (PUNT, punters)):
                 match = pattern.search(text)
                 if match:
@@ -94,7 +94,7 @@ def text_players(year: int, fbs: set, position: dict) -> dict:
                 made = PLAYMAKER.search(text)
                 if made:
                     defense[(other, made.group(1).strip())][0] += 1
-    offense = {k: v for k, v in offense.items() if v[1] + v[2] >= 3}  # drops misread names and one-off trick plays
+    offense = {k: v for k, v in offense.items() if v[1] + v[2] + v[3] >= 3}  # drops misread names
     best = lambda counts: max(counts, key=counts.get) if counts else None
     return {"offense": offense, "defense": defense,
             "kicker": {t: best(c) for t, c in kickers.items()}, "punter": {t: best(c) for t, c in punters.items()}}
@@ -110,15 +110,15 @@ def build(year: int) -> dict:
     jersey = {(team, full(p)): p["jersey"] for team, ps in roster.items() for p in ps}
 
     named = None
-    # offense: (team, name) -> [position, rush, pass]
-    offense = defaultdict(lambda: ["", 0.0, 0.0])
+    # offense: (team, name) -> [position, rush, pass]; without usage, [position, rush, thrown, caught] until classified below
+    offense = defaultdict(lambda: ["", 0.0, 0.0, 0.0])
     if exists(year, "usage.json"):
         for u in raw(year, "usage.json"):
             if u["team"] in fbs and u["position"] in CARRIERS:
                 row = offense[(u["team"], u["name"])]
                 row[0], row[1], row[2] = u["position"], u["usage"]["rush"], u["usage"]["pass"]
     else:
-        for file, stat, slot in (("rushing.json", "CAR", 1), ("receiving.json", "REC", 2), ("passing.json", "ATT", 2)):
+        for file, stat, slot in (("rushing.json", "CAR", 1), ("receiving.json", "REC", 3), ("passing.json", "ATT", 2)):
             for r in raw(year, file):
                 if r["team"] in fbs and r["statType"] == stat and float(r["stat"]) > 0:
                     row = offense[(r["team"], r["player"])]
@@ -135,7 +135,16 @@ def build(year: int) -> dict:
                 offense[key] = value
         for key in [k for k in offense if k[0] not in covered and k not in named["offense"]]:
             del offense[key]  # half a team from the stats mixed with the text would double count
-    for row in offense.values():  # older stats name every position (ILB, ?); keep the offensive ones
+    if not exists(year, "usage.json"):
+        # Older seasons' positions are missing or wrong (a running back credited as QB for one trick play), so what a player
+        # did decides: a passer threw more passes than he caught (ten or more, or any when he is listed QB), a catcher is a back or a receiver by his own numbers.
+        for key, (position_, rush, thrown, caught) in list(offense.items()):
+            if (thrown >= 10 or position_ == "QB") and thrown > caught:
+                offense[key] = ["QB", rush, thrown]
+            else:
+                kind = position_ if position_ in CARRIERS - {"QB"} else "RB" if rush >= caught else "WR"
+                offense[key] = [kind, rush, caught]
+    for row in offense.values():
         if row[0] not in CARRIERS:
             row[0] = "RB" if row[1] >= row[2] else "WR"
     # defense: (team, name) -> [position, tackles, sacks]
