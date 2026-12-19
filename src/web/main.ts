@@ -216,6 +216,7 @@ try {
   teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
   fcsProfile = file.fcs;
   window.addEventListener("hashchange", route);
+  history.replaceState(null, "", location.pathname + location.search); // a fresh load always starts at the main menu
   route();
 } catch (error) {
   app.textContent = `${(error as Error).message}. Check your connection and reload.`;
