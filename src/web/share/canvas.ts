@@ -231,6 +231,6 @@ export async function renderCard(spec: CardSpec, ratio: [number, number]): Promi
   }
 
   text(paint, spec.footer, PAD, height - 22, { size: 22, color: MUTED, width: WIDTH - 2 * PAD - 260 });
-  text(paint, "College Football Sim", WIDTH - PAD, height - 22, { size: 22, weight: 700, color: MUTED, align: "right" });
+  text(paint, "Beam Brackets", WIDTH - PAD, height - 22, { size: 22, weight: 700, color: MUTED, align: "right" });
   return canvas;
 }
