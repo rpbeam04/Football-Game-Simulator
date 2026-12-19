@@ -1,0 +1,28 @@
+{
+  "seasons": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "poll": "AP Top 25",
+  "talent": 1.4004,
+  "win": 23.2169,
+  "schedule": 2.8864,
+  "margin": 0.6693,
+  "previous": 10.0102,
+  "fcsTalent": -1.2492,
+  "rankedWins": 0.6944,
+  "badLosses": -1.0874,
+  "lastMargin": 0.8938,
+  "champion": 0.8309,
+  "h": 4.1658,
+  "conference": {
+    "SEC": -0.1462,
+    "Big 12": 0.5227
+  },
+  "preTalent": 2.2377,
+  "carry": 5.0718,
+  "returning": 2.8436
+}
