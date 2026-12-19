@@ -26,6 +26,7 @@ for (const year of OLDER_SEASONS) {
   if (existsSync(new URL(`data/players/${year}.json`, root))) files.push(`players/${year}.json`); // 2005 has no player data
 }
 for (const file of files) copy(`data/${file}`, `dist/data/${file}`);
+cpSync(new URL("data/logos/", root), new URL("dist/logos/", root), { recursive: true }); // team logos (python scripts/fetch_logos.py)
 
 // The ratings only change with the engine, the data or the game count, so a matching fingerprint skips the simulation.
 const inputs = createHash("sha256").update(String(RATING_GAMES));

@@ -57,7 +57,7 @@ function menu(): void {
 function teamPicker(label: string, side: "home" | "away"): HTMLElement {
   const badge = h("span");
   const select = h("select", {}, ...teams.map((t) => h("option", { value: t.id }, t.name)));
-  const draw = () => badge.replaceChildren(logo(teams.find((t) => t.id === setup[side])!));
+  const draw = () => badge.replaceChildren(logo(teams.find((t) => t.id === setup[side])!, "#ffffff"));
   select.value = setup[side];
   select.onchange = () => {
     setup[side] = select.value;

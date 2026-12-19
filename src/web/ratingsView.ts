@@ -33,7 +33,7 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
       ...(talent.checked ? file.talent : file.noTalent).flatMap((rating, i) => {
         const team = byId.get(rating.id)!;
         if (picker.value && team.conference !== picker.value) return [];
-        const name = h("div", { className: "team" }, logo(team), h("span", {}, team.name, h("small", {}, team.conference)));
+        const name = h("div", { className: "team" }, logo(team, "#ffffff"), h("span", {}, team.name, h("small", {}, team.conference)));
         return [h("tr", {}, h("td", {}, String(i + 1)), h("td", {}, name), h("td", {}, signed(rating.margin)))];
       }),
     );

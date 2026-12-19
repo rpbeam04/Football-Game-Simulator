@@ -64,3 +64,5 @@ about as good as 2025-26 although the model was fitted on 2022-26).
 | Drive-level model, if ever needed | `get_drives` |
 
 Week 0: CFBD numbers the opening games before the first full week as week 1. `week_of` in `scripts/build_season.py` moves week 1 games more than 10 days before the first week 2 game to stage `week-0` (2016, 2021, 2024-2026 have one), so no team plays twice in a week; the season plays it as its own stage with its own poll.
+
+Logos: `python scripts/cfbd_fetch.py 2026 --only allteams` lists every team with its logo links, and `python scripts/fetch_logos.py` downloads the 96 px FBS and FCS logos from the CFBD image server to `data/logos/<school>.png` and `<school>-dark.png` (532 files, 4 MB; the 2026 logos are used for every season). `logo()` in `src/web/dom.ts` takes the dark-background version when the logo sits on a dark color (a team's own color by default, white on plain pages) and falls back to the other version, then to the abbreviation. A few FCS opponents of older seasons have no logo in the download (Northeastern, Savannah State, Saint Francis) and keep the abbreviation.

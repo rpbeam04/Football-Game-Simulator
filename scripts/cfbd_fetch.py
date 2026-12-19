@@ -22,7 +22,7 @@ import cfbd
 from cfbd_config import configuration
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw" / "cfbd"
-GROUPS = ["teams", "talent", "rankings", "games", "regular", "lines", "returning", "transfers", "coaches", "roster", "usage", "defense", "offense"]
+GROUPS = ["teams", "talent", "rankings", "games", "regular", "lines", "returning", "transfers", "coaches", "roster", "usage", "defense", "offense", "allteams"]
 
 
 def fetch(path: Path, call, force: bool, **params) -> None:
@@ -62,6 +62,9 @@ def main() -> None:
         # One call each returns every FBS team.
         if "teams" in wanted:
             fetch(out / "teams.json", teams.get_fbs_teams_with_http_info, force, year=year)
+        # Every team of every division, with its logo links. Used to download logos (fetch_logos.py).
+        if "allteams" in wanted:
+            fetch(out / "teams_all.json", teams.get_teams_with_http_info, force, year=year)
         if "talent" in wanted:
             fetch(out / "talent.json", teams.get_talent_with_http_info, force, year=year)
 

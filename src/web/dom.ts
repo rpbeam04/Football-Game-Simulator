@@ -32,10 +32,30 @@ export function textOn(color: string): string {
   return brightness(color) > 0.6 ? "#111111" : "#ffffff";
 }
 
-/** Stands in for a logo until there are images. */
-export function logo(team: Team): HTMLElement {
+/**
+ * The team's logo (npm run build:web copies data/logos to logos/). `background` is the color it sits on: the dark-background
+ * version of the logo goes on dark colors, the other on light ones; a team's own color by default, white on plain pages.
+ * Without a logo file (a team that is not in the 2026 download) the abbreviation is shown on the team's color.
+ */
+export function logo(team: Team, background = teamColor(team)): HTMLElement {
   const color = teamColor(team);
-  return h("span", { className: "logo", style: `background:${color};color:${textOn(color)}` }, team.abbr);
+  const element = h("span", { className: "logo", style: `background:${color};color:${textOn(color)}` });
+  const file = team.id.replace(/^fcs-/, "");
+  const variants = [textOn(background) === "#ffffff" ? `${file}-dark` : file, file]; // second is the fallback if the first is missing
+  const show = (): void => {
+    const name = variants.shift();
+    if (!name) {
+      element.classList.remove("image");
+      element.replaceChildren(team.abbr);
+      return;
+    }
+    const image = h("img", { src: `logos/${name}.png`, alt: "", loading: "lazy" });
+    image.onerror = show;
+    element.classList.add("image");
+    element.replaceChildren(image);
+  };
+  show();
+  return element;
 }
 
 export function card(title: string | null, ...children: Child[]): HTMLElement {
