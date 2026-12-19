@@ -1,4 +1,5 @@
 import type { TeamStats } from "../engine/boxScore.ts";
+import type { Beliefs, KalmanParams } from "./kalman.ts";
 
 /**
  * Shapes shared by the season code. Like the engine it is pure, and a season is
@@ -56,6 +57,10 @@ export interface SeasonData {
   talent: Record<string, number>;
   /** last season's final poll, best first: the preseason poll starts from it. Missing when unknown. */
   lastFinal?: string[];
+  /** share of last season's usage that returns, minus the FBS average, by team id: the preseason poll's other input */
+  returning?: Record<string, number>;
+  /** [mean, standard deviation] of each FBS team's strength in points before the season, by team id: the filter's starting beliefs */
+  strength?: Record<string, [number, number]>;
   schedule: ScheduledGame[];
 }
 
@@ -70,6 +75,10 @@ export interface SeasonState {
   polls: string[][];
   /** how many stages have been played */
   played: number;
+  /** what the season's strength filter believes about each team, after the stages played. Missing when the season has no filter. */
+  beliefs?: Beliefs;
+  /** each team's hidden strength in points beyond what its ratings say, drawn when the season was made */
+  shifts?: Record<string, number>;
 }
 
 /** One step of the season: all the games played together, such as a week. */
@@ -98,6 +107,8 @@ export interface RankingInput {
   history: string[][];
   /** last season's final poll, best first. Only the preseason poll (empty history) uses it. */
   lastFinal?: string[];
+  /** returning usage by team id, relative to the FBS average. Only the preseason poll uses it. */
+  returning?: Record<string, number>;
   /** conference name by team id, for the polls after the preseason */
   conferences?: Record<string, string>;
 }
@@ -109,6 +120,8 @@ export interface SeasonFormat {
   schedule: ScheduleSource;
   standings: StandingsRule;
   ranking: RankingRule;
+  /** how team strength is believed and drawn; leave out to play every team exactly as rated */
+  strength?: KalmanParams;
   /** played in order after the regular season */
   postseason: Stage[];
 }

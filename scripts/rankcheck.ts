@@ -38,13 +38,14 @@ for (const entry of raw("rankings.json")) {
 const params = loadRankingParams();
 const seasonData = loadSeasonData(year);
 const lastFinal: string[] = seasonData.lastFinal ?? [];
+const returning = seasonData.returning ?? {};
 const conferences = Object.fromEntries(seasonData.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.name])));
 
 /** The model's polls from the real results, and how they compare with the real ones, week by week. */
 function replay(rank: RankingRule) {
   const history: string[][] = [];
   const weeks = [...real.keys()].sort((a, b) => a - b).map((week) => {
-    const order = rank({ records: records.filter((r) => r.week < week), teams, talent, history, lastFinal, conferences });
+    const order = rank({ records: records.filter((r) => r.week < week), teams, talent, history, lastFinal, returning, conferences });
     history.push(order);
     const [top, actual] = [order.slice(0, 25), real.get(week)!];
     const error = actual.reduce((sum, t, i) => sum + Math.abs((top.includes(t) ? top.indexOf(t) : 30) - i), 0) / 25;

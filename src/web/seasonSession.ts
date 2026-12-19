@@ -1,6 +1,7 @@
 /** A season being played in the page: its state, format and teams, and what the screens ask of them. */
 import type { Config, Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
+import type { KalmanParams } from "../season/kalman.ts";
 import type { ApParams } from "../season/rankings.ts";
 import { createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
@@ -13,6 +14,7 @@ export interface SeasonSetup {
   data: SeasonData;
   config: Config;
   ranking: ApParams;
+  kalman: KalmanParams;
 }
 
 export interface Session {
@@ -26,7 +28,7 @@ export interface Session {
 }
 
 export function newSession(setup: SeasonSetup, seed: string): Session {
-  const format = realFormat2026(setup.data.schedule, setup.ranking);
+  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman);
   const season = createSeason(format, setup.data, seed);
   const conferenceOf = new Map(setup.data.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
   return {

@@ -5,9 +5,11 @@ This is the only file in the project that talks to the API. Every response is
 saved to disk, and a file that already exists is never requested again, so it
 is always safe to re-run.
 
-Usage: python scripts/cfbd_fetch.py 2026 [--weeks 3 7 11] [--only teams talent rankings games lines] [--force]
+Usage: python scripts/cfbd_fetch.py 2026 [--weeks 3 7 11] [--only teams talent rankings games regular lines returning transfers coaches] [--force]
 `--only` limits the download to some of those groups, for an older season that only the poll fit needs
-(teams, talent, rankings and games; the betting lines grade predictions and are not used for it).
+(teams, talent, rankings and games; the betting lines grade predictions and are not used for it). `regular` is
+the regular-season games alone. `coaches` is one call for the ten seasons up to the year (every head coach and his
+seasons), and `transfers` is that year's transfer portal.
 """
 import argparse
 import json
@@ -18,7 +20,7 @@ import cfbd
 from cfbd_config import configuration
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw" / "cfbd"
-GROUPS = ["teams", "talent", "rankings", "games", "lines"]
+GROUPS = ["teams", "talent", "rankings", "games", "regular", "lines", "returning", "transfers", "coaches"]
 
 
 def fetch(path: Path, call, force: bool, **params) -> None:
@@ -50,6 +52,7 @@ def main() -> None:
     with cfbd.ApiClient(configuration()) as client:
         teams = cfbd.TeamsApi(client)
         plays = cfbd.PlaysApi(client)
+        players = cfbd.PlayersApi(client)
         betting = cfbd.BettingApi(client)
         schedule = cfbd.GamesApi(client)
         polls = cfbd.RankingsApi(client)
@@ -64,12 +67,23 @@ def main() -> None:
         if "rankings" in wanted:
             fetch(out / "rankings.json", polls.get_rankings_with_http_info, force, year=year)
 
+        # Share of last season's production (PPA and usage) that is back, for every team in one call. Used in the preseason poll.
+        if "returning" in wanted:
+            fetch(out / "returning.json", players.get_returning_production_with_http_info, force, year=year)
+
+        # Transfer portal entries of the year, and every coach of the ten seasons up to it. Used for team strength priors.
+        if "transfers" in wanted:
+            fetch(out / "transfers.json", players.get_transfer_portal_with_http_info, force, year=year)
+        if "coaches" in wanted:
+            coaches = cfbd.CoachesApi(client)
+            fetch(out / "coaches.json", coaches.get_coaches_with_http_info, force, min_year=year - 10, max_year=year)
+
         # Schedule and results, plus betting lines (only used to grade predictions).
         for season_type in ("regular", "postseason"):
             if "lines" in wanted:
                 fetch(out / f"lines_{season_type}.json", betting.get_lines_with_http_info, force,
                       year=year, season_type=season_type)
-            if "games" in wanted:
+            if "games" in wanted or ("regular" in wanted and season_type == "regular"):
                 fetch(out / f"games_{season_type}.json", schedule.get_games_with_http_info, force,
                       year=year, season_type=season_type, classification="fbs")
 

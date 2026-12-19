@@ -1,7 +1,7 @@
 /** Terminal front end. All simulation logic lives in ../engine. */
 import { parseArgs } from "node:util";
 import { findTeam, loadConfig, loadFcsProfile, loadTeams, seasonOf } from "../data/load.ts";
-import { loadRankingParams, loadSeasonData } from "../data/season.ts";
+import { loadKalmanParams, loadRankingParams, loadSeasonData } from "../data/season.ts";
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { simulateSeries } from "../engine/series.ts";
@@ -97,7 +97,7 @@ function matrix(teams: Team[]): void {
 function playSeason(): void {
   const year = seasonOf(flags.teams);
   const data = loadSeasonData(year);
-  const format = realFormat2026(data.schedule, loadRankingParams());
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
   const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
   const season = simulateSeason(createSeason(format, data, seed), format, teams, config);
   console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);

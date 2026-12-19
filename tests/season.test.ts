@@ -5,10 +5,11 @@ import type { TeamStats } from "../src/engine/boxScore.ts";
 import { addSeason, emptyAggregate, mergeAggregates, type SeasonSummary } from "../src/season/aggregate.ts";
 import { CATEGORIES, rankTeams, teamTotals } from "../src/season/stats.ts";
 import { loadConfig, loadFcsProfile, loadTeams } from "../src/data/load.ts";
-import { loadRankingParams, loadSeasonData } from "../src/data/season.ts";
+import { loadKalmanParams, loadRankingParams, loadSeasonData } from "../src/data/season.ts";
 import { realFormat2026 } from "../src/season/format.ts";
 import { playoffField } from "../src/season/postseason.ts";
 import { apRanking, holdIdleTeams, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
+import { startBeliefs, updateBeliefs } from "../src/season/kalman.ts";
 import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
 import { isRegular } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
@@ -69,7 +70,7 @@ test("the playoff takes the five best champions, then the best others, seeded by
 test("a real season plays every game once, replays from its seed and crowns one champion", () => {
   const path = fileURLToPath(new URL("../data/teams/fbs-2026.json", import.meta.url));
   const data = loadSeasonData(2026);
-  const format = realFormat2026(data.schedule, loadRankingParams());
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
   const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
   const config = loadConfig(2026);
   const run = (seed: string) => simulateSeason(createSeason(format, data, seed), format, teams, config);
@@ -227,4 +228,39 @@ test("conference terms move a Big 12 team above an otherwise equal SEC team", ()
   const input = { records, teams, talent: {}, history: [["x", "y", "z"]] };
   assert.deepEqual(apRanking(params)({ ...input, conferences: { x: "ACC", y: "ACC", z: "ACC" } }).slice(0, 2), ["x", "y"]);
   assert.deepEqual(apRanking(params)({ ...input, conferences: { x: "SEC", y: "Big 12", z: "ACC" } }).slice(0, 2), ["y", "x"]);
+});
+
+test("the strength filter moves both teams toward a surprising result, the surer team less", () => {
+  const p = { ...loadKalmanParams(), drift: 0 };
+  const beliefs = startBeliefs({ steady: [10, 2], shaky: [0, 6] });
+  const game = { id: "g", stage: "week-1", home: "steady", away: "shaky", neutral: true, conference: false, score: [10, 30], winner: "shaky", round: 0 } as GameRecord;
+  const next = updateBeliefs(beliefs, [game], p);
+  assert.ok(next.steady.mu < 10 && next.shaky.mu > 0);
+  assert.ok(10 - next.steady.mu < next.shaky.mu - 0, "the shaky team learns more");
+  assert.ok(next.steady.variance < beliefs.steady.variance && next.shaky.variance < beliefs.shaky.variance);
+  // a 60-point miss counts as much as the cap allows, no more
+  const huge = updateBeliefs(beliefs, [{ ...game, score: [0, 70] }], p);
+  const capped = updateBeliefs(beliefs, [{ ...game, score: [0, 10 + p.cap + 30] }], p);
+  assert.equal(huge.shaky.mu, capped.shaky.mu);
+});
+
+test("an FCS opponent is believed at a fixed level and never updated", () => {
+  const p = loadKalmanParams();
+  const next = updateBeliefs(startBeliefs({ fbs: [5, 3] }), [{ id: "g", stage: "week-1", home: "fbs", away: "fcs-x", neutral: false, conference: false, score: [20, 17], winner: "fbs", round: 0 } as GameRecord], p);
+  assert.deepEqual(Object.keys(next), ["fbs"]);
+  assert.ok(next.fbs.mu < 5, "winning by less than the FCS level expects is a letdown");
+});
+
+test("a season with a strength filter draws hidden strengths, replays exactly, and learns from games", () => {
+  const data = loadSeasonData(2026);
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams());
+  const [a, b] = [createSeason(format, data, "k1"), createSeason(format, data, "k1")];
+  assert.deepEqual(a.shifts, b.shifts);
+  assert.notDeepEqual(a.shifts, createSeason(format, data, "k2").shifts);
+  assert.ok(a.beliefs && Object.keys(a.beliefs).length === Object.keys(data.strength!).length);
+  assert.equal(createSeason(realFormat2026(data.schedule, loadRankingParams()), data, "k1").beliefs, undefined);
+  const before = a.beliefs!.georgia.variance;
+  const teams = teamsById(loadTeams(new URL("../data/teams/fbs-2026.json", import.meta.url).pathname), loadFcsProfile(new URL("../data/teams/fbs-2026.json", import.meta.url).pathname), data.fcs);
+  playNextStage(a, format, teams, loadConfig(2026), false);
+  assert.ok(a.beliefs!.georgia.variance !== before);
 });

@@ -19,11 +19,14 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the playoff bowls are already in.
 * **Real conference tiebreakers:** Replace the naive standings rule with each conference's official procedure.
 * **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
-* **Preseason poll accuracy:** Now roster talent plus last season's final AP position (Indiana fixed, Big 12 back in the top 25). Still about 3 SEC teams too many; returning production (`get_returning_production`) is the next input to try.
+* **Preseason poll accuracy:** Now roster talent, last season's final AP position and returning usage (Indiana fixed, Big 12 back in the top 25; 19 to 22 of the real top 25 on held-out seasons). Still about 3 SEC teams too many. Transfers and coaching changes could be added next; they also feed the Kalman uncertainty.
 * **Week 0 games:** Week 0 is not its own week in the season schedule, so a team such as USC can play two games in week 1. Give week 0 its own stage and poll.
 * **Bracket layout:** The playoff tab lists each round in a column. Lay it out like a real bracket: each game lined up with the games that feed it, with connecting lines, and the champion at the end.
-* **Big 12 bias:** Big 12 teams looked badly underrated in the season results (titles, playoff berths and top 25 places). The poll was the main cause and now has fitted SEC and Big 12 terms plus last season's finish in the preseason (SEC over Big 12 inversions down by about half; the real AP has none). Left: the game ratings compress the power conferences against the Group of 6 by 3 to 6 points in non-conference games (SEC and Big Ten as much as the Big 12). Add a conference term to the team rating fit (`build_teams.py`) and check it with `evaluate.py` (needs play-by-play, about 15 calls per season).
+* **Big 12 bias:** Big 12 teams looked badly underrated in the season results (titles, playoff berths and top 25 places). The poll was the main cause and now has fitted SEC and Big 12 terms plus last season's finish in the preseason (SEC over Big 12 inversions down by about half; the real AP has none). Left: the game ratings still compress the power conferences against the Group of 6 (see Back Burner).
 
+
+## Back Burner
+* **Cross-conference team ratings:** The game ratings compress the power conferences against the Group of 6 in non-conference games (model minus betting line: SEC -5.1 and -4.2 points, Big Ten -3.4 and -6.0, Big 12 -2.9 and -4.9, Mid-American +6.1 and +6.5, in 2025 and 2026). Add a conference-level term to the team rating fit in `build_teams.py`, fitted from non-conference games, and check it with `scripts/evaluate.py` (needs play-by-play: `cfbd_fetch.py <year> --weeks 1 2 ...`, about 15 calls per season).
 ---
 
 ## Phase 1: Core Math & Simulation Engine (MVP)
@@ -33,6 +36,7 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
   * Dual-state tracking per team: Estimated Team Strength ($\mu_t$) and Rating Uncertainty ($\sigma_t^2$).
   * Observable starting uncertainty priors ($\sigma_0^2$) derived from blue-chip recruiting ratios, returning production, and coaching continuity—making established powerhouses naturally resistant to overreaction while allowing roster-overhauled teams to adjust rapidly.
   * Weekly Kalman Gain updates using opponent-adjusted efficiency and Huber-capped margins to prevent rating ballooning.
+  * Built (`src/season/kalman.ts`, `docs/model.md`): margin-based updates with hidden per-team strength draws; sigma0 from coach tenure, talent, new coach, turnover. Open: show beliefs in the web app, feed them to the polls, efficiency-based (not margin) updates, mid-season shocks.
 * **Hybrid Two-Speed Game Simulator:**
   * **Drive-Level Engine (Background Games):** Fast possession-based state machine (~11–13 drives per team) resolving drives into Touchdowns, Field Goals, Punts, Turnovers, or Turnover on Downs for instant full-season simulations.
   * **Play-by-Play Markov Engine (Featured/Watched Games):** Snap-by-snap simulation tracking `Quarter`, `Clock`, `FieldPosition`, and `DownAndDistance` calibrated to realistic FBS averages (~5.6 yards/play, ~60% completion rate, ~6% sack rate, ~1.8% turnover rate).

@@ -1,5 +1,6 @@
 /** Reads a season setup (data/seasons/<year>.json) from disk (Node only). */
 import { readFileSync } from "node:fs";
+import { kalmanParams, type KalmanParams } from "../season/kalman.ts";
 import type { ApParams } from "../season/rankings.ts";
 import type { SeasonData } from "../season/types.ts";
 
@@ -11,8 +12,15 @@ export function loadSeasonData(year: number): SeasonData {
     fcs: file.fcs,
     talent: file.talent,
     lastFinal: file.lastFinal,
+    returning: file.returning,
+    strength: file.strength,
     schedule: file.schedule,
   };
+}
+
+/** The strength filter's fitted settings (data/kalman.json). drawScale is how wide the hidden strength draws are. */
+export function loadKalmanParams(): KalmanParams {
+  return kalmanParams(JSON.parse(readFileSync(new URL("../../data/kalman.json", import.meta.url), "utf-8")));
 }
 
 /** The fitted AP poll model (data/ranking.json). */

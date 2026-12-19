@@ -54,6 +54,8 @@ export interface ApParams {
   preTalent: number;
   /** preseason poll: weight on where the team finished last season */
   carry: number;
+  /** preseason poll: weight on the share of last season's usage that returns, relative to the average team */
+  returning: number;
 }
 
 /** 1 for first place down to 1/25 for 25th; teams outside the top 25 get nothing. */
@@ -117,7 +119,7 @@ export function holdIdleTeams(order: string[], records: GameRecord[], history: s
 
 /**
  * A model of the AP poll. Before the season, a team's score is its roster talent plus where it finished last
- * season (the final poll of the year before). Then early on a team's score is mostly roster talent; the
+ * season (the final poll of the year before) plus how much of last season's usage returns. Then early on a team's score is mostly roster talent; the
  * weight on talent is h / (h + games), so results take over as games are played.
  * Results are win percentage, strength of schedule (opponents' roster talent, so a
  * weak conference counts against a team), margin, wins over teams ranked at the time, losses to unranked teams, and the latest game. Last week's
@@ -126,10 +128,11 @@ export function holdIdleTeams(order: string[], records: GameRecord[], history: s
  * these two rules are not part of the fit.
  */
 export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold?: boolean } = {}): RankingRule {
-  return ({ records, teams, talent, history, lastFinal = [], conferences = {} }) => {
+  return ({ records, teams, talent, history, lastFinal = [], returning = {}, conferences = {} }) => {
     if (history.length === 0) {
       const last = placeScores(lastFinal);
-      const preseason = (team: string) => p.preTalent * (talent[team] ?? 0) + p.carry * (last.get(team) ?? 0);
+      const preseason = (team: string) =>
+        p.preTalent * (talent[team] ?? 0) + p.carry * (last.get(team) ?? 0) + p.returning * (returning[team] ?? 0);
       return [...teams].sort((a, b) => preseason(b) - preseason(a) || a.localeCompare(b));
     }
     const fbs = new Set(teams);

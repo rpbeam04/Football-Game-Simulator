@@ -16,7 +16,7 @@ mkdirSync(new URL("dist/data/teams/", root), { recursive: true });
 mkdirSync(new URL("dist/data/seasons/", root), { recursive: true });
 copy("src/web/index.html", "dist/index.html");
 copy("src/web/style.css", "dist/style.css");
-for (const file of ["league-2026.json", "tuning.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json"]) copy(`data/${file}`, `dist/data/${file}`);
+for (const file of ["league-2026.json", "tuning.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json", "kalman.json"]) copy(`data/${file}`, `dist/data/${file}`);
 
 // The ratings only change with the engine, the data or the game count, so a matching fingerprint skips the simulation.
 const inputs = createHash("sha256").update(String(RATING_GAMES));

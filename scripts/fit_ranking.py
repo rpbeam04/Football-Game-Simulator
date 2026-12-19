@@ -9,8 +9,8 @@ that were not, and how the latest game went. Last week's poll rank also counts,
 because voters move teams slowly. The weights are fitted to the real polls with
 a ranking likelihood (Plackett-Luce) and checked on the season the fit did not see.
 
-The preseason poll is fitted on its own: roster talent plus where the team finished last season
-(the final AP poll of the year before), two weights.
+The preseason poll is fitted on its own: roster talent, where the team finished last season
+(the final AP poll of the year before) and how much of last season's usage returns, three weights.
 
 Two conference terms (SEC, Big 12) are added to every later poll. Roster talent and schedule strength still ranked
 SEC teams too high and Big 12 teams too low next to the real AP. The terms have the same sign in every season
@@ -36,8 +36,8 @@ POLL = "AP Top 25"
 CONFERENCES = ("SEC", "Big 12")  # conference names as CFBD gives them
 FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin")
 START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7] + [0.0] * len(CONFERENCES))
-PRESEASON = ("preTalent", "carry")
-PRESEASON_START = np.array([2.0, 3.0])
+PRESEASON = ("preTalent", "carry", "returning")
+PRESEASON_START = np.array([2.0, 3.0, 0.0])
 TOP = 25
 LAST_MARGIN_CAP = 3  # in tens of points
 
@@ -54,6 +54,8 @@ class Season:
     prior: np.ndarray
     #  1 where the team is in CONFERENCES[k]: teams x len(CONFERENCES)
     conference: np.ndarray
+    #  share of last season's usage that returns, minus the FBS average (0 for a team CFBD has no figure for)
+    returning: np.ndarray
 
 
 def previous_score(rank: int) -> float:
@@ -73,6 +75,13 @@ def last_final(year: int, index: dict) -> np.ndarray:
     return prior
 
 
+def returning_usage(year: int, teams: list) -> np.ndarray:
+    """Share of the team's usage that returns this season, as a difference from the FBS average."""
+    share = {t["team"]: t["usage"] for t in raw(year, "returning.json") if t["usage"] is not None}
+    mean = np.mean([share[t] for t in teams if t in share])
+    return np.array([share[t] - mean if t in share else 0.0 for t in teams])
+
+
 def load_year(year: int) -> Season:
     teams = [t for t in team_list(year) if t != "FCS"]
     index = {t: i for i, t in enumerate(teams)}
@@ -89,7 +98,7 @@ def load_year(year: int) -> Season:
               for g in games]
     member = {t["school"]: t["conference"] for t in raw(year, "teams.json")}
     conference = np.array([[member.get(t) == c for c in CONFERENCES] for t in teams], float)
-    return Season(year, talent, played, polls, last_final(year, index), conference)
+    return Season(year, talent, played, polls, last_final(year, index), conference, returning_usage(year, teams))
 
 
 def features(season: Season, week: int, history: list) -> dict:
@@ -141,7 +150,7 @@ def scores(theta: np.ndarray, f: dict) -> np.ndarray:
 
 
 def preseason_scores(pre: np.ndarray, season: Season) -> np.ndarray:
-    return pre[0] * season.talent + pre[1] * season.prior
+    return pre[0] * season.talent + pre[1] * season.prior + pre[2] * season.returning
 
 
 def log_likelihood(s: np.ndarray, top: list) -> float:

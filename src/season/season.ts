@@ -5,7 +5,10 @@
  */
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
+import { createRng } from "../engine/rng.ts";
+import { withStrength } from "../engine/strength.ts";
 import type { Config, Team } from "../engine/types.ts";
+import { drawShifts, startBeliefs, updateBeliefs } from "./kalman.ts";
 import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "./types.ts";
 
 export const fbsTeams = (alignment: SeasonData["alignment"]) => [
@@ -20,8 +23,13 @@ const conferenceNames = (alignment: SeasonData["alignment"]) =>
 /** A season ready to play, with the preseason poll made from roster talent alone. */
 export function createSeason(format: SeasonFormat, data: SeasonData, seed: string): SeasonState {
   const { alignment, talent } = data;
-  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, conferences: conferenceNames(alignment) });
-  return { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
+  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, returning: data.returning, conferences: conferenceNames(alignment) });
+  const season: SeasonState = { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
+  if (format.strength && data.strength) {
+    season.beliefs = startBeliefs(data.strength);
+    season.shifts = drawShifts(data.strength, createRng(`${seed}:strength`), format.strength);
+  }
+  return season;
 }
 
 /**
@@ -43,9 +51,15 @@ export const isOver = (season: SeasonState, format: SeasonFormat) => season.play
 /** Replaying a game with this seed gives the same game, so a front end can show its plays on demand. */
 export const gameSeed = (season: SeasonState, game: ScheduledGame) => `${season.seed}:${game.id}`;
 
-function play(game: ScheduledGame, round: number, season: SeasonState, teams: Map<string, Team>, config: Config, stats: boolean): GameRecord {
-  const home = teams.get(game.home);
-  const away = teams.get(game.away);
+/** The team as it really is this season: its ratings plus the hidden strength drawn for it. */
+function actualTeam(team: Team | undefined, season: SeasonState, format: SeasonFormat): Team | undefined {
+  const shift = season.shifts?.[team?.id ?? ""];
+  return team && shift && format.strength ? withStrength(team, shift / format.strength.pointsPerShift) : team;
+}
+
+function play(game: ScheduledGame, round: number, season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats: boolean): GameRecord {
+  const home = actualTeam(teams.get(game.home), season, format);
+  const away = actualTeam(teams.get(game.away), season, format);
   if (!home || !away) throw new Error(`Game ${game.id}: no team for ${!home ? game.home : game.away}`);
   const { game: result, events } = simulateGame(home, away, config, { seed: gameSeed(season, game), neutralSite: game.neutral });
   const score = result.score;
@@ -58,8 +72,9 @@ function play(game: ScheduledGame, round: number, season: SeasonState, teams: Ma
 export function playNextStage(season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats = true): GameRecord[] {
   const stage = stagesOf(season, format)[season.played];
   if (!stage) throw new Error("The season is over");
-  const records = stage.games(season, format).map((game) => play(game, season.played, season, teams, config, stats));
+  const records = stage.games(season, format).map((game) => play(game, season.played, season, format, teams, config, stats));
   season.records.push(...records);
+  if (season.beliefs && format.strength) season.beliefs = updateBeliefs(season.beliefs, records, format.strength);
   season.played += 1;
   if (stage.poll) {
     const ranked = format.ranking({

@@ -3,6 +3,7 @@ import type { Config, Team } from "../engine/types.ts";
 import { card, h, logo } from "./dom.ts";
 import { showGame } from "./gameView.ts";
 import { showRatings, type RatingsFile } from "./ratingsView.ts";
+import { kalmanParams } from "../season/kalman.ts";
 import { showSeason } from "./seasonView.ts";
 import { showSeries } from "./seriesView.ts";
 import { textSizeButtons } from "./textSize.ts";
@@ -132,8 +133,8 @@ function season(): void {
     cancelled = true;
     stop();
   };
-  Promise.all([fetchJson(`data/seasons/${SEASON}.json`), fetchJson("data/ranking.json")]).then(
-    ([file, ranking]) => {
+  Promise.all([fetchJson(`data/seasons/${SEASON}.json`), fetchJson("data/ranking.json"), fetchJson("data/kalman.json")]).then(
+    ([file, ranking, kalman]) => {
       if (cancelled) return;
       app.replaceChildren();
       const data = {
@@ -142,9 +143,11 @@ function season(): void {
         fcs: file.fcs,
         talent: file.talent,
         lastFinal: file.lastFinal,
+        returning: file.returning,
+        strength: file.strength,
         schedule: file.schedule,
       };
-      stop = showSeason(app, { teams, fcsProfile, data, config, ranking });
+      stop = showSeason(app, { teams, fcsProfile, data, config, ranking, kalman: kalmanParams(kalman) });
     },
     (error: Error) => {
       if (!cancelled) app.textContent = `${error.message}. Check your connection and reload.`;

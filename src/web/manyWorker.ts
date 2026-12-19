@@ -2,6 +2,7 @@
 import type { Config, Team } from "../engine/types.ts";
 import { addSeason, emptyAggregate, summarize, type Aggregate } from "../season/aggregate.ts";
 import { realFormat2026 } from "../season/format.ts";
+import type { KalmanParams } from "../season/kalman.ts";
 import type { ApParams } from "../season/rankings.ts";
 import { createSeason, simulateSeason } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
@@ -13,14 +14,15 @@ export interface ManyJob {
   data: SeasonData;
   config: Config;
   ranking: ApParams;
+  kalman: KalmanParams;
   seeds: string[];
 }
 
 export type ManyMessage = { progress: number } | { aggregate: Aggregate };
 
 self.onmessage = (message: MessageEvent<ManyJob>) => {
-  const { teams, fcsProfile, data, config, ranking, seeds } = message.data;
-  const format = realFormat2026(data.schedule, ranking);
+  const { teams, fcsProfile, data, config, ranking, kalman, seeds } = message.data;
+  const format = realFormat2026(data.schedule, ranking, kalman);
   const map = teamsById(teams, fcsProfile, data.fcs);
   const total = emptyAggregate();
   for (const seed of seeds) {

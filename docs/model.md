@@ -200,12 +200,12 @@ results = win %, strength of schedule (opponents' roster talent), margin, the la
           wins over teams ranked at the time, losses to teams that were not
 ```
 
-The preseason poll is fitted separately, from two things: roster talent and where the team
+The preseason poll is fitted separately, from three things: roster talent, returning usage and where the team
 finished last season (the year before's final AP poll, `lastFinal` in the season file, built by
 `build_season.py`). Talent alone put 14 SEC teams in the preseason top 25 where the real AP had 9 or 10
 and none from the Big 12 where it had 4, and missed teams that had earned their ranking the year before
 (Indiana was #74 in 2025, #38 in 2026; the AP had them #20 and #6). With last season's finish the
-preseason poll gets 19 or 20 of the real top 25 in each of five held-out seasons (16 to 18 from talent alone). The SEC is still about 3 teams heavy. Last week's position carries a lot of
+preseason poll gets 19 or 20 of the real top 25 in each of five held-out seasons (16 to 18 from talent alone); the share of last season's usage that returns (`returning.json`, one CFBD call per season) lifts that to 19 to 22 and the held-out log-likelihood from -68.8 to -65.3 per poll. PPA % returning does about as well and adds nothing on top of usage. The SEC is still about 3 teams heavy. Last week's position carries a lot of
 weight, because voters move teams slowly: a win barely moves a ranked team and a
 loss drops it. The last three results terms were added because each one improved
 predictions of a season the fit had not seen, with the same sign in both seasons.
@@ -292,12 +292,39 @@ polls, and game and broadcast slotting.
 
 `node scripts/season.ts <year>` and the last line of `evaluate.py` check whether
 win totals spread like real ones. Real records vary somewhat more than simulated
-ones (surprise 1.23 in 2025 and 1.12 in 2026, where 1.0 is right), because every
-game is simulated with the same fixed team strength.
+ones (surprise 1.23 in 2025 and 1.12 in 2026, where 1.0 is right), because without the hidden
+strength draws every game is simulated with the same fixed team strength (see Team strength beliefs).
 
 All game-to-game variation comes from the plays, kicks and coaching decisions;
 there is no per-game "form" modifier. After changing anything, run `evaluate.py`,
 `npm run validate` and `npm run matrix`.
+
+## Team strength beliefs (Kalman filter)
+
+`src/season/kalman.ts`. Each FBS team has a belief about its strength: a mean in points against the average FBS team on a
+neutral field, and a variance. `scripts/fit_strength.py` fits the starting beliefs for 2022-26 into `data/kalman.json`
+(the season files carry the year's `strength`) and the filter's settings.
+
+* **Mean prior:** last season's realized strength, the average of the last four seasons, roster talent, returning usage,
+  net transfer-portal movement, a new head coach and a new FBS team. Error rms 5.5 points against 6.5 from last season alone.
+* **Variance prior (sigma0):** log-linear in standardized factors, with signs fixed in advance. What data supports: coach tenure
+  (long tenure = steadier), roster talent (deeper = steadier), a new head coach, roster turnover and a new FBS team (all less
+  steady). Returning production and past inconsistency fitted to zero: once tenure and talent are in, they do not predict how far
+  a team lands from its prior. Georgia has the smallest sigma0 in 2026 (1.95 points, median team 4.0); in 2022-25 it is
+  within the three smallest, with Clemson (Swinney's tenure) about equal. Held-out likelihood improves only slightly over a
+  constant variance, so treat the spread among mid-sized sigma0 as weak and the ends (steady blue bloods, new coaches) as real.
+* **Update after each stage:** innovation = margin minus the expected margin (strength gap plus home edge), clipped at 28 points
+  (Huber); gain = own variance / (both variances + 166.5); mean moves by gain x innovation, variance falls by gain x own
+  variance, then 6 points^2 of drift is added. FCS opponents are a fixed belief and never updated. On real 2022-26 games this
+  predicts margins with rms 17.0, against 18.2 for the preseason beliefs held fixed.
+* **In the simulation:** `createSeason` draws each team a hidden strength shift ~ N(0, sigma0 x drawScale) in points, applied as an
+  equal move of every offense and defense rating (`src/engine/strength.ts`; 11.4 points per unit, from `scripts/strength_scale.ts`).
+  The filter only watches games, so `season.beliefs` shows what a fan would believe at that point. drawScale 1.0 was chosen so
+  the spread of win percentage matches 2025-26 (sim 0.186-0.193 with no draws, 0.209-0.215 with them, real 0.204-0.224).
+  Beliefs start about 6.7 points from true strength and are about 4.8 by week 7. Part of that start error is that the
+  engine ratings are fitted to the real season, which the preseason prior does not know.
+* Not yet used: the polls ignore the beliefs, and the web app does not show them. Coaching or injury shocks that raise a
+  team's variance mid-season are in `features.md`.
 
 ## Not modeled yet
 

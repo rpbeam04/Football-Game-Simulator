@@ -1,8 +1,8 @@
 """
 Build the real season setup from cached CFBD files: data/seasons/<year>.json.
 Makes no API calls. It holds the conference alignment, each team's roster talent
-(a z-score, the ranking model's starting point), last season's final AP top 25 (the preseason poll's
-other input; needs rankings.json of the year before) and the regular-season schedule. Conference championship games
+(a z-score, the ranking model's starting point), last season's final AP top 25 and each team's returning
+usage (the preseason poll's other inputs; they need rankings.json of the year before and returning.json) and the regular-season schedule. Conference championship games
 are left out, because the engine plays them between whichever teams earn them. Games played after the
 championship week (Army-Navy) get the stage "late-<week>", so the season plays them after the championships.
 
@@ -33,6 +33,16 @@ def last_final(year: int, fbs: set) -> list:
              for p in e["polls"] if p["poll"] == "AP Top 25"]
     final = max(polls, key=lambda x: x[:2])[2]
     return [slug(r["school"]) for r in sorted(final["ranks"], key=lambda r: r["rank"]) if r["school"] in fbs]
+
+
+def returning_usage(year: int, fbs: set) -> dict:
+    """Share of last season's usage that returns, minus the FBS average, by team id; empty when not downloaded."""
+    path = ROOT / "data" / "raw" / "cfbd" / str(year) / "returning.json"
+    if not path.exists():
+        return {}
+    share = {t["team"]: t["usage"] for t in raw(year, "returning.json") if t["usage"] is not None and t["team"] in fbs}
+    mean = sum(share.values()) / len(share)
+    return {slug(team): round(value - mean, 3) for team, value in sorted(share.items())}
 
 
 def build(year: int) -> dict:
@@ -76,7 +86,16 @@ def build(year: int) -> dict:
     names = team_list(year)
     talent = {slug(n): round(float(z), 3) for n, z in zip(names, talent_scores(year, names)) if n in fbs}
     return {"season": year, "conferences": conferences, "independents": independents, "talent": talent,
-            "lastFinal": last_final(year, fbs), "fcs": [{"id": i, "name": n} for i, n in sorted(fcs.items())], "schedule": schedule}
+            "lastFinal": last_final(year, fbs),
+            "returning": returning_usage(year, fbs), "strength": strength_priors(year, fbs),
+            "fcs": [{"id": i, "name": n} for i, n in sorted(fcs.items())], "schedule": schedule}
+
+
+def strength_priors(year: int, fbs: set) -> dict:
+    """[mean, sd] of each team's strength in points before the season (scripts/fit_strength.py), by team id."""
+    path = ROOT / "data" / "kalman.json"
+    priors = json.loads(path.read_text(encoding="utf-8"))["priors"].get(str(year), {}) if path.exists() else {}
+    return {team: value for team, value in priors.items() if team in {slug(n) for n in fbs}}
 
 
 def main() -> None:

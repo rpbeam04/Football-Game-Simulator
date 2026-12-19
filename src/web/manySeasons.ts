@@ -54,7 +54,7 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
       }
     };
     worker.onerror = () => (status.textContent = "The simulation failed to run in this browser.");
-    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, ranking: setup.ranking, seeds };
+    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, ranking: setup.ranking, kalman: setup.kalman, seeds };
     worker.postMessage(job);
   }
   function stop(): void {
