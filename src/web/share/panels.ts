@@ -229,6 +229,19 @@ export interface Score {
   text: string;
   /** the scoring team's color */
   color: string;
+  /** points the play and its try were worth, and its length in yards; they rank the plays when only some fit */
+  points?: number;
+  yards?: number;
+}
+
+/** The plays to show when only `n` fit: the first, the last, then the biggest by points and yards, in game order. */
+export function pickScores(scores: Score[], n: number): Score[] {
+  if (n >= scores.length) return scores;
+  const chosen = new Set([0, scores.length - 1]);
+  const ranked = scores.map((_, i) => i).filter((i) => !chosen.has(i))
+    .sort((a, b) => (scores[b].points ?? 0) - (scores[a].points ?? 0) || (scores[b].yards ?? 0) - (scores[a].yards ?? 0) || a - b);
+  for (const i of ranked) if (chosen.size < n) chosen.add(i);
+  return scores.filter((_, i) => chosen.has(i));
 }
 
 /**
@@ -253,7 +266,7 @@ export function scoringPanel(title: string, scores: Score[], compact = false, mo
   });
 }
 
-/** The scoring box takes the room that is left: in full, then one line each, then the first plays and a count of the rest. */
+/** The scoring box takes the room that is left: in full, then one line each, then the first, last and biggest plays and a count of the rest. */
 export function scoringFlex(title: string, scores: Score[]): FlexPanel {
   return {
     min: scoringPanel(title, scores.slice(0, 2), true).height,
@@ -263,7 +276,7 @@ export function scoringFlex(title: string, scores: Score[]): FlexPanel {
       const compact = scoringPanel(title, scores, true);
       if (compact.height <= room) return compact;
       const n = Math.min(scores.length - 1, Math.max(2, Math.floor((room - 54 - 22 - 40) / 58)));
-      return scoringPanel(title, scores.slice(0, n), true, scores.length - n);
+      return scoringPanel(title, pickScores(scores, n), true, scores.length - n);
     },
   };
 }

@@ -72,6 +72,8 @@ function scoringSummary(o: GameCardInput): Score[] {
       head: `${when} · ${away.abbr} ${last.score[1]}, ${home.abbr} ${last.score[0]}`,
       text: [o.describe(e), last === e ? "" : `${last.type === "twoPoint" ? "Two-point try" : "Extra point"} ${last.result === "good" ? "good" : "no good"}.`].filter(Boolean).join(" "),
       color: teamColor(o.teams[side]),
+      points: total(last) - total(all[i - 1]),
+      yards: e.type === "fieldGoal" ? e.yardsToGoal + 17 : e.yards,
     }];
   });
 }
