@@ -26,9 +26,11 @@ const turnover = (e: PlayEvent) => e.result === "interception" || e.result === "
 export interface ChartRow {
   index: number;
   score?: boolean;
+  /** the last row of a finished game */
+  final?: boolean;
 }
 
-/** The latest rows among the first `shown` events, oldest first. Every kickoff after the opening one is preceded by the score. */
+/** The latest rows among the first `shown` events, oldest first. Every kickoff after the opening one is preceded by the score, and the end of the game by the final score. */
 export function chartRows(events: PlayEvent[], shown: number): ChartRow[] {
   const rows: ChartRow[] = [];
   events.slice(0, shown).forEach((e, index) => {
@@ -36,6 +38,7 @@ export function chartRows(events: PlayEvent[], shown: number): ChartRow[] {
     if (e.type === "kickoff" && index > 0) rows.push({ index, score: true });
     rows.push({ index });
   });
+  if (shown === events.length && shown > 0) rows.push({ index: shown - 1, score: true, final: true });
   return rows.slice(-CHART_PLAYS);
 }
 
@@ -55,7 +58,7 @@ export function driveChart(events: PlayEvent[], shown: number, teams: [Team, Tea
     const e = events[row.index];
     if (row.score) {
       // the score after the try, centered at midfield; the home team is on the left like its end zone
-      return h("div", { className: `playrow scorerow${i === 0 ? " newest" : ""}` }, h("span", {}, `${home.abbr} ${e.score[0]} - ${away.abbr} ${e.score[1]}`));
+      return h("div", { className: `playrow scorerow${i === 0 ? " newest" : ""}` }, h("span", {}, `${home.abbr} ${e.score[0]} - ${away.abbr} ${e.score[1]}${row.final ? " · FINAL" : ""}`));
     }
     const { from, to } = span(e, following(events, row.index));
     const [left, right] = [Math.min(from, to), Math.max(from, to)];

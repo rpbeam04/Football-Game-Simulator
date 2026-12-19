@@ -50,6 +50,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const playersOpen = [false, false];
   let timer: number | undefined;
   let controls: HTMLElement | undefined;
+  let summary = false; // the live view is over and the page reads as the summary of a finished game
 
   const where = settings.neutralSite ? "Neutral field" : `at ${home.name}`;
   const note = h("p", { className: "muted" }, `${where} · seed ${settings.seed}`);
@@ -100,7 +101,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
 
   /** The latest plays as bars on a field; it goes away with the live feed once the game is over. */
   function drawChart(): void {
-    chart.replaceChildren(...(settings.live && shown < events.length ? [driveChart(events, shown, teams)] : []));
+    chart.replaceChildren(...(settings.live && !summary ? [driveChart(events, shown, teams)] : []));
   }
 
   function drawStats(): void {
@@ -153,20 +154,27 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
 
   /** Once the game is over the plays are read by drive. */
   const byDrive = () => driveView(events, teams, (e) => playRow(e, false));
-  let liveFeed: HTMLElement | undefined;
 
+  /** The page of a finished game: score, stats, the play by play by drive (closed), and the share button. */
   function finish(): void {
     stop();
     shown = events.length;
-    controls?.remove();
-    liveFeed?.replaceWith(card("Play by play", byDrive()));
-    liveFeed = undefined;
+    summary = true;
+    const all = h("details", { className: "card" }, h("summary", {}, "Play by play"), byDrive());
+    root.replaceChildren(note, scorebug, stats, all, shareSlot);
+    draw();
+  }
+
+  /** The last play is on the screen: the chart says FINAL and the timing controls give way to a button that finishes the game. */
+  function ending(): void {
+    stop();
+    controls?.replaceWith(h("button", { className: "primary finish", onclick: finish }, "Finish game"));
     draw();
   }
 
   function advance(): void {
     feed.prepend(playRow(events[shown++], false));
-    if (shown === events.length) finish();
+    if (shown === events.length) ending();
     else draw();
   }
 
@@ -194,8 +202,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
       }, live.milliseconds() + (beat ? EXTRA_PAUSE_MILLISECONDS : 0));
     }
     controls = live.element;
-    liveFeed = card("Play by play", feed);
-    root.append(note, scorebug, controls, chart, liveFeed, stats, shareSlot);
+    root.append(note, scorebug, controls, chart, card("Play by play", feed), stats, shareSlot);
     draw();
     schedule();
   } else {
