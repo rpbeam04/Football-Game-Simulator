@@ -1,0 +1,218 @@
+/** What goes on each shareable picture: games, series, situations, seasons and many seasons. */
+import { boxScore, type TeamStats } from "../../engine/boxScore.ts";
+import type { SeriesResult } from "../../engine/series.ts";
+import type { GameStart, PlayEvent, Team } from "../../engine/types.ts";
+import { shortName } from "../../players/attribute.ts";
+import type { PlayerLine, PlayerLines } from "../../players/types.ts";
+import type { Aggregate } from "../../season/aggregate.ts";
+import { heismanFinalists } from "../../season/heisman.ts";
+import { conferenceChampions, fieldOf } from "../../season/postseason.ts";
+import { beforePlayoff, champion, record } from "../../season/summary.ts";
+import { formatClock, periodName } from "../../text/describe.ts";
+import { scoringPlays, statLines } from "../../text/stats.ts";
+import { teamColor } from "../dom.ts";
+import type { Session } from "../seasonSession.ts";
+import type { CardSpec } from "./canvas.ts";
+import { barsPanel, bracketPanel, chipsPanel, linesPanel, listPanel, scoreboardPanel, tablePanel, tilesPanel, type Bar } from "./panels.ts";
+
+const percent = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
+/** two teams in the same color would be unreadable side by side */
+const colorsOf = ([a, b]: [Team, Team]): [string, string] => [teamColor(a), teamColor(b) === teamColor(a) ? "#8a8a8a" : teamColor(b)];
+
+// ---- one game
+
+const KEY_STATS = ["Total yards", "Yards per play", "Rush att-yds", "Comp-att", "Pass yards", "3rd down", "Turnovers", "Penalties-yards", "Possession"];
+
+function topPerformers(teams: [Team, Team], lines: [PlayerLines, PlayerLines]): string[] {
+  const best = (players: PlayerLine[], value: (p: PlayerLine) => number) => players.filter((p) => value(p) > 0).sort((a, b) => value(b) - value(a))[0];
+  return ([1, 0] as const).flatMap((side) => {
+    const players = Object.values(lines[side]);
+    const [passer, rusher, receiver, defender] = [
+      best(players, (p) => p.passYards), best(players, (p) => p.rushYards), best(players, (p) => p.receivingYards), best(players, (p) => p.tackles + 3 * p.sacks + 3 * p.picks),
+    ];
+    const abbr = teams[side].abbr;
+    return [
+      passer && `${abbr}  ${shortName(passer.name)}: ${passer.completions}/${passer.attempts}, ${passer.passYards} yds, ${passer.passTouchdowns} TD${passer.interceptions ? `, ${passer.interceptions} INT` : ""}`,
+      rusher && `${abbr}  ${shortName(rusher.name)}: ${rusher.carries} car, ${rusher.rushYards} yds, ${rusher.rushTouchdowns} TD`,
+      receiver && `${abbr}  ${shortName(receiver.name)}: ${receiver.receptions} rec, ${receiver.receivingYards} yds, ${receiver.receivingTouchdowns} TD`,
+      defender && `${abbr}  ${shortName(defender.name)}: ${defender.tackles} tkl, ${defender.sacks} sacks, ${defender.picks} INT`,
+    ].filter((line): line is string => !!line);
+  });
+}
+
+export interface GameCardInput {
+  teams: [Team, Team];
+  events: PlayEvent[];
+  neutralSite: boolean;
+  seed: string;
+  ranks?: [number | undefined, number | undefined];
+  label?: string;
+  players?: [PlayerLines, PlayerLines];
+}
+
+export function gameCard(o: GameCardInput): CardSpec {
+  const [home, away] = o.teams;
+  const box = boxScore(o.events);
+  const score = o.events.at(-1)!.score;
+  const overtime = box[0].byQuarter.length > 4;
+  const place = (side: 0 | 1) => (o.ranks?.[side] !== undefined && o.ranks[side]! <= 25 ? `#${o.ranks[side]}` : undefined);
+  const stat = new Map(statLines());
+  const lines = (side: 0 | 1) => [o.teams[side].abbr, ...Array.from({ length: overtime ? 5 : 4 }, (_, i) => String(box[side].byQuarter[i] ?? 0)), String(score[side])];
+  const winner = score[0] > score[1] ? 0 : 1;
+  return {
+    title: `${away.name} ${o.neutralSite ? "vs" : "at"} ${home.name}`,
+    subtitle: [o.label, "Final", overtime ? "overtime" : "", o.neutralSite ? "neutral field" : ""].filter(Boolean).join(" · "),
+    accent: teamColor(o.teams[winner]),
+    teams: [away, home],
+    footer: `Seed ${o.seed}`,
+    panels: [
+      scoreboardPanel([
+        { team: away, place: place(1), score: String(score[1]), winner: winner === 1, quarters: lines(1).slice(1, -1) },
+        { team: home, place: place(0), score: String(score[0]), winner: winner === 0, quarters: lines(0).slice(1, -1) },
+      ], overtime ? "Final/OT" : "Final"),
+      tablePanel("Team stats", ["", away.abbr, home.abbr], KEY_STATS.map((label) => [label, stat.get(label)!(box[1]), stat.get(label)!(box[0])]), [2.4, 1, 1]),
+      ...(o.players ? [linesPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
+      linesPanel("Scoring", scoringPlays(o.events).filter((e) => e.type !== "extraPoint" && e.type !== "twoPoint").slice(0, 8).map((e) => `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}  ${away.abbr} ${e.score[1]}, ${home.abbr} ${e.score[0]}`), 22),
+    ],
+  };
+}
+
+// ---- many games and situations
+
+const BIN = 7;
+const POINT_BINS: [string, number, number][] = [["0-13", 0, 13], ["14-20", 14, 20], ["21-27", 21, 27], ["28-34", 28, 34], ["35-41", 35, 41], ["42+", 42, 999]];
+
+/** Winning margins in bins of 7, the home team's biggest wins first. */
+function marginBars(teams: [Team, Team], result: SeriesResult, colors: [string, string]): Bar[] {
+  const margins = result.scores.map(([h, a]) => h - a);
+  const top = 4;
+  const sideBars = (side: 0 | 1): Bar[] => {
+    const wins = margins.map((m) => (side === 0 ? m : -m)).filter((m) => m > 0);
+    return Array.from({ length: top }, (_, i) => {
+      const count = wins.filter((m) => Math.min(Math.floor((m - 1) / BIN), top - 1) === i).length;
+      const from = 1 + i * BIN;
+      return { label: `${teams[side].abbr} by ${i === top - 1 ? `${from}+` : `${from}-${from + BIN - 1}`}`, fill: count / margins.length, value: percent(count, margins.length), color: colors[side] };
+    });
+  };
+  const bars = [...sideBars(0).reverse(), ...sideBars(1)];
+  const most = Math.max(...bars.map((b) => b.fill), 0.0001);
+  return bars.map((b) => ({ ...b, fill: b.fill / most }));
+}
+
+export interface SeriesCardInput {
+  teams: [Team, Team];
+  result: SeriesResult;
+  neutralSite: boolean;
+  seed: string;
+  /** the starting state, when the games began mid-game */
+  start?: GameStart;
+}
+
+function startDescription(teams: [Team, Team], start: GameStart): string[] {
+  const quarter = periodName(start.quarter ?? 1);
+  const clock = formatClock(start.clock ?? 900);
+  const next = start.ball
+    ? `${teams[start.ball.offense].name} ball, ${["1st", "2nd", "3rd", "4th"][start.ball.down - 1]} and ${start.ball.distance}, ${start.ball.yardsToGoal} yards from the goal line`
+    : `${teams[start.kickoff ?? 0].name} receives the kickoff`;
+  const [a, b] = start.timeouts ?? [3, 3];
+  return [`${quarter} · ${clock} left`, `${next} · timeouts ${teams[1].abbr} ${b}, ${teams[0].abbr} ${a}`];
+}
+
+export function seriesCard(o: SeriesCardInput): CardSpec {
+  const [home, away] = o.teams;
+  const { result } = o;
+  const n = result.games;
+  const colors = colorsOf(o.teams);
+  const margins = result.scores.map(([h, a]) => h - a).sort((a, b) => a - b);
+  const median = (margins[Math.floor((n - 1) / 2)] + margins[Math.ceil((n - 1) / 2)]) / 2;
+  const close = margins.filter((m) => Math.abs(m) <= 8).length;
+  const leader = median === 0 ? "Even" : `${(median > 0 ? home : away).abbr} by ${Math.abs(median)}`;
+  const average = (side: 0 | 1) => result.average[side].points.toFixed(1);
+  const stat = new Map(statLines(1));
+  const favorite = result.wins[0] >= result.wins[1] ? 0 : 1;
+  const start = o.start;
+  return {
+    title: start ? `Situation: ${away.name} ${o.neutralSite ? "vs" : "at"} ${home.name}` : `${away.name} ${o.neutralSite ? "vs" : "at"} ${home.name}`,
+    subtitle: `${n.toLocaleString()} simulated ${start ? "finishes" : "games"} · ${o.neutralSite ? "neutral field" : `at ${home.name}`}`,
+    accent: teamColor(o.teams[favorite]),
+    teams: [away, home],
+    footer: `Seed ${o.seed}`,
+    panels: [
+      ...(start
+        ? [scoreboardPanel(
+            [{ team: away, score: String(start.score?.[1] ?? 0) }, { team: home, score: String(start.score?.[0] ?? 0) }],
+            startDescription(o.teams, start)[0],
+          ), linesPanel("Starting state", startDescription(o.teams, start).slice(1), 24)]
+        : []),
+      tilesPanel([
+        { label: `${away.abbr} wins`, value: percent(result.wins[1], n), color: colors[1] },
+        { label: `${home.abbr} wins`, value: percent(result.wins[0], n), color: colors[0] },
+        { label: "Median margin", value: leader },
+        { label: start ? "Average final" : "Average score", value: `${average(1)}-${average(0)}` },
+      ]),
+      barsPanel("Winning margin", marginBars(o.teams, result, colors), `${percent(close, n)} decided by 8 or fewer · ${percent(result.overtimeGames, n)} went to overtime`),
+      tablePanel("Points scored", ["", away.abbr, home.abbr], POINT_BINS.map(([label, from, to]) => [label, percent(result.scores.filter((s) => s[1] >= from && s[1] <= to).length, n), percent(result.scores.filter((s) => s[0] >= from && s[0] <= to).length, n)]), [2.4, 1, 1]),
+      ...(start ? [] : [tablePanel("Average team stats", ["", away.abbr, home.abbr], ["Total yards", "Rush att-yds", "Comp-att", "Pass yards", "Turnovers"].map((label) => [label, stat.get(label)!(result.average[1] as TeamStats), stat.get(label)!(result.average[0] as TeamStats)]), [2.4, 1, 1])]),
+    ],
+  };
+}
+
+// ---- one season
+
+export function seasonCard(session: Session): CardSpec {
+  const { season, format } = session;
+  const team = (id: string) => session.teams.get(id)!;
+  const name = (id: string) => team(id).name;
+  const winnerId = champion(season)!;
+  const final = season.records.find((r) => r.stage === "cfp-final")!;
+  const runnerUp = final.home === winnerId ? final.away : final.home;
+  const seeds = new Map(fieldOf(season, format.playoff).seeds.map((t, i) => [t, i + 1]));
+  const before = season.records.filter(beforePlayoff);
+  const recordText = (id: string) => {
+    const r = record(before, id);
+    return `${r.wins}-${r.losses}`;
+  };
+  const conferenceName = new Map(season.alignment.conferences.map((c) => [c.id, c.name.replace("Conference", "").trim()]));
+  const champions = [...conferenceChampions(season, format)].filter(([, id]) => id);
+  const finalists = heismanFinalists(season.records, season.polls.at(-1)!, 3);
+  return {
+    title: `${season.year} season`,
+    subtitle: `${name(winnerId)} are the national champions · ${format.playoff.name}`,
+    accent: teamColor(team(winnerId)),
+    teams: [team(winnerId), team(runnerUp)],
+    footer: `Seed ${season.seed}`,
+    panels: [
+      bracketPanel(format.playoff, season.records, team, seeds),
+      chipsPanel("Final poll", season.polls.at(-1)!.slice(0, 10).map((id, i) => ({ team: team(id), text: `${i + 1}  ${name(id)} ${recordText(id)}` })), 2, 46, 36, true),
+      chipsPanel(format.playoff.championships ? "Conference champions" : "Conference leaders", champions.map(([c, id]) => ({ team: team(id), text: name(id), sub: conferenceName.get(c) })), 2, 56, 40),
+      ...(finalists.length
+        ? [listPanel("Heisman finalists", finalists.map((f, i) => ({ team: team(f.team), head: `${i + 1}  ${shortName(f.player.name)}, ${f.player.position} · ${name(f.team)}`, sub: f.summary, right: `${Math.round(100 * f.share)}%` })))]
+        : []),
+    ],
+  };
+}
+
+// ---- many seasons
+
+export function manySeasonsCard(a: Aggregate, o: { teams: Map<string, Team>; year: number; format: string; seed: string }): CardSpec {
+  const n = a.seasons;
+  const team = (id: string) => o.teams.get(id)!;
+  const order = Object.keys(a.playoff).sort((x, y) => (a.champion[y] ?? 0) - (a.champion[x] ?? 0) || (a.finalist[y] ?? 0) - (a.finalist[x] ?? 0) || (a.playoff[y] ?? 0) - (a.playoff[x] ?? 0));
+  const top = order.slice(0, 8);
+  const most = Math.max(...top.map((t) => a.champion[t] ?? 0), 1);
+  const polled = Object.entries(a.top25).sort((x, y) => y[1].seasons - x[1].seasons || x[1].places / x[1].seasons - y[1].places / y[1].seasons).slice(0, 10);
+  const conferenceTitles = Object.entries(a.conferenceChampion).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  const leader = team(top[0]);
+  return {
+    title: `${o.year} × ${n.toLocaleString()} seasons`,
+    subtitle: `${leader.name} win the title most often (${percent(a.champion[top[0]] ?? 0, n)}) · ${o.format}`,
+    accent: teamColor(leader),
+    teams: [leader, team(top[1] ?? top[0])],
+    footer: `Seed ${o.seed}`,
+    panels: [
+      barsPanel("National championship", top.map((t) => ({ label: team(t).name, fill: (a.champion[t] ?? 0) / most, value: percent(a.champion[t] ?? 0, n), color: teamColor(team(t)) })), "Share of seasons each team won the title"),
+      tablePanel("Playoff and final poll", ["", "Playoff", "Final", "Top 25", "Top 10", "Avg. place"], polled.map(([t, l]) => [team(t).name, percent(a.playoff[t] ?? 0, n), percent((a.champion[t] ?? 0) + (a.finalist[t] ?? 0), n), percent(l.seasons, n), percent(l.top10, n), (l.places / l.seasons).toFixed(1)]), [2.6, 1, 1, 1, 1, 1.2]),
+      barsPanel("Most conference titles", conferenceTitles.map(([t, count]) => ({ label: team(t).name, fill: count / conferenceTitles[0][1], value: percent(count, n), color: teamColor(team(t)) })), "Share of seasons each team won its conference"),
+    ],
+  };
+}

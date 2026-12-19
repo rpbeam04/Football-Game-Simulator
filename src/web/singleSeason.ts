@@ -7,6 +7,8 @@ import { bracketTab } from "./bracketTab.ts";
 import { h } from "./dom.ts";
 import { gamesTab, sortGames } from "./gamesTab.ts";
 import { showGame } from "./gameView.ts";
+import { seasonCard } from "./share/cards.ts";
+import { shareButton } from "./share/shareButton.ts";
 import { pollsTab } from "./pollsTab.ts";
 import { standingsTab } from "./standingsTab.ts";
 import { statsTab } from "./statsTab.ts";
@@ -60,6 +62,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
         h("button", { disabled: busy, onclick: () => void toEnd() }, "Simulate to the end"),
       );
     }
+    if (winner) buttons.push(shareButton(() => seasonCard(session), `${season.year}-season`));
     buttons.push(h("button", { onclick: () => { cancelled = true; stopLive(); exit(); } }, "New season"));
     head.replaceChildren(h("p", { className: "muted" }, `${season.year} season · seed ${options.seed} · ${status}`), ...buttons);
   }
@@ -99,7 +102,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       view,
     );
     stopLive = showGame(view, gameTeams(session, game), session.config, {
-      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, openTeam,
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label, openTeam,
     });
   }
 
@@ -110,7 +113,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       const next = h("button", { className: "primary" }, place < of ? "Next game" : "Finish the week");
       body.replaceChildren(h("p", { className: "muted" }, `${stage}: watching game ${place} of ${of}`), next, view);
       stopLive = showGame(view, gameTeams(session, game), session.config, {
-        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage,
+        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label,
       });
       next.onclick = () => {
         stopLive();

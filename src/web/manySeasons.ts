@@ -1,7 +1,9 @@
 /** Many seasons: how often each team wins the title, finishes ranked, and what records to expect. */
 import { mergeAggregates, emptyAggregate, type Aggregate } from "../season/aggregate.ts";
-import type { PostseasonKey } from "../season/postseason.ts";
+import { POSTSEASONS, type PostseasonKey } from "../season/postseason.ts";
 import { card, h, table } from "./dom.ts";
+import { manySeasonsCard } from "./share/cards.ts";
+import { shareButton } from "./share/shareButton.ts";
 import type { ManyJob, ManyMessage } from "./manyWorker.ts";
 import type { SeasonSetup } from "./seasonSession.ts";
 import { select } from "./seasonUi.ts";
@@ -51,7 +53,8 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
         if (++finished === chunks.length) {
           status.textContent = `${options.count.toLocaleString()} seasons in ${((Date.now() - started) / 1000).toFixed(0)} seconds`;
           bar.parentElement!.hidden = true;
-          results.replaceChildren(...show(total));
+          const picture = shareButton(() => manySeasonsCard(total, { teams: new Map(setup.teams.map((t) => [t.id, t])), year: setup.data.season, format: POSTSEASONS.find(([k]) => k === options.postseason)![1], seed: options.seed }), `${setup.data.season}-seasons`);
+          results.replaceChildren(picture, ...show(total));
         }
       }
     };

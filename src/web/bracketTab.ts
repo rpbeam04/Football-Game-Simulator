@@ -1,4 +1,5 @@
 /** The playoff as a bracket: each game sits beside the games that feed it, lines join them, and the champion is at the end. */
+import { bracketLayout } from "../season/bracketLayout.ts";
 import { fieldOf, projectedChampions, type Match, type Slot } from "../season/postseason.ts";
 import type { GameRecord } from "../season/types.ts";
 import { champion } from "../season/summary.ts";
@@ -44,20 +45,11 @@ export function bracketTab(ctx: Ctx): HTMLElement {
     return h("div", { className: "waiting" }, h("div", {}, sideText(m.a)), h("div", {}, sideText(m.b)), h("small", {}, m.label));
   }
 
-  // Rows: games with no earlier game in the bracket take the next row; every other game sits halfway between the games that feed it.
-  const row = new Map<string, number>();
-  let next = 0;
-  const feeders = (m: Match) => [m.a, m.b].flatMap((s) => ("winner" in s ? [matches.get(s.winner)!] : []));
-  const place = (m: Match): number => {
-    const feed = feeders(m);
-    const y = feed.length ? feed.map(place).reduce((x, z) => x + z, 0) / feed.length : next++;
-    row.set(m.id, y);
-    return y;
-  };
+  const layout = bracketLayout(spec);
+  const { row, feeders, column } = layout;
+  const next = layout.rows;
   const last = spec.matches.at(-1)!;
-  place(last);
   const columns = spec.rounds.length + 1; // the last is the champion
-  const column = (m: Match) => spec.rounds.findIndex((r) => r.id === m.stage);
   const left = (col: number) => col * (WIDTH + GAP);
   const top = (y: number) => TOP + y * ROW;
   const totalWidth = left(columns - 1) + WIDTH;

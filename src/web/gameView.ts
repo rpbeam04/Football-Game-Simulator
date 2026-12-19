@@ -12,6 +12,8 @@ import { scoringPlays, statLines } from "../text/stats.ts";
 import { card, h, logo, table, teamColor, textOn } from "./dom.ts";
 import { driveView } from "./driveView.ts";
 import { liveControls } from "./liveControls.ts";
+import { gameCard } from "./share/cards.ts";
+import { shareButton } from "./share/shareButton.ts";
 
 const EXTRA_PAUSE_MILLISECONDS = 1000;
 
@@ -25,6 +27,8 @@ export interface GameSettings {
   players?: [TeamPlayers | undefined, TeamPlayers | undefined];
   /** the season stage of the game, when it is part of a season (title games keep their starting quarterbacks) */
   stage?: string;
+  /** a name for the game, such as a bowl, shown on the shared picture */
+  label?: string;
   /** when given, a click on a team in the scorebug goes to that team's page */
   openTeam?: (team: string) => void;
 }
@@ -120,6 +124,10 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
       }
     }
     if (shown === events.length) {
+      const lines = actors ? playerBox(events, actors) : undefined;
+      stats.append(h("div", { style: "margin-bottom:0.75rem" }, shareButton(() => gameCard({
+        teams, events, neutralSite: settings.neutralSite, seed: settings.seed, ranks: settings.ranks, label: settings.label, players: lines,
+      }), `${away.abbr}-at-${home.abbr}`)));
       stats.append(card("Scoring", h("ul", { className: "plays" }, ...scoringPlays(events).map((e) => playRow(e, true)))));
     }
   }

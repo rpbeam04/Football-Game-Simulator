@@ -32,6 +32,12 @@ export function textOn(color: string): string {
   return brightness(color) > 0.6 ? "#111111" : "#ffffff";
 }
 
+/** The logo files to try, best first: the dark-background version on a dark color, the other on a light one. */
+export function logoFiles(team: Team, background: string): string[] {
+  const file = team.id.replace(/^fcs-/, "");
+  return [textOn(background) === "#ffffff" ? `${file}-dark` : file, file];
+}
+
 /**
  * The team's logo (npm run build:web copies data/logos to logos/). `background` is the color it sits on: the dark-background
  * version of the logo goes on dark colors, the other on light ones; a team's own color by default, white on plain pages.
@@ -40,8 +46,7 @@ export function textOn(color: string): string {
 export function logo(team: Team, background = teamColor(team)): HTMLElement {
   const color = teamColor(team);
   const element = h("span", { className: "logo", style: `background:${color};color:${textOn(color)}` });
-  const file = team.id.replace(/^fcs-/, "");
-  const variants = [textOn(background) === "#ffffff" ? `${file}-dark` : file, file]; // second is the fallback if the first is missing
+  const variants = logoFiles(team, background);
   const show = (): void => {
     const name = variants.shift();
     if (!name) {
