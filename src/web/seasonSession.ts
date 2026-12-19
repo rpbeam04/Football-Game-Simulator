@@ -36,7 +36,7 @@ export interface Session {
 }
 
 export function newSession(setup: SeasonSetup, seed: string, postseason: PostseasonKey = "cfp12"): Session {
-  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman, postseason);
+  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman, postseason, setup.data.season);
   const season = createSeason(format, setup.data, seed);
   const conferenceOf = new Map(setup.data.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
   return {

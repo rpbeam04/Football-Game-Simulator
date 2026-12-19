@@ -21,6 +21,7 @@ export function bracketTab(ctx: Ctx): HTMLElement {
   const field = fieldOf(season, spec, set ? undefined : projectedChampions(season, format));
   const seeds = new Map(field.seeds.map((t, i) => [t, i + 1]));
   const records = new Map(season.records.map((r) => [r.id, r]));
+  const rankOf = new Map(season.polls.at(-1)!.slice(0, 25).map((t, i) => [t, i + 1])); // bowl teams show their poll ranking
   const matches = new Map(spec.matches.map((m) => [m.id, m]));
   const team = (id: string) => session.teams.get(id)!;
 
@@ -93,6 +94,21 @@ export function bracketTab(ctx: Ctx): HTMLElement {
   for (const m of spec.matches) for (const f of feeders(m)) join(column(f), row.get(f.id)!, column(m), row.get(m.id)!);
   join(column(last), row.get(last.id)!, columns - 1, row.get(last.id)!);
 
+  // The bowl week of the smaller formats, listed under the bracket once the field is set.
+  const bowlStage = spec.bowls && session.stages.find((s) => s.id === "bowls");
+  const bowlGames = bowlStage && set ? bowlStage.games(season, format) : [];
+  const bowls = bowlStage && h("section", { className: "card" },
+    h("h2", {}, bowlStage.name),
+    h("p", { className: "muted" }, `The other New Year's Six bowls (${spec.bowls!.rules === "bcs" ? "BCS tie-ins: Rose Big Ten v Pac-10/12, Sugar SEC, Orange ACC/Big East, Fiesta Big 12, each with at-large teams" : "tie-ins: Rose Big Ten v Pac-12, Sugar SEC v Big 12, Orange ACC v Big Ten/SEC/Notre Dame, the rest at-large"}). The best Group of 5 champion is guaranteed a spot.`),
+    bowlGames.length
+      ? h("div", { className: "bowlgrid" }, ...bowlGames.map((g) => {
+          const record = records.get(g.id);
+          return record
+            ? gameBox(record, { home: team(record.home), away: team(record.away), ranks: rankOf, open: () => ctx.open(record) })
+            : gameBox(g, { home: team(g.home), away: team(g.away), ranks: rankOf });
+        }))
+      : h("p", { className: "muted" }, "The matchups are set after the conference championships."));
+
   return h(
     "div",
     {},
@@ -101,5 +117,6 @@ export function bracketTab(ctx: Ctx): HTMLElement {
       : "Shown is the projected field if the season ended now; it is set after the regular season."}`),
     h("section", { className: "card" }, h("div", { className: "scroll" },
       h("div", { className: "bracket", style: `width:${totalWidth}rem;height:${totalHeight}rem` }, lines, ...nodes))),
+    ...(bowls ? [bowls] : []),
   );
 }

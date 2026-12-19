@@ -21,6 +21,7 @@ export function seasonReport(season: SeasonState, format: SeasonFormat, teams: M
       table(topOfPoll(season).map((r) => [r.rank, name(r.team), r.record])),
   );
   for (const { id, name: title } of format.playoff.rounds) {
+    if (format.playoff.bowls?.before === id) out.push("New Year's Six bowls\n" + stage("bowls").map(line).join("\n"));
     out.push(`${title}\n` + stage(id).map(line).join("\n"));
   }
   const winner = champion(season);

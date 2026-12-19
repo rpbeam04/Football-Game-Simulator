@@ -24,7 +24,7 @@ export type ManyMessage = { progress: number } | { aggregate: Aggregate };
 
 self.onmessage = (message: MessageEvent<ManyJob>) => {
   const { teams, fcsProfile, data, config, ranking, kalman, seeds, postseason } = message.data;
-  const format = realFormat2026(data.schedule, ranking, kalman, postseason);
+  const format = realFormat2026(data.schedule, ranking, kalman, postseason, data.season);
   const map = teamsById(teams, fcsProfile, data.fcs);
   const total = emptyAggregate();
   for (const seed of seeds) {

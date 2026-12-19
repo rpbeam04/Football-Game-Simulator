@@ -11,9 +11,9 @@ import type { ScheduleSource, ScheduledGame, SeasonFormat } from "./types.ts";
 /** A schedule that already exists, such as the real one. */
 export const fixedSchedule = (games: ScheduledGame[]): ScheduleSource => () => games.map((g) => ({ ...g }));
 
-/** The real structure of a season, played from a given schedule and ranked like the AP poll. The postseason defaults to today's 12-team playoff. */
-export function realFormat2026(schedule: ScheduledGame[], ranking: ApParams, strength?: KalmanParams, postseason: PostseasonKey = "cfp12"): SeasonFormat {
-  const playoff = postseasonFormat(postseason);
+/** The real structure of a season, played from a given schedule and ranked like the AP poll. The postseason defaults to today's 12-team playoff; the year picks which bowls host its semifinals. */
+export function realFormat2026(schedule: ScheduledGame[], ranking: ApParams, strength?: KalmanParams, postseason: PostseasonKey = "cfp12", year = 2026): SeasonFormat {
+  const playoff = postseasonFormat(postseason, year);
   return {
     schedule: fixedSchedule(schedule),
     standings: naiveStandings,

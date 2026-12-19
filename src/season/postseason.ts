@@ -1,4 +1,5 @@
 /** The conference championship stage, and the playoff formats: how the field is chosen and how the bracket is played. */
+import { pickBowls, quarterfinalBowls, semifinalBowls, bowlWeek, type BowlRules } from "./bowls.ts";
 import { championshipTeams } from "./standings.ts";
 import { isRegular } from "./summary.ts";
 import type { GameRecord, ScheduledGame, SeasonFormat, SeasonState, Stage } from "./types.ts";
@@ -83,6 +84,8 @@ export interface Postseason {
   /** whether the conferences play their championship games */
   championships: boolean;
   rounds: Round[];
+  /** a week of New Year's Six bowls played before this round, for the formats with fewer than 12 teams */
+  bowls?: { before: string; rules: BowlRules; names: string[] };
   /** every game of the bracket, rounds in order; the last is the national championship */
   matches: Match[];
 }
@@ -95,9 +98,6 @@ const ROUND = {
   final: { id: "cfp-final", name: "National championship" },
 };
 
-/** Bowls for the later rounds (which bowl gets which seed is a placeholder, as in the real rotation). */
-const QUARTER_BOWLS = ["Fiesta Bowl", "Cotton Bowl", "Peach Bowl", "Rose Bowl"];
-const SEMI_BOWLS = ["Orange Bowl", "Sugar Bowl"];
 
 const seed = (n: number): Slot => ({ seed: n });
 const winner = (id: string): Slot => ({ winner: id });
@@ -106,9 +106,9 @@ const semiId = (n: number) => `cfp-semi-${n}`;
 const firstId = (high: number, low: number) => `cfp-first-${high}v${low}`;
 
 /** The quarterfinals (numbered by the top seed's side), then the semifinals and the final: seed 1's side meets seed 4's, 2's meets 3's. */
-function lateRounds(quarters: Match[]): Match[] {
+function lateRounds(quarters: Match[], semiBowls: string[]): Match[] {
   const semis: Match[] = [[1, 4], [2, 3]].map(([x, y], i) => ({
-    id: semiId(i + 1), stage: ROUND.semis.id, tag: `Semifinal ${i + 1}`, label: SEMI_BOWLS[i], a: winner(quarterId(x)), b: winner(quarterId(y)), neutral: true,
+    id: semiId(i + 1), stage: ROUND.semis.id, tag: `Semifinal ${i + 1}`, label: semiBowls[i], a: winner(quarterId(x)), b: winner(quarterId(y)), neutral: true,
   }));
   return [...quarters, ...semis, finalGame(winner(semiId(1)), winner(semiId(2)), "National Championship")];
 }
@@ -116,13 +116,15 @@ function lateRounds(quarters: Match[]): Match[] {
 const finalGame = (a: Slot, b: Slot, label: string): Match => ({ id: "cfp-final", stage: ROUND.final.id, tag: "Final", label, a, b, neutral: true });
 
 /** The bracket of each format. Seeds are the ranking order of the field. */
-export function postseasonFormat(key: PostseasonKey): Postseason {
+export function postseasonFormat(key: PostseasonKey, year = 2026): Postseason {
+  const [semiBowls, quarterBowls] = [semifinalBowls(year), quarterfinalBowls(year)];
   switch (key) {
     case "bcs":
       return {
         key, name: "BCS (2 teams)", size: 2, automatic: 0, championships: true,
         description: "The two highest-ranked teams after the conference championships play for the title (the BCS era, 1998-2013).",
         rounds: [ROUND.final],
+        bowls: { before: ROUND.final.id, rules: "bcs", names: bowlWeek("bcs", year) },
         matches: [finalGame(seed(1), seed(2), "BCS National Championship")],
       };
     case "cfp4":
@@ -130,9 +132,10 @@ export function postseasonFormat(key: PostseasonKey): Postseason {
         key, name: "4-team playoff", size: 4, automatic: 0, championships: true,
         description: "The four highest-ranked teams after the conference championships: 1 plays 4 and 2 plays 3 (2014-2023).",
         rounds: [ROUND.semis, ROUND.final],
+        bowls: { before: ROUND.semis.id, rules: "cfp", names: bowlWeek("cfp", year) },
         matches: [
-          { id: semiId(1), stage: ROUND.semis.id, tag: "Semifinal 1", label: "Rose Bowl", a: seed(1), b: seed(4), neutral: true },
-          { id: semiId(2), stage: ROUND.semis.id, tag: "Semifinal 2", label: "Sugar Bowl", a: seed(2), b: seed(3), neutral: true },
+          { id: semiId(1), stage: ROUND.semis.id, tag: "Semifinal 1", label: semiBowls[0], a: seed(1), b: seed(4), neutral: true },
+          { id: semiId(2), stage: ROUND.semis.id, tag: "Semifinal 2", label: semiBowls[1], a: seed(2), b: seed(3), neutral: true },
           finalGame(winner(semiId(1)), winner(semiId(2)), "National Championship"),
         ],
       };
@@ -142,9 +145,10 @@ export function postseasonFormat(key: PostseasonKey): Postseason {
         key, name: "8-team playoff (5 automatic bids)", size: 8, automatic: 5, championships: true,
         description: "The five highest-ranked conference champions and the three highest-ranked other teams, seeded by the poll. Quarterfinals are played at the higher seed's campus.",
         rounds: [ROUND.quarters, ROUND.semis, ROUND.final],
+        bowls: { before: ROUND.semis.id, rules: "cfp", names: bowlWeek("cfp", year) },
         matches: lateRounds(pairs.map(([x, y], i): Match => ({
           id: quarterId(i + 1), stage: ROUND.quarters.id, tag: `${x}/${y}`, label: "Playoff Quarterfinal", a: seed(x), b: seed(y), neutral: false,
-        }))),
+        })), semiBowls),
       };
     }
     case "cfp12": {
@@ -159,8 +163,8 @@ export function postseasonFormat(key: PostseasonKey): Postseason {
           })),
           ...lateRounds([1, 2, 3, 4].map((top): Match => {
             const [hi, lo] = byTop.get(top)!;
-            return { id: quarterId(top), stage: ROUND.quarters.id, tag: `Quarterfinal ${top}`, label: QUARTER_BOWLS[top - 1], a: seed(top), b: winner(firstId(hi, lo)), neutral: true };
-          })),
+            return { id: quarterId(top), stage: ROUND.quarters.id, tag: `Quarterfinal ${top}`, label: quarterBowls[top - 1], a: seed(top), b: winner(firstId(hi, lo)), neutral: true };
+          }), semiBowls),
         ],
       };
     }
@@ -180,10 +184,10 @@ export function postseasonFormat(key: PostseasonKey): Postseason {
             id: sixteenId(top), stage: ROUND.sixteen.id, tag: `Round of 16, seed ${top}`, label: "Playoff Round of 16", a: seed(top), b: winner(firstId(17 - top, 16 + top)), neutral: false,
           })),
           ...quarters.map(([x, y], i): Match => ({
-            id: quarterId(i + 1), stage: ROUND.quarters.id, tag: `Quarterfinal ${i + 1}`, label: QUARTER_BOWLS[i], a: winner(sixteenId(x)), b: winner(sixteenId(y)), neutral: true,
+            id: quarterId(i + 1), stage: ROUND.quarters.id, tag: `Quarterfinal ${i + 1}`, label: quarterBowls[i], a: winner(sixteenId(x)), b: winner(sixteenId(y)), neutral: true,
           })),
           ...[[1, 2], [3, 4]].map(([x, y], i): Match => ({
-            id: semiId(i + 1), stage: ROUND.semis.id, tag: `Semifinal ${i + 1}`, label: SEMI_BOWLS[i], a: winner(quarterId(x)), b: winner(quarterId(y)), neutral: true,
+            id: semiId(i + 1), stage: ROUND.semis.id, tag: `Semifinal ${i + 1}`, label: semiBowls[i], a: winner(quarterId(x)), b: winner(quarterId(y)), neutral: true,
           })),
           finalGame(winner(semiId(1)), winner(semiId(2)), "National Championship"),
         ],
@@ -217,5 +221,33 @@ export function playoffStages(spec: Postseason): Stage[] {
   }));
 }
 
-/** All the stages after the regular season for a postseason: the championship games (if played) and the bracket. */
-export const postseasonStages = (spec: Postseason): Stage[] => [...(spec.championships ? [conferenceChampionships] : []), ...playoffStages(spec)];
+/** Every conference's champion by conference id: the winner of its title game, or its leader when it has none. */
+export function conferenceChampions(season: SeasonState, format: SeasonFormat): Map<string, string> {
+  const played = regularRecords(season.records);
+  const titleWinners = new Map(season.records.filter((r) => r.stage === "championships").map((r) => [r.id, r.winner]));
+  return new Map(season.alignment.conferences.map((c) => [c.id, titleWinners.get(`championship-${c.id}`) ?? format.standings(played, c, season.seed)[0]]));
+}
+
+/** The week of New Year's Six bowls that do not host playoff games. Teams in the bracket or the title game are not available. */
+function bowlStage(spec: Postseason): Stage {
+  const { rules, names } = spec.bowls!;
+  return {
+    id: "bowls",
+    name: "New Year's Six bowls",
+    poll: false,
+    games(season, format) {
+      const conferenceOf = new Map(season.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
+      const picks = pickBowls(rules, names, season.polls.at(-1)!, conferenceChampions(season, format), fieldOf(season, spec).seeds, (t) => conferenceOf.get(t) ?? "independent");
+      return picks.map(({ bowl, teams: [home, away] }): ScheduledGame => ({
+        id: `bowl-${bowl.toLowerCase().replace(/\W+/g, "-")}`, stage: "bowls", home, away, neutral: true, conference: false, label: bowl,
+      }));
+    },
+  };
+}
+
+/** All the stages after the regular season for a postseason: the championship games (if played), the bowl week (if any) and the bracket. */
+export function postseasonStages(spec: Postseason): Stage[] {
+  const rounds = playoffStages(spec);
+  const at = rounds.findIndex((s) => s.id === spec.bowls?.before);
+  return [...(spec.championships ? [conferenceChampionships] : []), ...(spec.bowls ? [...rounds.slice(0, at), bowlStage(spec), ...rounds.slice(at)] : rounds)];
+}

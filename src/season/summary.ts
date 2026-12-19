@@ -3,7 +3,7 @@ import type { Conference, GameRecord, SeasonFormat, SeasonState } from "./types.
 
 /** A regular-season game: a numbered week, or a late week such as Army-Navy. */
 export const isRegular = (r: GameRecord) => /^(week|late)-/.test(r.stage);
-export const beforePlayoff = (r: GameRecord) => !r.stage.startsWith("cfp-");
+export const beforePlayoff = (r: GameRecord) => !/^(cfp-|bowls)/.test(r.stage);
 
 export function record(records: GameRecord[], team: string): { wins: number; losses: number } {
   const games = records.filter((r) => r.home === team || r.away === team);

@@ -16,7 +16,7 @@ A phased, implementation-ordered roadmap for building a mathematically grounded,
 * **Field position effects on plays:** Fitted from data, next to team ratings.
 * **Down and distance effects on plays:** The same method; together these should close the excess punts.
 * **Selection committee ranking:** The playoff is seeded from the AP-style poll; the real committee ranks differently (it can be fitted to the real committee rankings the same way).
-* **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the playoff bowls are already in.
+* **Bowl games:** Fill the roughly 36 other bowls from conference tie-ins and team selection; the New Year's Six bowls (all of them, with tie-ins) are already in.
 * **Real conference tiebreakers:** Replace the naive standings rule with each conference's official procedure.
 * **Score effect on fourth downs:** Quarters 1-3 use one go rate whatever the score. Fit it from data: real teams go far less with a two-score lead and more when two scores behind.
 * **Preseason poll accuracy:** Now roster talent, last season's final AP position and returning usage (Indiana fixed, Big 12 back in the top 25; 19 to 22 of the real top 25 on held-out seasons). Still about 3 SEC teams too many. Transfers and coaching changes could be added next; they also feed the Kalman uncertainty.

@@ -107,7 +107,7 @@ function playSeason(): void {
   const data = loadSeasonData(year);
   const key = (flags.postseason ?? "cfp12") as PostseasonKey;
   if (!POSTSEASONS.some(([k]) => k === key)) throw new Error(`--postseason is one of ${POSTSEASONS.map(([k]) => k).join(", ")}`);
-  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams(), key);
+  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams(), key, year);
   const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
   const season = simulateSeason(createSeason(format, data, seed), format, teams, config, true, loadPlayers(year));
   console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);

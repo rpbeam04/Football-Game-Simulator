@@ -311,9 +311,9 @@ test("every postseason format plays its own bracket and crowns one champion", ()
   const teams = teamsById(loadTeams(path), loadFcsProfile(path), data.fcs);
   const config = loadConfig(2026);
   const shape: Record<PostseasonKey, [string, number][]> = {
-    bcs: [["championships", 10], ["cfp-final", 1]],
-    cfp4: [["championships", 10], ["cfp-semifinals", 2], ["cfp-final", 1]],
-    cfp8: [["championships", 10], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
+    bcs: [["championships", 10], ["bowls", 4], ["cfp-final", 1]],
+    cfp4: [["championships", 10], ["bowls", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
+    cfp8: [["championships", 10], ["cfp-quarterfinals", 4], ["bowls", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
     cfp12: [["championships", 10], ["cfp-first-round", 4], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
     cfp24: [["championships", 0], ["cfp-first-round", 8], ["cfp-round-of-16", 8], ["cfp-quarterfinals", 4], ["cfp-semifinals", 2], ["cfp-final", 1]],
   };
@@ -334,6 +334,30 @@ test("every postseason format plays its own bracket and crowns one champion", ()
       assert.ok(field.indexOf(r.home) < field.indexOf(r.away), `${key} ${r.id} home is the better seed`);
       assert.equal(r.neutral, format.playoff.matches.find((m) => m.id === r.id)!.neutral);
     }
+  }
+  // the bowl week never repeats a team of the bracket, and its tie-ins hold
+  for (const key of ["bcs", "cfp4", "cfp8"] as const) {
+    const format = realFormat2026(data.schedule, loadRankingParams(), undefined, key);
+    const season = simulateSeason(createSeason(format, data, "bowls"), format, teams, config, false);
+    const field = fieldOf(season, format.playoff).seeds;
+    const bowls = season.records.filter((r) => r.stage === "bowls");
+    const bowlTeams = bowls.flatMap((r) => [r.home, r.away]);
+    assert.equal(new Set(bowlTeams).size, bowlTeams.length, `${key} no team plays two bowls`);
+    assert.ok(bowlTeams.every((t) => !field.includes(t)), `${key} bowl teams are not in the bracket`);
+    assert.deepEqual(bowls.map((r) => r.label).sort(), format.playoff.bowls!.names.slice().sort());
+    const conferenceOf = new Map(season.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
+    const rose = bowls.find((r) => r.label === "Rose Bowl")!;
+    const bigTen = season.records.find((r) => r.id === "championship-big-ten")!.winner;
+    if (key === "bcs" && !field.includes(bigTen)) assert.ok([rose.home, rose.away].includes(bigTen), "the Big Ten champion plays in the Rose Bowl");
+  }
+  // the real semifinal bowls of the playoff era, in every format
+  const hosts: Record<number, string[]> = { 2016: ["Peach Bowl", "Fiesta Bowl"], 2021: ["Orange Bowl", "Cotton Bowl"], 2024: ["Orange Bowl", "Cotton Bowl"], 2025: ["Fiesta Bowl", "Peach Bowl"] };
+  for (const [year, names] of Object.entries(hosts)) {
+    for (const [key] of POSTSEASONS) {
+      const semis = postseasonFormat(key, Number(year)).matches.filter((m) => m.stage === "cfp-semifinals").map((m) => m.label);
+      if (key !== "bcs") assert.deepEqual(semis, names, `${year} ${key}`);
+    }
+    assert.ok(!postseasonFormat("cfp8", Number(year)).bowls!.names.some((b) => names.includes(b)), `${year} bowl week avoids the semifinal hosts`);
   }
   // the 8-team field is the five best champions plus the best others; the 24-team field is the top 24 of the poll
   const eight = realFormat2026(data.schedule, loadRankingParams(), undefined, "cfp8");

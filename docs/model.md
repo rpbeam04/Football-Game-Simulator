@@ -275,6 +275,17 @@ input to a game, only to who is chosen for the playoff.
   bids for the best-ranked conference champions plus three others, seeded by ranking; quarterfinals on the higher seed's
   campus, then the Orange and Sugar bowls. **24 teams**: no conference championship games; the top 24 of the poll after
   the regular season, seeds 1-8 with byes, the first two rounds on campus. The field is picked by ranking in every format.
+- Bowl week and semifinal hosts (`src/season/bowls.ts`). For 2014-2025 the semifinals are played in the bowls that hosted
+  them that year in every format (for 2026 and earlier years, Orange and Sugar as a placeholder); the 12 and 24 team
+  quarterfinals use the other four New Year's Six bowls. The BCS, 4-team and 8-team formats also play a bowl week
+  (stage `bowls`) with the New Year's Six bowls that host no playoff game, before the semifinals (BCS: the title game).
+  Teams in the bracket or title game are unavailable. BCS tie-ins: Rose = Big Ten champion v Pac-10/12 champion, Sugar =
+  SEC champion, Orange = ACC (or Big East) champion, Fiesta = Big 12 champion, each paired with an at-large team; a
+  champion already in the title game is replaced by an at-large team. CFP tie-ins: Rose Big Ten v Pac-12, Sugar SEC v
+  Big 12, Orange ACC v Big Ten, SEC or Notre Dame, the rest at-large; a tie-in takes the best-ranked team of its
+  conferences if ranked in the top 25, otherwise the best-ranked team left. The best-ranked Group of 5 champion is
+  guaranteed a bowl (BCS: only if ranked 12th or better), and no conference sends more than two teams to the
+  BCS bowls and title game. The tie-ins are hand-set rules, not fitted.
 - Real scores are ignored: every game is simulated, though the ratings were fitted from the
   same season.
 
