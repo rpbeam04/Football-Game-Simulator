@@ -39,9 +39,8 @@ export function liveControls(actions: LiveActions) {
     element: h(
       "div",
       { className: "live-controls" },
-      h("div", { className: "row" }, pause, h("button", { onclick: actions.skip }, "Skip to end")),
-      h("div", { className: "row" }, h("label", { htmlFor: "speed" }, "Time between plays"), speed),
-      h("label", { className: "toggle" }, "Extra second after scores and change of possession", extra),
+      h("div", { className: "row" }, pause, h("button", { onclick: actions.skip }, "Skip to end"), speed),
+      h("label", { className: "toggle" }, "Extra second after scores, turnovers", extra),
     ),
     milliseconds: () => Number(speed.value) * 1000,
     extraPause: () => extra.checked,

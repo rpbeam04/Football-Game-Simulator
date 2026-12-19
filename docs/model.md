@@ -400,4 +400,4 @@ The Heisman model (`src/season/heisman.ts`) is naive and hand-set: production = 
 
 ## Drive chart
 
-Live games show the drive in progress on a field (`src/web/driveChart.ts`): the home team's goal line is on the left, the away team's on the right, and each play is a row with a bar in its team's color from the snap to where the play ended (dashed for punts and kicks, striped for penalties, a mark for plays with no gain, a red outline for turnovers). The chart goes away when the game is over, when the play by play is read by drive instead.
+Live games show the latest 8 plays as bars on a field (`src/web/driveChart.ts`), newest at the top, with no text: the home team's goal line is on the left, the away team's on the right, and each bar runs from the snap to where the play ended. Offensive plays are in the team's color; kickoffs, punts, field goals and plays that end in a turnover are in its alternate color (a tint of the team color where the alternate is white or too close to it). Penalties are striped, plays with no gain are a small mark. The chart goes away when the game is over, when the play by play is read by drive instead.

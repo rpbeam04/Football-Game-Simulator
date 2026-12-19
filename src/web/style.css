@@ -46,6 +46,8 @@ label.toggle.off { opacity: 0.45; }
 .live-controls { margin-bottom: 0.75rem; }
 .live-controls .row { margin-bottom: 0.25rem; }
 .live-controls .row select { flex: 0 0 auto; width: auto; }
+.live-controls .row button { white-space: nowrap; }
+.live-controls label.toggle { min-height: 2.25rem; }
 .modes button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 .scorebug { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); margin-bottom: 0.75rem; }
@@ -162,19 +164,15 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 .sharerow { display: flex; justify-content: center; margin: 1.25rem 0 0.5rem; }
 .sharerow button { flex: none; width: auto; min-width: 12rem; }
 
-/* drive chart: the field is 120 yards wide counting both end zones; the plays are rows of bars */
-.drivechart { position: relative; margin-top: 0.5rem; }
-.drivechart .yardnumbers { position: relative; height: 1.25rem; font-size: 0.8125rem; color: var(--muted); }
-.drivechart .yardnumbers span { position: absolute; transform: translateX(-50%); }
-.drivechart .field { position: relative; background: #e3efe0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; padding: 0.25rem 0; }
+/* drive chart: the field is 120 yards wide counting both end zones; the latest plays are thin bars, newest on top */
+.drivechart { margin-bottom: 0.5rem; }
+.drivechart .field { position: relative; background: #e3efe0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; padding: 0.1875rem 0; }
 .drivechart .yard { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0, 0, 0, 0.18); }
 .drivechart .yard.goal { background: rgba(0, 0, 0, 0.45); }
-.drivechart .endzone { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0.9; font-size: 0.8125rem; font-weight: 700; }
-.drivechart .endzone span { writing-mode: vertical-rl; transform: rotate(180deg); }
-.drivechart .playrow { position: relative; height: 1.75rem; }
-.drivechart .bar { position: absolute; top: 0.3125rem; height: 1.125rem; border-radius: 3px; background: var(--team); }
-.drivechart .bar.kick { background: transparent; border: 2px dashed var(--team); }
+.drivechart .endzone { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0.92; }
+.drivechart .endzone .logo { width: 1.5rem; height: 1.5rem; font-size: 0.5rem; border: 0; }
+.drivechart .playrow { position: relative; height: 0.875rem; }
+.drivechart .bar { position: absolute; top: 0.0625rem; height: 0.75rem; border-radius: 2px; background: var(--team); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6); }
 .drivechart .bar.penalty { background: repeating-linear-gradient(45deg, #999, #999 4px, #ddd 4px, #ddd 8px); }
 .drivechart .bar.mark { width: 0.375rem !important; margin-left: -0.1875rem; }
-.drivechart .bar.turnover { box-shadow: 0 0 0 2px #c00; }
-.drivechart .words { position: absolute; top: 0.25rem; font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; text-shadow: 0 0 3px #e3efe0, 0 0 3px #e3efe0; }
+.live-controls .row.pace { flex-wrap: nowrap; }

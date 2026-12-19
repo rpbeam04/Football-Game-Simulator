@@ -98,10 +98,9 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     scorebug.replaceChildren(team(1), team(0), h("div", { className: "status" }, h("span", {}, clock), h("span", {}, detail)));
   }
 
-  /** The drive in progress as bars on a field; it goes away with the live feed once the game is over. */
+  /** The latest plays as bars on a field; it goes away with the live feed once the game is over. */
   function drawChart(): void {
-    const drawn = settings.live && shown < events.length ? driveChart(events.slice(0, shown), events[shown], teams) : null;
-    chart.replaceChildren(...(drawn ? [drawn] : []));
+    chart.replaceChildren(...(settings.live && shown < events.length ? [driveChart(events.slice(0, shown), teams)] : []));
   }
 
   function drawStats(): void {
