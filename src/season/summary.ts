@@ -13,15 +13,24 @@ export function record(records: GameRecord[], team: string): { wins: number; los
 
 const text = ({ wins, losses }: { wins: number; losses: number }) => `${wins}-${losses}`;
 
-/** A conference from first to last, with conference and regular-season records. */
+/**
+ * A conference from first to last, with conference and regular-season records. In a conference with divisions each row also
+ * has its division name and its record in games against its own division.
+ */
 export function conferenceTable(season: SeasonState, format: SeasonFormat, conference: Conference) {
   const regular = season.records.filter(isRegular);
   const order = format.standings(regular, conference, season.seed);
-  return order.map((team) => ({
-    team,
-    conference: text(record(regular.filter((r) => r.conference), team)),
-    overall: text(record(regular, team)),
-  }));
+  const divisionOf = (team: string) => Object.entries(conference.divisions ?? {}).find(([, members]) => members.includes(team))?.[0] ?? "";
+  return order.map((team) => {
+    const division = divisionOf(team);
+    return {
+      team,
+      division,
+      conference: text(record(regular.filter((r) => r.conference), team)),
+      inDivision: text(record(regular.filter((r) => r.conference && division && divisionOf(r.home) === division && divisionOf(r.away) === division), team)),
+      overall: text(record(regular, team)),
+    };
+  });
 }
 
 /** The latest poll's top teams with their records. Before the playoff this is the poll that seeds it. */

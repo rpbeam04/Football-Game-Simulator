@@ -12,10 +12,10 @@ import { fieldOf, playoffField, POSTSEASONS, postseasonFormat, type PostseasonKe
 import { apRanking, holdIdleTeams, honorHeadToHead, naiveRanking } from "../src/season/rankings.ts";
 import { startBeliefs, updateBeliefs } from "../src/season/kalman.ts";
 import { actualTeam, createSeason, gameSeed, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
-import { isRegular } from "../src/season/summary.ts";
+import { conferenceTable, isRegular } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import { championshipTeams, naiveStandings } from "../src/season/standings.ts";
-import type { Conference, GameRecord, SeasonState } from "../src/season/types.ts";
+import type { Conference, GameRecord, SeasonFormat, SeasonState } from "../src/season/types.ts";
 
 const conference: Conference = { id: "c", name: "C", teams: ["a", "b", "c", "d"], divisions: null, championship: "topTwo" };
 let n = 0;
@@ -46,6 +46,15 @@ test("title game teams: top two, or the best of each division", () => {
   const divided: Conference = { ...conference, championship: "divisionWinners", divisions: { East: ["a", "b"], West: ["c", "d"] } };
   assert.deepEqual(championshipTeams(divided, order), ["d", "a"]);
   assert.deepEqual(championshipTeams({ ...conference, championship: null }, order), []);
+});
+
+test("a conference table tells the divisions apart and counts division games", () => {
+  const divided: Conference = { ...conference, championship: "divisionWinners", divisions: { East: ["a", "b"], West: ["c", "d"] } };
+  const season = { records: [game("a", "b", [10, 7]), game("a", "c", [7, 3]), game("c", "d", [7, 10])], seed: "s" } as unknown as SeasonState;
+  const rows = conferenceTable(season, { standings: naiveStandings } as unknown as SeasonFormat, divided);
+  const a = rows.find((r) => r.team === "a")!;
+  assert.deepEqual([a.division, a.conference, a.inDivision], ["East", "2-0", "1-0"]);
+  assert.equal(rows.find((r) => r.team === "d")!.division, "West");
 });
 
 test("the playoff takes the five best champions, then the best others, seeded by rank", () => {
