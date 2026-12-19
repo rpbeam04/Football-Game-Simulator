@@ -62,7 +62,6 @@ export function gamesTab(ctx: Ctx): HTMLElement {
         away: session.teams.get(game.away)!,
         ranks,
         open: upcoming ? undefined : () => ctx.open(game),
-        openTeam: ctx.openTeam,
         watch: upcoming && ctx.weekly
           ? { checked: ui.watch.has(game.id), change: (on) => (on ? ui.watch.add(game.id) : ui.watch.delete(game.id)) }
           : undefined,

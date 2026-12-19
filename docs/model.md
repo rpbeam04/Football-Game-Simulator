@@ -289,7 +289,7 @@ The web app's Season page (marked beta) starts with a choice.
   (`src/season/stats.ts`). Player statistics come from the real names layer (see Players).
 - Teams (`src/web/teamPage.ts`) is one team's page: overall and conference record, conference place and
   poll rank up top, then Schedule (results open the game), Roster (names with season lines), Stats and Poll
-  history. Clicking a team in any scorebug (game boxes, the playoff bracket, a replayed game) opens it.
+  history. Clicking a team in the scorebug of a replayed game (the game summary) opens it; the boxes on the Games and Playoff tabs open the game.
 - Many seasons run in parallel workers without box scores. Each season is boiled down to its
   champion, finalist, playoff field, final top 25, conference champions and records
   (`src/season/aggregate.ts`), and the results show title, final and playoff odds, top 25
