@@ -73,6 +73,28 @@ the effect is pulled toward zero, so a team needs evidence to move away from
 what its talent suggests. The engine uses the fitted numbers directly; there
 are no hand-set strength knobs.
 
+## Finishing drives (leverage ratings)
+
+Some teams score more than their yards say. Over seasons since 2012 (NFL) and 2021 (college), a team's points per drive
+after controlling for yards per play and turnovers repeats from one half of a season to the other: split-half
+correlation 0.26 for NFL offenses (0.41 for a full season), 0.08 for NFL defenses, 0.13 for college offenses (0.24) and
+0.11 for college defenses (0.19). What carries it differs by league: third and fourth down conversions beyond what the
+distance predicts are the most persistent piece in the NFL (full-season 0.46, college 0.32), while the college
+residual also rests on the red zone (touchdowns per trip 0.32 against 0.19 in the NFL, field goal tries per drive 0.40
+against 0.20). So both leagues get the same piece: for the skills in `LEVERAGE_SKILLS` (`scripts/fit.py`) each team gets a
+second offense and defense effect that counts only on third and fourth downs and inside the opponent's 20, pulled
+toward zero four times harder than the all-down effect. `build_teams.py` stores it as `leverage` (z-scores) and
+`matchup.ts` adds it on those snaps; the two definitions of a leverage snap (`is_leverage` and `isLeverage`) must match.
+The all-down ratings now describe the other snaps, so `scripts/calibrate.py` still fits without the leverage columns.
+
+How much it helps: predicting NFL 2023-25 and college 2024-25 from earlier games only (`evaluate.py`, with and
+without `--no-leverage`), points missed rms moved 13.08 to 13.10 (2023), 13.10 to 13.04 (2024), 13.39 to 13.31 (2025)
+in the NFL and 16.04 to 15.99 (2024), 16.46 to 16.43 (2025) in college; winners picked and the Brier score are
+unchanged within a game or two. That is inside the noise, so the piece is kept because it is principled and
+never clearly worse, not because it is proven. It does not lift the 2026 Bills (rating +0.5, 15th, against a 12-2
+record and +8.2 points per game): their extra scoring is not in these effects. Next ideas: fourth-down aggression
+and field position from turnovers, and the compression of all NFL ratings (spread 3.0 points against 4.2 observed).
+
 ## Where the other numbers come from
 
 | Decision | Source |

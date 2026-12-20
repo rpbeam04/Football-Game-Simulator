@@ -31,6 +31,11 @@ export interface Team {
   };
   offense: Ratings;
   defense: Ratings;
+  /**
+   * z-scores added to the ratings above on third and fourth downs and inside the 20 (finishing drives), for the skills
+   * in LEVERAGE_SKILLS of scripts/fit.py. Missing in older team files.
+   */
+  leverage?: { offense: Partial<Ratings>; defense: Partial<Ratings> };
   /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
   specialTeams: { kicking: number; range: number; punting: number };
   /** z-scores for penalties committed as the offense and as the defense; positive = fewer flags */

@@ -12,6 +12,8 @@ import subprocess
 
 import numpy as np
 
+import fit
+
 from build_teams import build, write
 from playdata import DATA, ROOT, load_games, raw
 
@@ -92,7 +94,7 @@ def season_records(rows: list) -> None:
           f"{np.mean(np.abs(scores) > 2):.0%} of teams beyond 2 standard deviations (about 5% expected)")
 
 
-def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int) -> list:
+def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True) -> list:
     folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
@@ -101,7 +103,7 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
     jobs = []
     for week in sorted({r["week"] for r in rows}):
         path = folder / f"teams_week{week}.json"
-        write(build(year, [g for g in games if g["week"] < week], talent, penalty), path, year)
+        write(build(year, [g for g in games if g["week"] < week], talent, penalty, leverage), path, year)
         jobs += [{**r, "teamsFile": str(path)} for r in rows if r["week"] == week]
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
@@ -119,8 +121,12 @@ def main() -> None:
     parser.add_argument("--talent", type=float, default=1.0, help="0 removes the roster talent starting point")
     parser.add_argument("--penalty", type=float, default=1.0, help="multiplies how hard ratings are pulled to average")
     parser.add_argument("--simulations", type=int, default=1000)
+    parser.add_argument("--no-leverage", action="store_true", help="leave the third/fourth down and red zone ratings out")
+    parser.add_argument("--leverage-penalty", type=float, help="how much harder the leverage effects are pulled to zero (default in fit.py)")
     args = parser.parse_args()
-    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations)
+    if args.leverage_penalty:
+        fit.LEVERAGE_PENALTY = args.leverage_penalty
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage)
     report(rows)
     season_records(rows)
 

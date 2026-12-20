@@ -27,6 +27,16 @@ PENALTIES = [5, 10, 20, 40, 80, 160, 320, 640, 1280]
 SPLIT_WEEKS = [4, 7, 10, 13]
 SHRINKAGE = 0.3  # chosen on 2026 weeks 7-10, then checked on the weeks after
 FCS = "FCS"  # every non-FBS opponent is rated as one team
+# Finishing drives: on third and fourth downs and inside the 20 some teams do better or worse than their all-down ratings
+# say (an offense that converts, a defense that holds). These skills get a second effect that counts only on those snaps.
+LEVERAGE_SKILLS = ["sack", "interception", "completion", "passExplosive", "passGain", "rushExplosive", "rushGain"]
+# how much harder the leverage effects are pulled toward zero than the all-down ones (they rest on a third of the plays)
+LEVERAGE_PENALTY = 4.0
+
+
+def is_leverage(down: int, yards_to_goal: int) -> bool:
+    """The engine asks the same question in src/engine/matchup.ts."""
+    return down >= 3 or yards_to_goal <= 20
 
 
 def team_list(year: int) -> list:
@@ -43,7 +53,7 @@ def talent_scores(year: int, teams: list) -> np.ndarray:
 
 
 def observations(games: list, teams: list) -> dict:
-    """skill -> arrays of (offense, defense, home, happened, week)."""
+    """skill -> arrays of (offense, defense, home, happened, week, leverage)."""
     index = {t: i for i, t in enumerate(teams)}
     fcs = index[FCS]
     rows = {skill: [] for skill in SKILLS}
@@ -55,23 +65,32 @@ def observations(games: list, teams: list) -> dict:
             offense, defense = index.get(play["offense"], fcs), index.get(play["defense"], fcs)
             home = 0 if game["neutral"] else 1 if play["offense"] == play["home"] else -1
             for skill, happened in skill_events(play, snap):
-                rows[skill].append((offense, defense, home, happened, game["week"]))
+                rows[skill].append((offense, defense, home, happened, game["week"], int(is_leverage(play["down"], play["yardsToGoal"]))))
     return {skill: np.array(values, dtype=np.int64).T for skill, values in rows.items()}
 
 
-def design(offense, defense, home, talent, teams: int):
-    """Columns: average, home, offense talent, defense talent, offense teams, defense teams."""
+def design(offense, defense, home, talent, teams: int, leverage=None):
+    """
+    Columns: average, home, offense talent, defense talent, offense teams, defense teams, and (for the leverage skills)
+    offense teams and defense teams again, counting only on leverage snaps.
+    """
     n = len(offense)
-    rows = np.repeat(np.arange(n), 6)
-    columns = np.stack([
-        np.zeros(n, int), np.ones(n, int), np.full(n, 2), np.full(n, 3), 4 + offense, 4 + teams + defense], 1).ravel()
-    values = np.stack([np.ones(n), home, talent[offense], talent[defense], np.ones(n), np.ones(n)], 1).ravel()
-    return sparse.csr_matrix((values, (rows, columns)), shape=(n, 4 + 2 * teams))
+    columns = [np.zeros(n, int), np.ones(n, int), np.full(n, 2), np.full(n, 3), 4 + offense, 4 + teams + defense]
+    values = [np.ones(n), home, talent[offense], talent[defense], np.ones(n), np.ones(n)]
+    width = 4 + 2 * teams
+    if leverage is not None:
+        columns += [4 + 2 * teams + offense, 4 + 3 * teams + defense]
+        values += [leverage.astype(float), leverage.astype(float)]
+        width += 2 * teams
+    rows = np.repeat(np.arange(n), len(columns))
+    return sparse.csr_matrix((np.stack(values, 1).ravel(), (rows, np.stack(columns, 1).ravel())), shape=(n, width))
 
 
-def logistic_ridge(x, y, penalty: float, free: int = 4, offset=0.0) -> np.ndarray:
-    """Newton's method. The first `free` columns are not penalized."""
+def logistic_ridge(x, y, penalty: float, free: int = 4, offset=0.0, extra: int = 0) -> np.ndarray:
+    """Newton's method. The first `free` columns are not penalized, and the last `extra` ones are penalized more."""
     strength = np.full(x.shape[1], float(penalty))
+    if extra:
+        strength[-extra:] *= LEVERAGE_PENALTY
     strength[:free] = 1e-6
     weights = np.zeros(x.shape[1])
     for _ in range(30):
@@ -85,7 +104,7 @@ def logistic_ridge(x, y, penalty: float, free: int = 4, offset=0.0) -> np.ndarra
     return weights
 
 
-def choose_penalty(x, y, week, offset=None, free: int = 4) -> int:
+def choose_penalty(x, y, week, offset=None, free: int = 4, extra: int = 0) -> int:
     """The penalty whose ratings best predict weeks they were not fitted on."""
     offset = np.zeros(len(y)) if offset is None else offset
     losses = np.zeros(len(PENALTIES))
@@ -94,7 +113,7 @@ def choose_penalty(x, y, week, offset=None, free: int = 4) -> int:
         if not train.any() or not test.any():
             continue
         for i, penalty in enumerate(PENALTIES):
-            weights = logistic_ridge(x[train], y[train], penalty, free, offset[train])
+            weights = logistic_ridge(x[train], y[train], penalty, free, offset[train], extra)
             p = 1 / (1 + np.exp(-(x[test] @ weights + offset[test])))
             losses[i] -= np.sum(y[test] * np.log(p) + (1 - y[test]) * np.log(1 - p))
     if not losses.any():
@@ -102,30 +121,36 @@ def choose_penalty(x, y, week, offset=None, free: int = 4) -> int:
     return PENALTIES[int(np.argmin(losses))]
 
 
-def fit_skill(data, talent: np.ndarray, penalty: int | None = None) -> dict:
-    offense, defense, home, happened, week = data
+def fit_skill(data, talent: np.ndarray, penalty: int | None = None, leverage: bool = False) -> dict:
+    offense, defense, home, happened, week, snap = data
     teams = len(talent)
-    x, y = design(offense, defense, home, talent, teams), happened.astype(float)
+    extra = 2 * teams if leverage else 0
+    x, y = design(offense, defense, home, talent, teams, snap if leverage else None), happened.astype(float)
     if penalty is None:
-        penalty = choose_penalty(x, y, week) * SHRINKAGE
-    w = logistic_ridge(x, y, penalty)
-    return {
+        penalty = choose_penalty(x, y, week, extra=extra) * SHRINKAGE
+    w = logistic_ridge(x, y, penalty, extra=extra)
+    fitted = {
         "average": w[0],
         "home": w[1],
         "talent": (w[2], w[3]),
         "penalty": penalty,
         # total effect on the chance of the event, in log-odds
         "offense": w[2] * talent + w[4:4 + teams],
-        "defense": w[3] * talent + w[4 + teams:],
+        "defense": w[3] * talent + w[4 + teams:4 + 2 * teams],
     }
+    if leverage:
+        # what the team does differently on third and fourth downs and inside the 20, on top of the all-down effect
+        fitted["leverageOffense"] = w[4 + 2 * teams:4 + 3 * teams]
+        fitted["leverageDefense"] = w[4 + 3 * teams:]
+    return fitted
 
 
-def fit_all(games: list, year: int, penalties: dict | None = None, talent_weight: float = 1.0) -> tuple[list, dict]:
+def fit_all(games: list, year: int, penalties: dict | None = None, talent_weight: float = 1.0, leverage: bool = True) -> tuple[list, dict]:
     """talent_weight=0 switches the talent starting point off, for testing."""
     teams = team_list(year)
     talent = talent_scores(year, teams) * talent_weight
     data = observations(games, teams)
-    return teams, {s: fit_skill(data[s], talent, penalties and penalties[s]) for s in SKILLS}
+    return teams, {s: fit_skill(data[s], talent, penalties and penalties[s], leverage and s in LEVERAGE_SKILLS) for s in SKILLS}
 
 
 def shrink(samples: dict) -> dict:

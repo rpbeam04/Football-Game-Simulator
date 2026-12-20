@@ -16,17 +16,17 @@ from pathlib import Path
 import numpy as np
 
 from discipline import fit_discipline
-from fit import BAD_FOR_OFFENSE, SKILLS, fit_all
+from fit import BAD_FOR_OFFENSE, LEVERAGE_SKILLS, SKILLS, fit_all
 from playdata import DATA, NFL, ROOT, TEAM_PREFIX, load_games, raw
 from tendencies import fit_tendencies, logit
 
 
-def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: float = 1.0) -> list:
-    """The last two arguments exist so evaluate.py can test their effect."""
+def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: float = 1.0, leverage: bool = True) -> list:
+    """The last three arguments exist so evaluate.py can test their effect."""
     league = json.loads((DATA / f"league-{year}.json").read_text(encoding="utf-8"))
     info = {t["school"]: t for t in raw(year, "teams.json")}
     penalties = {s: p * penalty_factor for s, p in league["penalty"].items()}
-    teams, skills = fit_all(games, year, penalties, talent_weight)
+    teams, skills = fit_all(games, year, penalties, talent_weight, leverage)
     tendencies = fit_tendencies(games, teams, league)["effects"]
     flags = fit_discipline(games, teams, league)
     scale = league["scale"]
@@ -60,6 +60,10 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
             # fewer flags than average is positive, like every other rating
             "discipline": {side: z(-flags[side][i], "discipline") for side in ("offense", "defense")},
             "homeField": 1,
+            **({"leverage": {
+                "offense": {s: z(sign[s] * skills[s]["leverageOffense"][i], s) for s in LEVERAGE_SKILLS},
+                "defense": {s: z(-sign[s] * skills[s]["leverageDefense"][i], s) for s in LEVERAGE_SKILLS},
+            }} if leverage else {}),
         })
     return built
 

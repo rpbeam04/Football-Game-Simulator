@@ -245,7 +245,7 @@ def main():
     league = {"source": {"season": args.year, "games": len(games)}, **league_tables(fbs_games)}
 
     print("Fitting skill ratings (choosing each penalty by predicting later weeks)...")
-    teams, skills = fit_all(games, args.year)
+    teams, skills = fit_all(games, args.year, leverage=False)
     rated = slice(0, len(teams) - 1)  # everyone but the FCS stand-in
     league["scale"], league["homeEdge"], league["penalty"] = {}, {}, {}
     for name in SKILLS:
