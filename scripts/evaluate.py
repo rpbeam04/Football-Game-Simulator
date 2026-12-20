@@ -15,7 +15,7 @@ import numpy as np
 import fit
 
 from build_teams import build, write
-from playdata import DATA, ROOT, load_games, raw
+from playdata import DATA, ROOT, TEAM_PREFIX, load_games, raw
 
 
 def results_and_lines(year: int) -> list:
@@ -94,7 +94,27 @@ def season_records(rows: list) -> None:
           f"{np.mean(np.abs(scores) > 2):.0%} of teams beyond 2 standard deviations (about 5% expected)")
 
 
-def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True) -> list:
+def blend_prior(teams: list, prev: dict, played: dict, games: float, keep: float) -> None:
+    """
+    Pulls each team's ratings toward `keep` times last season's (a team's strength carries over only in part), counting last
+    season as worth `games` games against the `played` games of this one. Rewrites the ratings in place.
+    """
+    def mix(now, before, weight):
+        if isinstance(now, dict):
+            return {k: mix(v, before.get(k, 0.0), weight) for k, v in now.items()}
+        return round((1 - weight) * now + weight * keep * before, 2)
+
+    for team in teams:
+        old = prev.get(team["id"])
+        if not old:
+            continue
+        weight = games / (games + played.get(team["name"], 0))
+        for group in ("offense", "defense", "specialTeams", "discipline", "leverage"):
+            if group in team and group in old:
+                team[group] = mix(team[group], old[group], weight)
+
+
+def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True, prior=None) -> list:
     folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
@@ -103,7 +123,16 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
     jobs = []
     for week in sorted({r["week"] for r in rows}):
         path = folder / f"teams_week{week}.json"
-        write(build(year, [g for g in games if g["week"] < week], talent, penalty, leverage), path, year)
+        before = [g for g in games if g["week"] < week]
+        teams = build(year, before, talent, penalty, leverage)
+        if prior:
+            previous = json.loads((DATA / "teams" / f"{TEAM_PREFIX}-{year - 1}.json").read_text(encoding="utf-8"))
+            played = {}
+            for g in before:
+                for name in {p["offense"] for p in g["plays"]} | {p["defense"] for p in g["plays"]}:
+                    played[name] = played.get(name, 0) + 1
+            blend_prior(teams, {t["id"]: t for t in previous["teams"]}, played, *prior)
+        write(teams, path, year)
         jobs += [{**r, "teamsFile": str(path)} for r in rows if r["week"] == week]
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
@@ -121,12 +150,13 @@ def main() -> None:
     parser.add_argument("--talent", type=float, default=1.0, help="0 removes the roster talent starting point")
     parser.add_argument("--penalty", type=float, default=1.0, help="multiplies how hard ratings are pulled to average")
     parser.add_argument("--simulations", type=int, default=1000)
+    parser.add_argument("--prior", type=float, nargs=2, metavar=("GAMES", "KEEP"), help="start from last season: it counts as GAMES games and keeps KEEP of its ratings")
     parser.add_argument("--no-leverage", action="store_true", help="leave the third/fourth down and red zone ratings out")
     parser.add_argument("--leverage-penalty", type=float, help="how much harder the leverage effects are pulled to zero (default in fit.py)")
     args = parser.parse_args()
     if args.leverage_penalty:
         fit.LEVERAGE_PENALTY = args.leverage_penalty
-    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage)
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior)
     report(rows)
     season_records(rows)
 
