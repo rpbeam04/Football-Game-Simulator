@@ -32,7 +32,7 @@ export function textOn(color: string): string {
   return brightness(color) > 0.6 ? "#111111" : "#ffffff";
 }
 
-/** Where the logos are, and whether the league has a dark-background version of each (college does, the NFL does not). */
+/** Where the logos are, and whether the league has a dark-background version of each (both leagues do). */
 const logos = { folder: "logos/", dark: true };
 export const logoFolder = () => logos.folder;
 export function setLogos(folder: string, dark: boolean): void {

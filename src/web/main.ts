@@ -22,7 +22,7 @@ const LEAGUES = {
     matchup: { home: "texas", away: "boise-state" }, dynasty: "Dynasty",
   },
   nfl: {
-    name: "NFL", dir: "data/nfl/", logos: "logos/nfl/", darkLogos: false, teamFile: (year: number) => `teams/nfl-${year}.json`,
+    name: "NFL", dir: "data/nfl/", logos: "logos/nfl/", darkLogos: true, teamFile: (year: number) => `teams/nfl-${year}.json`,
     years: [2026, 2025, 2024, 2023, 2018, 2013, 2007, 2002], first: "2002 to 2026, a season from each era",
     matchup: { home: "kansas-city-chiefs", away: "buffalo-bills" }, dynasty: "Franchise",
   },

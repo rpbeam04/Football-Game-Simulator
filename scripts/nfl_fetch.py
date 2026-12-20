@@ -283,20 +283,22 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
 
 
 def fetch_logos(force: bool) -> None:
-    """Today's team logos (ESPN's 500 pixel PNGs with transparent backgrounds, listed in the nflverse teams table) as data/nfl/logos/<slug>.png; a franchise keeps its logo for every season. The squared logos nflverse hosts are cropped and have solid backgrounds."""
+    """Today's team logos (ESPN's 500 pixel PNGs with transparent backgrounds, listed in the nflverse teams table) as data/nfl/logos/<slug>.png and <slug>-dark.png (for dark backgrounds); a franchise keeps its logo for every season. The squared logos nflverse hosts are cropped and have solid backgrounds."""
     import urllib.request
     import nflreadpy as nfl
 
     out = ROOT / "data" / "nfl" / "logos"
     out.mkdir(parents=True, exist_ok=True)
     for team in nfl.load_teams().to_dicts():
-        path = out / f"{slug(team['team_name'])}.png"
-        if path.exists() and not force:
-            continue
-        url = team["team_logo_espn"]
-        with urllib.request.urlopen(url, timeout=60) as response:
-            path.write_bytes(response.read())
-        print(f"logo     {path.name}")
+        # the plain logo goes on light colors; ESPN's "500-dark" version goes on dark ones (the pages pick by the color behind it)
+        for suffix, folder in (("", "500"), ("-dark", "500-dark")):
+            path = out / f"{slug(team['team_name'])}{suffix}.png"
+            if path.exists() and not force:
+                continue
+            url = team["team_logo_espn"].replace("/500/", f"/{folder}/")
+            with urllib.request.urlopen(url, timeout=60) as response:
+                path.write_bytes(response.read())
+            print(f"logo     {path.name}")
     try:  # trim each logo to its artwork and fit it in a square (the pages show them at most about 120 pixels wide; needs Pillow, skipped without it)
         from PIL import Image
     except ImportError:
