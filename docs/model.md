@@ -222,8 +222,14 @@ of 2022 to 2026 (`data/ranking.json`); `src/season/rankings.ts` runs it. A team'
 score = talent weight x roster talent + (1 - talent weight) x results + last poll's position + conference term + championship term
 talent weight = h / (h + games played)     (h = 4.4: talent counts 82% after 1 game, 42% after 6, 27% after 12)
 results = win %, strength of schedule (opponents' roster talent), margin, the latest game,
-          wins over teams ranked at the time, losses to teams that were not
+          wins over teams ranked at the time, losses to teams that were not,
+          losses squared (each further loss costs more than the one before)
 ```
+
+The losses-squared term (-0.26 per loss squared) came from a simulated season (seed 514751021) in which 9-3 and 9-4 SEC teams
+sat above a 12-1 conference champion from the Big 12, because strength of schedule and wins over ranked teams are linear and
+the record term is not enough on its own. Fitted on the real 2022-26 polls, it improved held-out log-likelihood in four of five
+seasons (for example 2026: -43.8 to -42.7) and the final poll's overlap with the real top 25 (22-23 to 22-24 of 25).
 
 The preseason poll is fitted separately, from three things: roster talent, returning usage and where the team
 finished last season (the year before's final AP poll, `lastFinal` in the season file, built by

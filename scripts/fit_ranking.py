@@ -34,8 +34,8 @@ from playdata import ROOT, raw
 SEASONS = [2022, 2023, 2024, 2025, 2026]
 POLL = "AP Top 25"
 CONFERENCES = ("SEC", "Big 12")  # conference names as CFBD gives them
-FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin", "champion")
-START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7, 0.0] + [0.0] * len(CONFERENCES))
+FIELD = ("hLog", "talent", "win", "schedule", "margin", "previous", "fcsTalent", "rankedWins", "badLosses", "lastMargin", "champion", "lossesSq")
+START = np.array([np.log(4.0), 1.0, 4.0, 1.0, 1.0, 3.0, -2.0, 1.0, -1.0, 0.7, 0.0, 0.0] + [0.0] * len(CONFERENCES))
 PRESEASON = ("preTalent", "carry", "returning")
 PRESEASON_START = np.array([2.0, 3.0, 0.0])
 TOP = 25
@@ -144,18 +144,18 @@ def features(season: Season, week: int, history: list) -> dict:
         previous[team] = previous_score(rank)
     return {"games": count, "win": wins / np.maximum(count, 1), "margin": margin / np.maximum(count, 1),
             "talentSum": talent_sum, "fcsGames": fcs_games, "rankedWins": ranked_wins, "badLosses": bad_losses,
-            "last": last, "previous": previous, "champion": champion, "talent": season.talent, "conference": season.conference}
+            "losses": count - wins, "last": last, "previous": previous, "champion": champion, "talent": season.talent, "conference": season.conference}
 
 
 def scores(theta: np.ndarray, f: dict) -> np.ndarray:
     h = np.exp(theta[0])
-    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm, champion = theta[1:11]
+    talent, win, schedule_w, margin, prev, fcs, ranked, bad, lastm, champion, loss_sq = theta[1:12]
     played = h / (h + f["games"])  # weight on talent
     # average opponent talent; an FCS opponent counts as `fcs`
     schedule = np.where(f["games"] > 0, (f["talentSum"] + fcs * f["fcsGames"]) / np.maximum(f["games"], 1), 0.0)
     resume = (win * (f["win"] - 0.5) + schedule_w * schedule + margin * f["margin"] / 10
-              + ranked * f["rankedWins"] + bad * f["badLosses"] + lastm * f["last"])
-    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"] + champion * f["champion"] + f["conference"] @ theta[11:]
+              + ranked * f["rankedWins"] + bad * f["badLosses"] + lastm * f["last"] + loss_sq * f["losses"] ** 2)
+    return played * talent * f["talent"] + (1 - played) * resume + prev * f["previous"] + champion * f["champion"] + f["conference"] @ theta[12:]
 
 
 def preseason_scores(pre: np.ndarray, season: Season) -> np.ndarray:

@@ -48,6 +48,8 @@ export interface ApParams {
   rankedWins: number;
   badLosses: number;
   lastMargin: number;
+  /** times the number of losses squared: each further loss costs a team more than the one before */
+  lossesSq: number;
   /** added to the score of a team that won its conference championship game (only counts once it is played) */
   champion: number;
   /** added to the score of every team in the conference (by name): the AP ranks the SEC lower and the Big 12 higher than talent and schedule say */
@@ -178,7 +180,7 @@ export function apRanking(p: ApParams, options: { headToHead?: boolean; idleHold
       const margin = line.games ? line.margin / line.games : 0;
       const resume =
         p.win * record + p.schedule * schedule + (p.margin * margin) / 10 +
-        p.rankedWins * line.ranked + p.badLosses * line.bad + p.lastMargin * line.last;
+        p.rankedWins * line.ranked + p.badLosses * line.bad + p.lastMargin * line.last + p.lossesSq * (line.games - line.wins) ** 2;
       return (
         weight * p.talent * (talent[team] ?? 0) + (1 - weight) * resume + p.previous * (previous.get(team) ?? 0) +
         (p.conference[conferences[team]] ?? 0) + (champions.has(team) ? p.champion : 0)
