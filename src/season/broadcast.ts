@@ -34,6 +34,9 @@ const STAKES = 1.2; // what a game that decides something adds, in the last week
 const CROSS_FLEX = 2; // games a week that may go to the other conference's network
 const SPREAD = 7.4; // points of strength per unit of log-odds of winning: 13.5 points of game spread
 
+/** Teams on Pacific time: 1:00 PM Eastern is 10:00 AM for them, so the NFL does not put their home games there. */
+const PACIFIC = new Set(["seattle-seahawks", "san-francisco-49ers", "los-angeles-rams", "los-angeles-chargers", "las-vegas-raiders"]);
+
 const TV = { cbs: "CBS", fox: "FOX", nbc: "NBC", espn: "ESPN", abc: "ABC", prime: "Prime Video", nflnet: "NFL Network" };
 
 /** Networks of the prime-time windows in a season. */
@@ -162,9 +165,12 @@ export function broadcastWeek(games: ScheduledGame[], week: number, last: boolea
       free.delete(pick.id);
     }
   }
-  // everything left is the 1:00 window on the visitor's network
+  // everything left is the 1:00 window on the visitor's network, except a game at a Pacific time team, which waits for the
+  // late window of the network that shows it (4:25 on the doubleheader network, 4:05 on the other)
   return games.map((g): ScheduledGame => {
-    const slot = slotOf.get(g.id) ?? { window: "early" as Window, channel: TV[baseNetwork(g, conf)] };
+    const network = baseNetwork(g, conf);
+    const late: Window = network === doubleheader ? "late425" : "late405";
+    const slot = slotOf.get(g.id) ?? { window: PACIFIC.has(g.home) ? late : ("early" as Window), channel: TV[network] };
     return { ...g, broadcast: { ...TIMES[slot.window], channel: slot.channel } };
   });
 }
@@ -191,6 +197,12 @@ export function broadcastPlayoff(games: ScheduledGame[], round: string, season: 
   const slots = PLAYOFF_SLOTS[round === "nfl-wild-card" && games.length === 4 ? "nfl-wild-card-4" : round === "nfl-divisional" && season.year < 2020 ? "nfl-divisional-old" : round] ?? [];
   const quality = (g: ScheduledGame) => [g.home, g.away].reduce((sum, t) => sum + winPercent(t, season.records, season.beliefs, data.priorGames) + (data.brand[t] ?? 0), 0);
   const ranked = [...games].sort((a, b) => quality(a) - quality(b) || a.id.localeCompare(b.id));
+  // a Pacific time host does not play at 1:00 PM Eastern: it swaps windows with the next game (the one before, for the last)
+  const early = slots.findIndex(([, time]) => time === "1:00 PM");
+  if (early >= 0 && early < ranked.length && PACIFIC.has(ranked[early].home)) {
+    const other = early + 1 < ranked.length ? early + 1 : early - 1;
+    if (other >= 0 && !PACIFIC.has(ranked[other].home)) [ranked[early], ranked[other]] = [ranked[other], ranked[early]];
+  }
   // the best games take the best windows; the games come back in kickoff order, as a schedule lists them
   return byKickoff(ranked.map((g, i) => {
     const [day, time, who] = slots[i] ?? ["Sun", "1:00 PM", "conf"];

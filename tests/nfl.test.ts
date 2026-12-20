@@ -10,7 +10,7 @@ import { nflFormat } from "../src/season/nflFormat.ts";
 import { nflPostseason } from "../src/season/nflPostseason.ts";
 import { nflStandings } from "../src/season/nflStandings.ts";
 import { slotTeam } from "../src/season/postseason.ts";
-import { createSeason, playNextStage, simulateSeason } from "../src/season/season.ts";
+import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
 import { champion } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import type { Conference, GameRecord } from "../src/season/types.ts";
@@ -177,4 +177,22 @@ test("an NFL season with player names keeps player lines that add up to the team
       assert.ok(Object.values(lines).some((p) => p.carries > 0), "ball carriers have names");
     });
   }
+});
+
+test("a game at a Pacific time team never kicks off at 1:00 PM Eastern", () => {
+  const data = loadSeasonData(2025, "nfl");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2025, loadBroadcast());
+  const pacific = new Set(["seattle-seahawks", "san-francisco-49ers", "los-angeles-rams", "los-angeles-chargers", "las-vegas-raiders"]);
+  let hosted = 0;
+  for (const seed of ["w1", "w2", "w3"]) {
+    const season = createSeason(format, data, seed);
+    for (const stage of stagesOf(season, format).filter((s) => /^(week|late)-/.test(s.id))) {
+      for (const g of stage.games(season, format)) {
+        if (!pacific.has(g.home) || !g.broadcast) continue;
+        hosted += 1;
+        assert.notEqual(g.broadcast.time, "1:00 PM", `${g.home} hosts at ${g.broadcast.day} ${g.broadcast.time}`);
+      }
+    }
+  }
+  assert.ok(hosted > 40, "the check saw the Pacific time teams' home games");
 });
