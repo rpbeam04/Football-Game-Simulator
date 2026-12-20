@@ -82,6 +82,8 @@ function describeAction(e: PlayEvent, teams: [Team, Team], actors: Actors): stri
     case "fieldGoal":
       return `${who(actors.kicker, team)} ${e.yards}-yard field goal is ${e.result === "good" ? "GOOD" : "NO GOOD"}.`;
     case "kickoff":
+      if (e.onside === "recovered") return `Onside kick recovered by ${teams[e.offense === 0 ? 1 : 0].name}!`;
+      if (e.onside === "failed") return `Onside kick fails. ${team} take over.`;
       if (e.touchdown !== null) return `Kickoff returned by ${team}.${scored}`;
       return `${actors.kicker ? `${shortName(actors.kicker.name)} kickoff` : "Kickoff"} to ${team}, start at own ${e.yards}.`;
     case "extraPoint":

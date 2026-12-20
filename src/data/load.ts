@@ -35,7 +35,7 @@ export function loadConfig(season: number = seasonOf(), league: LeagueId = "cfb"
     tuning: readJson(new URL("tuning.json", dir)),
     context: readJson(existsSync(own) ? own : new URL("context.json", dir)),
   };
-  return league === "nfl" ? { ...config, rules: nflRules(season), availability: readJson(new URL("availability.json", dir)) } : config;
+  return league === "nfl" ? { ...config, rules: nflRules(season), availability: readJson(new URL("availability.json", dir)), lateGame: readJson(new URL("lategame.json", dir)) } : config;
 }
 
 /** The overtime and try rules in force in an NFL season (data/nfl/rules.json). */

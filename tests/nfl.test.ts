@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { leagueOf, loadConfig, loadFcsProfile, loadTeams, nflRules } from "../src/data/load.ts";
 import { loadBroadcast, loadKalmanParams, loadPlayers, loadSeasonData } from "../src/data/season.ts";
 import { simulateGame } from "../src/engine/game.ts";
+import { lateFourthShifts, onsideKick, onsideOutcome, twoPointChance } from "../src/engine/lategame.ts";
 import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
+import { createRng } from "../src/engine/rng.ts";
 import type { Rules } from "../src/engine/types.ts";
 import { byKickoff } from "../src/season/broadcast.ts";
 import { nflFormat } from "../src/season/nflFormat.ts";
@@ -249,4 +251,53 @@ test("an NFL season plays the quarterback the chain says, names him on the plays
     assert.deepEqual(record.quarterbacks, [passerFor(teams.get(record.home)!, season.seed, record.round, config.availability), passerFor(teams.get(record.away)!, season.seed, record.round, config.availability)]);
     assert.ok(record.players![0][record.quarterbacks![0]]?.attempts > 0, `${record.quarterbacks![0]} threw for ${record.home}`);
   }
+});
+
+test("the NFL late-game rules are fitted, and college keeps its own", () => {
+  assert.ok(loadConfig(2024, "nfl").lateGame);
+  assert.equal(loadConfig(2024, "cfb").lateGame, undefined);
+  const late = loadConfig(2024, "nfl").lateGame!;
+  // going for two follows the chart: down 2 late yes, up 6 (a 7-point lead after the kick) no
+  assert.ok(twoPointChance(late, -2, 4, 200) > 0.8);
+  assert.ok(twoPointChance(late, 5, 4, 200) > 0.8);
+  assert.ok(twoPointChance(late, 6, 4, 200) < 0.05);
+  assert.ok(twoPointChance(late, 6, 1, 800) < 0.05);
+  // trailing by a touchdown with a minute left, a fourth down is a go; tied in the first half of the quarter it is mostly not
+  assert.ok(lateFourthShifts(late, -6, 4, 60, 3).go > 3);
+  assert.ok(lateFourthShifts(late, 0, 4, 800, 3).go < 0);
+});
+
+test("a trailing NFL team kicks onside late, sometimes recovers, and never does so earlier", () => {
+  const late = loadConfig(2024, "nfl").lateGame!;
+  const rng = createRng("onside");
+  const tries = (lead: number, quarter: number, clock: number) => Array.from({ length: 400 }, () => onsideKick(late, rng, lead, quarter, clock)).filter(Boolean).length;
+  assert.ok(tries(6, 4, 60) > 200, "down 6 with a minute left, nearly always");
+  assert.equal(tries(6, 3, 60), 0);
+  assert.equal(tries(-3, 4, 60), 0, "the team that is ahead never kicks onside");
+  assert.ok(tries(6, 4, 800) < 20);
+  const outcomes = Array.from({ length: 2000 }, () => onsideOutcome(late, rng));
+  const recovered = outcomes.filter((o) => o.recovered).length / outcomes.length;
+  assert.ok(recovered > 0.04 && recovered < 0.16, `recovered ${recovered}`);
+  assert.ok(outcomes.every((o) => o.yardsToGoal >= 1 && o.yardsToGoal <= 99));
+});
+
+test("simulated NFL games contain onside kicks, and the kicking team gets the ball back after a recovery", () => {
+  const teams = loadTeams(path(2024));
+  const config = loadConfig(2024, "nfl");
+  let onside = 0, recovered = 0;
+  for (let i = 0; i < 400; i++) {
+    const { events } = simulateGame(teams[i % 32], teams[(i + 5) % 32], config, { seed: `os${i}` });
+    events.forEach((e, k) => {
+      if (!e.onside) return;
+      onside += 1;
+      assert.equal(e.type, "kickoff");
+      if (e.onside === "recovered") {
+        recovered += 1;
+        const next = events.slice(k + 1).find((n) => n.down >= 1);
+        if (next) assert.notEqual(next.offense, e.offense, "the kicking team has the ball");
+      }
+    });
+  }
+  assert.ok(onside > 20 && onside < 400, `${onside} onside kicks in 400 games`);
+  assert.ok(recovered < onside);
 });

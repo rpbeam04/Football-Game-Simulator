@@ -180,6 +180,47 @@ export interface Config {
   rules?: { regular: Rules; playoff: Rules };
   /** NFL: how often a team's first-choice quarterback misses games (data/nfl/availability.json); everyone plays when left out */
   availability?: Availability;
+  /** NFL: fitted late-game decisions (data/nfl/lategame.json); the hand-written rules apply when left out */
+  lateGame?: LateGame;
+}
+
+/** The late-game rules fitted to the NFL by scripts/lategame_fit.py. See lategame.ts for how each part is read. */
+export interface LateGame {
+  fourth: {
+    /** the offense's lead, inclusive upper bounds of each column */
+    leads: number[];
+    /** seconds left in the fourth quarter, inclusive upper bounds of each row; overtime is one more row */
+    times: number[];
+    /** log-odds added to the usual chance of going for it, [time row][lead column] */
+    go: { cells: number[][] };
+    /** the same for kicking rather than punting, plus the effect of the distance to go (Config.context's distances) */
+    kick: { level: number; distance: number[]; cells: number[][] };
+  };
+  twoPoint: {
+    /** the lead after the touchdown that the first column stands for */
+    minLead: number;
+    /** chance of going for two, [phase: first three quarters, fourth over 5:00, last 5:00 and overtime][lead - minLead] */
+    rates: number[][];
+  };
+  kneel: {
+    /** seconds left in the fourth quarter and the lead of the team with the ball: inclusive upper bounds */
+    times: number[];
+    leads: number[];
+    /** chance of kneeling although the clock arithmetic of playcall.ts would not yet have the team do so, [time][lead] */
+    rate: number[][];
+  };
+  onside: {
+    /** seconds left in the fourth quarter and the trailing team's deficit: inclusive upper bounds */
+    times: number[];
+    deficits: number[];
+    /** chance the team that just scored is kicked an onside kick to, [time][deficit] */
+    attempt: number[][];
+    /** chance the kicking team gets the ball back */
+    recover: number;
+    /** yards to goal of the offense that gets the ball, as quantiles: the kicking team after a recovery, the receivers after a failure */
+    startRecovered: number[];
+    startFailed: number[];
+  };
 }
 
 /** A two-state chain: the chance he misses a game after playing the one before, and the chance he misses the next one too. */
@@ -271,6 +312,8 @@ export interface PlayEvent {
   timeouts: [number, number];
   /** score after the play */
   score: [number, number];
+  /** kickoffs only: an onside kick, and whether the kicking team got the ball back */
+  onside?: "recovered" | "failed";
 }
 
 /** The two leagues the simulator plays: college football ("cfb") and the NFL, each with its own folder of model files. */

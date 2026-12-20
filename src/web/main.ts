@@ -186,9 +186,9 @@ function season(): void {
     loadPlayers(year),
     fetchJson(`${dir}seasons/${year}.json`), season_ === "cfb" ? fetchJson("data/ranking.json") : undefined, fetchJson(`${dir}kalman.json`),
     fetchJson(`${dir}league-${year}.json`), fetchJson(dir + teamFile(year)),
-    ...(season_ === "nfl" ? [fetchJson(`${dir}rules.json`), fetchJson(`${dir}context-${year}.json`).catch(() => config.context), fetchJson(`${dir}broadcast.json`), fetchJson(`${dir}availability.json`)] : []),
+    ...(season_ === "nfl" ? [fetchJson(`${dir}rules.json`), fetchJson(`${dir}context-${year}.json`).catch(() => config.context), fetchJson(`${dir}broadcast.json`), fetchJson(`${dir}availability.json`), fetchJson(`${dir}lategame.json`)] : []),
   ]).then(
-    ([players, file, ranking, kalman, league_, teamFile_, rules, context, broadcast, availability]) => {
+    ([players, file, ranking, kalman, league_, teamFile_, rules, context, broadcast, availability, lateGame]) => {
       if (cancelled) return;
       app.replaceChildren();
       const data = {
@@ -201,7 +201,7 @@ function season(): void {
         strength: file.strength,
         schedule: file.schedule,
       };
-      const yearConfig: Config = { league: league_, tuning: config.tuning, context: context ?? config.context, ...(rules ? { rules: rulesInForce(rules.eras, year) } : {}), ...(availability ? { availability } : {}) };
+      const yearConfig: Config = { league: league_, tuning: config.tuning, context: context ?? config.context, ...(rules ? { rules: rulesInForce(rules.eras, year) } : {}), ...(availability ? { availability } : {}), ...(lateGame ? { lateGame } : {}) };
       const changeYear = (next: number) => {
         seasonYear = next;
         route();

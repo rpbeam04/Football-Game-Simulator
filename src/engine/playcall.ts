@@ -1,6 +1,7 @@
 /** Coaching decisions: what to call, when to hurry, when to sit on the ball. */
 import { fourthDownShifts } from "./context.ts";
 import { inFieldGoalRange, triesFieldGoal } from "./kicking.ts";
+import { earlyKneelChance, lateFourthShifts, twoPointChance, USUAL_FLOOR } from "./lategame.ts";
 import { adjust, logit } from "./math.ts";
 import { chance, random } from "./rng.ts";
 import { margin, situationFor } from "./situation.ts";
@@ -11,10 +12,14 @@ export type Call = "rush" | "pass" | "punt" | "fieldGoal" | "kneel";
 // Upper bounds; must match scripts/calibrate.py
 const DISTANCE_BUCKETS = [1, 3, 6, 10, 99];
 const FIELD_ZONES = [5, 20, 30, 37, 45, 55, 70, 100];
+// the distances of context.json (scripts/context_fit.py), which the fitted kick effect is indexed by
+const DISTANCES = [1, 3, 6, 10, 15, 99];
 
 export function callPlay(game: GameState, config: Config): Call {
   if (canRunOutClock(game)) return "kneel";
   if (lastChanceKick(game, config)) return "fieldGoal";
+  // NFL: a team that has the game won kneels before the arithmetic above says it must, as often as real teams did (any down)
+  if (config.lateGame && game.quarter === 4 && chance(game.rng, earlyKneelChance(config.lateGame, margin(game), game.clock))) return "kneel";
   if (game.down === 4) {
     const decision = fourthDown(game, config);
     if (decision !== "go") return decision;
@@ -51,7 +56,8 @@ export function callTimeout(game: GameState, config: Config, seconds: number): S
   return null;
 }
 
-export function goForTwo(game: GameState): boolean {
+export function goForTwo(game: GameState, config: Config): boolean {
+  if (config.lateGame) return chance(game.rng, twoPointChance(config.lateGame, margin(game), game.quarter, game.clock));
   if (game.quarter > 5 && game.rules.overtime.kind === "college") return true;
   if (game.quarter < 4) return false;
   const lead = margin(game);
@@ -76,7 +82,8 @@ function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal
   const lead = margin(game);
   const kickable = inRange(game, config);
 
-  if (quarter >= 4) {
+  // with the fitted late-game rules the lead and the time left only move the usual odds, below
+  if (quarter >= 4 && !config.lateGame) {
     const late = quarter > 4 || clock <= 240;
     if (lead < -8 && clock <= 600) return "go";
     if (late && lead < -3) return "go";
@@ -89,8 +96,11 @@ function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal
 
   const zone = FIELD_ZONES.findIndex((upper) => yardsToGoal <= upper);
   const bucket = DISTANCE_BUCKETS.findIndex((upper) => distance <= upper);
-  const shifts = fourthDownShifts(config.context, lead, quarter, distance);
-  const go = adjust(config.league.goOnFourth[zone][bucket], shifts.go + config.league.scale.aggression * game.teams[game.possession].tendencies.aggression);
+  const shifts = config.lateGame && quarter >= 4
+    ? lateFourthShifts(config.lateGame, lead, quarter, clock, DISTANCES.findIndex((upper) => distance <= upper))
+    : fourthDownShifts(config.context, lead, quarter, distance);
+  const usual = config.lateGame && quarter >= 4 ? Math.max(config.league.goOnFourth[zone][bucket], USUAL_FLOOR) : config.league.goOnFourth[zone][bucket];
+  const go = adjust(usual, shifts.go + config.league.scale.aggression * game.teams[game.possession].tendencies.aggression);
   if (random(game.rng) < go) return "go";
   // college overtime has no punts
   if (quarter > 4 && game.rules.overtime.kind === "college") return kickable ? "fieldGoal" : "go";

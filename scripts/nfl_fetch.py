@@ -181,6 +181,8 @@ def convert_play(row: dict, names: dict, scores: dict) -> dict | None:
     elif kind == "kickoff":
         returned = touchdown and row["td_team"] == defense
         out.update(playType="Kickoff Return Touchdown" if returned else "Kickoff", playText="kickoff")
+        if "onside" in desc.lower():
+            out["onside"] = True  # the late-game rules (context_fit.py) fit when teams try it and how often it works
     elif kind == "field_goal":
         result = row["field_goal_result"]
         out.update(playType="Field Goal Good" if result == "made" else "Blocked Field Goal" if result == "blocked"

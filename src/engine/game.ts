@@ -9,6 +9,7 @@ import { contextShifts } from "./context.ts";
 import { drawFoulAfterPlay, drawPenalty, type Flag } from "./penalties.ts";
 import { clamp, quantile } from "./math.ts";
 import { passPlay, runPlay } from "./outcomes.ts";
+import { onsideKick, onsideOutcome } from "./lategame.ts";
 import { callPlay, callTimeout, goForTwo } from "./playcall.ts";
 import { chance, createRng, random } from "./rng.ts";
 import { margin } from "./situation.ts";
@@ -132,6 +133,16 @@ function useClock(game: GameState, event: PlayEvent, seconds: number): void {
 
 function kickoffPlay(game: GameState, config: Config): PlayEvent {
   const event = snapshot(game, "kickoff", "return");
+  const late = config.lateGame;
+  // a trailing team late in the fourth quarter may kick onside (the receiving team's lead is the kicker's deficit)
+  if (late && onsideKick(late, game.rng, margin(game), game.quarter, game.clock)) {
+    const outcome = onsideOutcome(late, game.rng);
+    useClock(game, event, stoppageSeconds(game, config, "kickoff"));
+    event.onside = outcome.recovered ? "recovered" : "failed";
+    event.yards = 100 - outcome.yardsToGoal;
+    startDrive(game, outcome.recovered ? other(game.possession) : game.possession, outcome.yardsToGoal);
+    return event;
+  }
   const kick = kicking.kickoff(game.rng, config);
   useClock(game, event, stoppageSeconds(game, config, "kickoff"));
   if (kick.touchdown) {
@@ -146,7 +157,7 @@ function kickoffPlay(game: GameState, config: Config): PlayEvent {
 function tryPlay(game: GameState, config: Config): PlayEvent {
   const side = game.possession;
   let event: PlayEvent;
-  if (goForTwo(game)) {
+  if (goForTwo(game, config)) {
     const good = chance(game.rng, config.tuning.twoPoint);
     event = snapshot(game, "twoPoint", good ? "good" : "noGood");
     if (good) game.score[side] += 2;
