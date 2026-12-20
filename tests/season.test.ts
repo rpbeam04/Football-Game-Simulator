@@ -145,6 +145,10 @@ test("head to head puts the winner first when neighbors have the same record or 
   assert.deepEqual(honorHeadToHead(["a", "b"], [win("b", "a"), win("a", "x"), win("b", "y")]), ["b", "a"]);
   // a has the better record (2-1 against 1-1... b won head to head but lost to y), so a stays ahead
   assert.deepEqual(honorHeadToHead(["a", "b"], [win("b", "a"), win("a", "x"), win("a", "z"), win("a", "w"), win("y", "b")]), ["a", "b"]);
+  // a split series: a won in the season, b won the rematch (the championship) and has the better record, so b goes first
+  assert.deepEqual(honorHeadToHead(["a", "b"], [win("a", "b"), win("a", "x"), win("b", "y"), win("b", "a"), win("x", "a")]), ["b", "a"]);
+  // the same split series with the rematch winner on the worse record: the better record stays ahead
+  assert.deepEqual(honorHeadToHead(["a", "b"], [win("a", "b"), win("b", "a"), win("a", "x"), win("a", "y"), win("z", "b")]), ["a", "b"]);
   // teams that never played, or are not next to each other, are left alone
   assert.deepEqual(honorHeadToHead(["a", "c", "b"], [win("b", "a")]), ["a", "c", "b"]);
   assert.deepEqual(honorHeadToHead(["a", "b"], [win("a", "x"), win("b", "x")]), ["a", "b"]);

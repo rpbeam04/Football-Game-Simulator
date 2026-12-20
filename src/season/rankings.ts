@@ -66,14 +66,18 @@ const placeScores = (order: string[]) => new Map(order.slice(0, TOP).map((t, i) 
 /**
  * Head to head: when two teams that played each other are ranked next to each
  * other, the winner goes first if the loser's record is no better than the winner's
- * (the same record, or the lower-ranked team's is better). Fixing one pair can create
- * another, so it repeats until nothing moves.
+ * (the same record, or the lower-ranked team's is better). When two teams split their games
+ * (a regular season game, then a championship rematch) the later game counts. Fixing one pair
+ * can create another, so it repeats until nothing moves.
  */
 export function honorHeadToHead(order: string[], records: GameRecord[]): string[] {
   const results = new Map<string, number>(); // "a|b" -> how many more times a beat b
+  const latest = new Map<string, string>(); // "a|b" -> who won the most recent game between them (records are in order)
   const tally = new Map<string, { wins: number; games: number }>();
   for (const game of records) {
     const loser = game.winner === game.home ? game.away : game.home;
+    latest.set(`${game.winner}|${loser}`, game.winner);
+    latest.set(`${loser}|${game.winner}`, game.winner);
     results.set(`${game.winner}|${loser}`, (results.get(`${game.winner}|${loser}`) ?? 0) + 1);
     results.set(`${loser}|${game.winner}`, (results.get(`${loser}|${game.winner}`) ?? 0) - 1);
     for (const team of [game.home, game.away]) {
@@ -94,7 +98,9 @@ export function honorHeadToHead(order: string[], records: GameRecord[]): string[
     let moved = false;
     for (let i = 0; i + 1 < ranked.length; i++) {
       const [above, below] = [ranked[i], ranked[i + 1]];
-      if ((results.get(`${below}|${above}`) ?? 0) > 0 && winPct(below) >= winPct(above)) {
+      const net = results.get(`${below}|${above}`);
+      const beatThem = net !== undefined && (net > 0 || (net === 0 && latest.get(`${below}|${above}`) === below));
+      if (beatThem && winPct(below) >= winPct(above)) {
         [ranked[i], ranked[i + 1]] = [below, above];
         moved = true;
       }
