@@ -418,7 +418,35 @@ of passes thrown by non-starters matches the median 2026 team) or his team leads
 the backups then share the snaps by their usage. He is never out for a conference championship or playoff game (`starterMayMiss`),
 and a quarterback who is not in the game does not carry the ball either. Player lines (`playerBox`) add up to the team box score
 (tested), the season keeps them per game (`GameRecord.players`) and the Stats tab ranks and lists them. Names only: a player's
-absence does not change a team's strength (players phase 6 in `features.md`).
+absence does not change a team's strength (players phase 6 in `features.md`), except for NFL quarterbacks, below.
+
+## Quarterbacks and availability (NFL, players phases 1 and 2)
+
+**Ratings (`scripts/fit_qb.py`, `src/engine/quarterback.ts`).** The NFL play files name the passer of every pass play
+(`nfl_fetch.py`, with `passers.json` for full names). One ridge logistic fit over the ten seasons up to the target season, for
+sacks, interceptions and completions, has a column for each offense team-season, each defense team-season and each quarterback,
+so a passer who changes teams is told apart from his line and receivers. His column is penalized (`RATIO`: 0.5, 2 and 1 times the
+team penalty, picked by fitting before week 10 and scoring the pass plays after, 2023-25); big gains and yards per catch showed no
+passer effect there, so he only moves those three. The team's ratings stay as fitted, because they describe its usual mix of
+passers; each team file lists up to three passers with at least 20 dropbacks, most used first, each with his own z-scores, and
+a league-average replacement (the mean of the backups) last, who stands in for anyone not listed. `withQuarterback` moves the
+team by how far the chosen passer is from the dropback-weighted mix, so playing the usual mix gives the team as rated.
+
+**Does it help?** (`evaluate.py <year> --oracle-qb`: who really threw most that day, ratings from earlier games only.) Winners picked
+rose 4.2, 1.6 and 2.1 points in 2023-25 (59.9 to 64.1, 68.9 to 70.5, 62.0 to 64.1); rms went 13.10 to 13.10, 13.04 to 12.93
+and 13.31 to 13.34, Brier unchanged. Scaling the effect up (`--qb-weight` 2 and 4) made rms worse (weight 4: 13.45, 13.51, 13.89), so
+the fitted size stays. The 4.4-point drop for a changed starter noted in `features.md` is still there afterwards (about 4.2 in
+2025): passer pass skills explain little of it; the rest is other injuries, play calling and rushing, which this does not model.
+
+**Availability (`scripts/fit_availability.py`, `data/nfl/availability.json`, `src/season/quarterbacks.ts`).** A game counts as
+missed when the season's most used passer threw under 30% of his team's dropbacks in it. Over 511 team-seasons (8,182 games) he
+missed 15.3%; a chain fits the runs: a 5.4% chance of missing a game after playing the one before, 73% of missing the next
+too (long-run 16.6%). `Config.availability` carries the two numbers. Each season game draws, for each team and round, whether the
+first choice is out (a chain seeded by the season seed and the team, so a replay has the same answer); the team then plays with his
+backup (the next listed passer, else the replacement) and `GameRecord.quarterbacks` and the play names say who. The power
+ratings page and the Kalman filter still use the team as rated. Simulated season records barely widen (win% standard deviation
+0.183 to 0.185 in 2024, 0.176 to 0.177 in 2025; real 0.184-0.193): the passer ratings are small, and the line, defense and
+other positions are the next phases.
 
 ## The NFL
 

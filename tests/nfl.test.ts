@@ -4,12 +4,14 @@ import { fileURLToPath } from "node:url";
 import { leagueOf, loadConfig, loadFcsProfile, loadTeams, nflRules } from "../src/data/load.ts";
 import { loadBroadcast, loadKalmanParams, loadPlayers, loadSeasonData } from "../src/data/season.ts";
 import { simulateGame } from "../src/engine/game.ts";
+import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
 import type { Rules } from "../src/engine/types.ts";
 import { byKickoff } from "../src/season/broadcast.ts";
 import { nflFormat } from "../src/season/nflFormat.ts";
 import { nflPostseason } from "../src/season/nflPostseason.ts";
 import { nflStandings } from "../src/season/nflStandings.ts";
 import { slotTeam } from "../src/season/postseason.ts";
+import { passerFor, quarterbackOut } from "../src/season/quarterbacks.ts";
 import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
 import { champion } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
@@ -195,4 +197,56 @@ test("a game at a Pacific time team never kicks off at 1:00 PM Eastern", () => {
     }
   }
   assert.ok(hosted > 40, "the check saw the Pacific time teams' home games");
+});
+
+test("a passer moves his team by how far he is from its usual mix, and the usual mix plays the team as rated", () => {
+  const team = loadTeams(path(2024)).find((t) => t.id === "kansas-city-chiefs")!;
+  const [first, second] = team.quarterbacks!;
+  assert.ok(first.plays > second.plays, "passers are listed most used first");
+  assert.equal(team.quarterbacks!.at(-1)!.id, "replacement");
+  assert.equal(quarterbackById(team, "nobody-listed")!.id, "replacement");
+  // better than the mix means a better offense; the replacement (no dropbacks of his own) is below a first choice
+  const better = withQuarterback(team, first);
+  const worse = withQuarterback(team, quarterbackById(team, "replacement"));
+  assert.ok(better.offense.completion > worse.offense.completion || better.offense.sack > worse.offense.sack);
+  // a team with a single listed passer is not moved by him: he is the mix
+  const solo = { ...team, quarterbacks: [first] };
+  const alone = withQuarterback(solo, first).offense;
+  for (const skill of Object.keys(team.offense) as (keyof typeof alone)[]) assert.ok(Math.abs(alone[skill] - team.offense[skill]) < 1e-9);
+});
+
+test("a first-choice quarterback misses games in runs, at the rate the data gives, and the same every time", () => {
+  const rates = loadConfig(2024, "nfl").availability!;
+  const rounds = Array.from({ length: 18 }, (_, i) => i);
+  const season = (seed: string) => rounds.map((r) => quarterbackOut(seed, "buffalo-bills", r, rates));
+  assert.deepEqual(season("s1"), season("s1"));
+  let missed = 0, runs = 0, games = 0, outAfterOut = 0, afterOut = 0;
+  for (let i = 0; i < 2000; i++) {
+    const out = season(`seed${i}`);
+    out.forEach((o, r) => {
+      games += 1;
+      missed += o ? 1 : 0;
+      if (r > 0 && out[r - 1]) { afterOut += 1; outAfterOut += o ? 1 : 0; }
+      if (o && (r === 0 || !out[r - 1])) runs += 1;
+    });
+  }
+  const share = rates.startOut / (rates.startOut + 1 - rates.stayOut);
+  assert.ok(Math.abs(missed / games - share) < 0.015, `missed ${missed / games}, expected ${share}`);
+  assert.ok(Math.abs(outAfterOut / afterOut - rates.stayOut) < 0.03);
+  assert.ok(runs < missed, "misses come in runs");
+});
+
+test("an NFL season plays the quarterback the chain says, names him on the plays and replays the same", () => {
+  const data = loadSeasonData(2024, "nfl");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2024);
+  const teams = teamsById(loadTeams(path(2024)), loadFcsProfile(path(2024)), data.fcs);
+  const config = loadConfig(2024, "nfl");
+  const names = loadPlayers(2024, "nfl")!;
+  const season = createSeason(format, data, "qb-season");
+  playNextStage(season, format, teams, config, true, names);
+  const week = season.records;
+  for (const record of week) {
+    assert.deepEqual(record.quarterbacks, [passerFor(teams.get(record.home)!, season.seed, record.round, config.availability), passerFor(teams.get(record.away)!, season.seed, record.round, config.availability)]);
+    assert.ok(record.players![0][record.quarterbacks![0]]?.attempts > 0, `${record.quarterbacks![0]} threw for ${record.home}`);
+  }
 });

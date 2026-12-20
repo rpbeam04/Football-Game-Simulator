@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadConfig, loadTeams } from "../src/data/load.ts";
 import { simulateGame } from "../src/engine/game.ts";
+import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
 
 interface Job {
   id: number;
@@ -12,6 +13,10 @@ interface Job {
   home: string;
   away: string;
   neutralSite: boolean;
+  /** who threw most for each side (nflverse ids); leave out to use the teams as rated */
+  homeQb?: string;
+  awayQb?: string;
+  qbWeight?: number;
 }
 
 const [jobsFile, outputFile] = process.argv.slice(2);
@@ -24,8 +29,12 @@ const files = new Map<string, ReturnType<typeof loadTeams>>();
 const results = jobs.map((job) => {
   if (!files.has(job.teamsFile)) files.set(job.teamsFile, loadTeams(job.teamsFile));
   const teams = files.get(job.teamsFile)!;
-  const home = teams.find((t) => t.name === job.home)!;
-  const away = teams.find((t) => t.name === job.away)!;
+  const rated = (name: string, id?: string) => {
+    const team = teams.find((t) => t.name === name)!;
+    return id ? withQuarterback(team, quarterbackById(team, id), job.qbWeight) : team;
+  };
+  const home = rated(job.home, job.homeQb);
+  const away = rated(job.away, job.awayQb);
 
   let sum = 0;
   let squares = 0;

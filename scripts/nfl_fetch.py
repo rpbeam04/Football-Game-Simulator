@@ -118,6 +118,9 @@ def convert_play(row: dict, names: dict, scores: dict) -> dict | None:
         out.update(playType="Timeout", playText=f"Timeout {team}, clock {minutes:02d}:{secs:02d}")
         return out
 
+    if kind in ("pass", "qb_spike") and row["passer_player_id"]:
+        out["passer"] = row["passer_player_id"]  # the quarterback; names come from the rosters
+
     touchdown = row["touchdown"] == 1
     offense_td = touchdown and row["td_team"] == offense
     special = bool(row["punt_attempt"] or row["kickoff_attempt"] or row["field_goal_attempt"])
@@ -259,13 +262,16 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
               "penalty_team", "penalty_yards", "timeout", "timeout_team", "posteam_score_post", "defteam_score_post",
               "posteam_timeouts_remaining", "defteam_timeouts_remaining", "kick_distance", "return_yards", "touchback",
               "punt_blocked", "punt_attempt", "kickoff_attempt", "field_goal_attempt", "sack", "interception",
-              "complete_pass", "fumble", "fumble_lost", "qb_scramble", "safety", "week", "play_deleted"]
+              "complete_pass", "fumble", "fumble_lost", "qb_scramble", "safety", "week", "play_deleted", "passer_player_id", "passer_player_name"]
     for column in needed:
         if column not in columns:
             plays = plays.with_columns(pl.lit(None).alias(column))
+    passers = {}  # quarterback id -> name, for the quarterback ratings (fit_qb.py)
     last = {}  # timeouts have no team with the ball in the data: they take the teams of the play before
     for row in plays.select(needed).to_dicts():
         play = convert_play(row, names, {})
+        if row["passer_player_id"]:
+            passers[row["passer_player_id"]] = row["passer_player_name"]
         if not play:
             continue
         if play["offense"]:
@@ -278,6 +284,9 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
         by_week.setdefault(int(row["week"]), []).append(play)
     for week, rows in sorted(by_week.items()):
         (out / f"plays_week{week:02d}.json").write_text(json.dumps(rows, separators=(",", ":")), encoding="utf-8")
+    full = {r["gsis_id"]: r["full_name"] for r in table("rosters", year, nfl.load_rosters, force).to_dicts() if r["gsis_id"]}
+    passers = {pid: full.get(pid) or name for pid, name in passers.items()}  # full names, as the player files have them
+    (out / "passers.json").write_text(json.dumps(passers, separators=(",", ":")), encoding="utf-8")
     print(f"{year}: {len(regular)} regular and {len(post)} postseason games, "
           f"{sum(len(v) for v in by_week.values())} plays -> {out.relative_to(ROOT)}")
 

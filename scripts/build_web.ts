@@ -33,7 +33,7 @@ cpSync(new URL("data/logos/", root), new URL("dist/logos/", root), { recursive: 
 const NFL_SEASONS = [2026, 2025, 2024, 2023, 2018, 2013, 2007, 2002];
 mkdirSync(new URL("dist/data/nfl/teams/", root), { recursive: true });
 mkdirSync(new URL("dist/data/nfl/seasons/", root), { recursive: true });
-const nflFiles = ["tuning.json", "context.json", "rules.json", "kalman.json", "broadcast.json"];
+const nflFiles = ["tuning.json", "context.json", "rules.json", "kalman.json", "broadcast.json", "availability.json"];
 for (const year of NFL_SEASONS) {
   nflFiles.push(`league-${year}.json`, `teams/nfl-${year}.json`, `seasons/${year}.json`);
   if (existsSync(new URL(`data/nfl/context-${year}.json`, root))) nflFiles.push(`context-${year}.json`); // eras with their own situation effects

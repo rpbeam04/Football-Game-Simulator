@@ -114,17 +114,33 @@ def blend_prior(teams: list, prev: dict, played: dict, games: float, keep: float
                 team[group] = mix(team[group], old[group], weight)
 
 
-def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True, prior=None) -> list:
+def game_passers(games: list) -> dict:
+    """game id -> {team name: the passer with the most dropbacks that day}; NFL only (the play files name the passer)."""
+    found = {}
+    for game in games:
+        counts = {}
+        for play in game["plays"]:
+            if play.get("passer"):
+                team = counts.setdefault(play["offense"], {})
+                team[play["passer"]] = team.get(play["passer"], 0) + 1
+        found[game["id"]] = {name: max(c, key=c.get) for name, c in counts.items()}
+    return found
+
+
+def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True, prior=None,
+             oracle: bool = False, qb_weight: float = 1.0) -> list:
+    """oracle: each side plays the quarterback who really threw most that day (his rating from earlier games only)."""
     folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
     rows = [r for r in results_and_lines(year) if r["week"] >= first_week]
+    passers = game_passers(games) if oracle else {}
 
     jobs = []
     for week in sorted({r["week"] for r in rows}):
         path = folder / f"teams_week{week}.json"
         before = [g for g in games if g["week"] < week]
-        teams = build(year, before, talent, penalty, leverage)
+        teams = build(year, before, talent, penalty, leverage, before_week=week)
         if prior:
             previous = json.loads((DATA / "teams" / f"{TEAM_PREFIX}-{year - 1}.json").read_text(encoding="utf-8"))
             played = {}
@@ -133,7 +149,8 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
                     played[name] = played.get(name, 0) + 1
             blend_prior(teams, {t["id"]: t for t in previous["teams"]}, played, *prior)
         write(teams, path, year)
-        jobs += [{**r, "teamsFile": str(path)} for r in rows if r["week"] == week]
+        jobs += [{**r, "teamsFile": str(path), **({"qbWeight": qb_weight, "homeQb": passers[r["id"]].get(r["home"]), "awayQb": passers[r["id"]].get(r["away"])}
+                                                 if oracle and r["id"] in passers else {})} for r in rows if r["week"] == week]
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
     (folder / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
@@ -151,12 +168,14 @@ def main() -> None:
     parser.add_argument("--penalty", type=float, default=1.0, help="multiplies how hard ratings are pulled to average")
     parser.add_argument("--simulations", type=int, default=1000)
     parser.add_argument("--prior", type=float, nargs=2, metavar=("GAMES", "KEEP"), help="start from last season: it counts as GAMES games and keeps KEEP of its ratings")
+    parser.add_argument("--oracle-qb", action="store_true", help="NFL: play the quarterbacks who really played (tests what knowing them is worth)")
+    parser.add_argument("--qb-weight", type=float, default=1.0, help="with --oracle-qb: scales how far a quarterback moves his team")
     parser.add_argument("--no-leverage", action="store_true", help="leave the third/fourth down and red zone ratings out")
     parser.add_argument("--leverage-penalty", type=float, help="how much harder the leverage effects are pulled to zero (default in fit.py)")
     args = parser.parse_args()
     if args.leverage_penalty:
         fit.LEVERAGE_PENALTY = args.leverage_penalty
-    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior)
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior, args.oracle_qb, args.qb_weight)
     report(rows)
     season_records(rows)
 

@@ -7,6 +7,7 @@ import type { PlayerFile, TeamPlayers } from "../players/types.ts";
 import type { KalmanParams } from "../season/kalman.ts";
 import type { PostseasonKey } from "../season/postseason.ts";
 import type { ApParams } from "../season/rankings.ts";
+import { passerFor, withPasserNamed } from "../season/quarterbacks.ts";
 import { actualTeam, createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
 import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "../season/types.ts";
@@ -89,9 +90,16 @@ export function pollName(s: Session, poll: number): string {
 export const teamName = (s: Session, id: string) => s.teams.get(id)!.name;
 export const sleep = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** The two teams of a game as they were played (with this season's hidden strength), for replaying it from its seed. */
-export function gameTeams(s: Session, game: ScheduledGame): [Team, Team] {
-  return [actualTeam(s.teams.get(game.home), s.season, s.format)!, actualTeam(s.teams.get(game.away), s.season, s.format)!];
+/** Who plays quarterback for [home, away] in a game of this round (NFL; undefined where teams list no passers). */
+export function gamePassers(s: Session, game: ScheduledGame, round: number): [string | undefined, string | undefined] {
+  const [home, away] = [actualTeam(s.teams.get(game.home), s.season, s.format)!, actualTeam(s.teams.get(game.away), s.season, s.format)!];
+  return [passerFor(home, s.season.seed, round, s.config.availability), passerFor(away, s.season.seed, round, s.config.availability)];
+}
+
+/** The two teams of a game as they were played (with this season's hidden strength and passers), for replaying it from its seed. */
+export function gameTeams(s: Session, game: ScheduledGame, round: number): [Team, Team] {
+  const passers = gamePassers(s, game, round);
+  return [withPasserNamed(actualTeam(s.teams.get(game.home), s.season, s.format)!, passers[0]), withPasserNamed(actualTeam(s.teams.get(game.away), s.season, s.format)!, passers[1])];
 }
 
 /** The players of a game's two teams, when the season has names. */

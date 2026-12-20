@@ -59,6 +59,8 @@ export interface GameRecord extends ScheduledGame {
   stats?: [TeamStats, TeamStats];
   /** [home, away] player lines, when the season was played with real players (and box scores) */
   players?: [PlayerLines, PlayerLines];
+  /** [home, away] who played quarterback, when the teams list their passers (NFL) */
+  quarterbacks?: [string, string];
 }
 
 /** A season's setup, as stored in data/seasons/<year>.json. */

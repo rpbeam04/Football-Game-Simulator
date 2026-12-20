@@ -7,6 +7,7 @@ import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { createRng } from "../engine/rng.ts";
 import { attributePlays, starterMayMiss } from "../players/attribute.ts";
+import { passerFor, withPasserNamed } from "./quarterbacks.ts";
 import { playerBox } from "../players/box.ts";
 import type { PlayerFile } from "../players/types.ts";
 import { withStrength } from "../engine/strength.ts";
@@ -72,9 +73,11 @@ export function actualTeam(team: Team | undefined, season: SeasonState, format: 
 }
 
 function play(game: ScheduledGame, round: number, season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats: boolean, players?: PlayerFile): GameRecord {
-  const home = actualTeam(teams.get(game.home), season, format);
-  const away = actualTeam(teams.get(game.away), season, format);
-  if (!home || !away) throw new Error(`Game ${game.id}: no team for ${!home ? game.home : game.away}`);
+  const rated = [actualTeam(teams.get(game.home), season, format), actualTeam(teams.get(game.away), season, format)];
+  if (!rated[0] || !rated[1]) throw new Error(`Game ${game.id}: no team for ${!rated[0] ? game.home : game.away}`);
+  // who plays quarterback (NFL), drawn per team and round, and the teams as they play with him
+  const passers = rated.map((team) => passerFor(team!, season.seed, round, config.availability));
+  const [home, away] = [withPasserNamed(rated[0], passers[0]), withPasserNamed(rated[1], passers[1])];
   const seed = gameSeed(season, game);
   // anything after the regular season is a playoff game (the NFL plays on through overtime there)
   const playoff = !/^(week|late)-/.test(game.stage);
@@ -82,8 +85,9 @@ function play(game: ScheduledGame, round: number, season: SeasonState, format: S
   const score = result.score;
   const winner = score[0] > score[1] ? game.home : score[1] > score[0] ? game.away : "";
   const record: GameRecord = { ...game, score: [score[0], score[1]], winner, round };
+  if (passers[0] && passers[1]) record.quarterbacks = [passers[0], passers[1]];
   if (stats) record.stats = boxScore(events);
-  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage)));
+  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage), [passers[0], passers[1]]));
   return record;
 }
 

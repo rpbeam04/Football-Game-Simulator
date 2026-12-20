@@ -34,16 +34,20 @@ function pick(rng: Rng, entries: Entry[], weight: (e: Entry) => number = (e) => 
 const some = (entry: Entry | undefined): Player | undefined => (entry ? asPlayer(entry) : undefined);
 
 /** One Actors per event, in order. A side with no player data gets empty ones. */
-export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string, mayMiss = true): Actors[] {
+export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string, mayMiss = true, chosen?: [string | undefined, string | undefined]): Actors[] {
   const rng = createRng(`${seed}:players`);
   // The starter (most pass usage) plays, unless he is out for the game or his team has the game won; then the
   // backups share the snaps in proportion to their usage. Whether he is out is drawn once per game for each team.
   const drawn = [random(rng) < QB_OUT, random(rng) < QB_OUT]; // always drawn, so the rest of the stream does not depend on the stage
-  const out = mayMiss ? drawn : [false, false];
+  // a quarterback named by the season (who the simulation played) is the starter, and nobody is out: the season decided that
+  const out = mayMiss ? drawn.map((d, side) => d && !chosen?.[side]) : [false, false];
   const backups: [Entry | undefined, Entry | undefined] = [undefined, undefined];
   const quarterback = (side: Side, e: PlayEvent) => {
     const passers = sides[side]?.pass ?? [];
-    const starter = passers.reduce<Entry | undefined>((best, p) => (!best || p[3] > best[3] ? p : best), undefined);
+    const named = chosen?.[side];
+    const starter = named
+      ? (passers.find((p) => p[0] === named) ?? [named, null, "QB", 1])
+      : passers.reduce<Entry | undefined>((best, p) => (!best || p[3] > best[3] ? p : best), undefined);
     const lead = e.score[side] - e.score[side === 0 ? 1 : 0];
     if (!starter || passers.length < 2 || !(out[side] || lead >= (BLOWOUT[Math.min(e.quarter, 4)] ?? Infinity))) return starter;
     return (backups[side] ??= pick(rng, passers.filter((p) => p !== starter)));

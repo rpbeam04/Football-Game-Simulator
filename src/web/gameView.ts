@@ -27,6 +27,8 @@ export interface GameSettings {
   ranks?: [number | undefined, number | undefined];
   /** names for the players of [home, away]; plays are described with real names when given */
   players?: [TeamPlayers | undefined, TeamPlayers | undefined];
+  /** who plays quarterback for [home, away], when the season decided it (NFL) */
+  passers?: [string | undefined, string | undefined];
   /** the season stage of the game, when it is part of a season (title games keep their starting quarterbacks) */
   stage?: string;
   /** a name for the game, such as a bowl, shown on the shared picture */
@@ -47,7 +49,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
   const { events } = simulateGame(teams[0], teams[1], config, settings);
   root.classList.add("gameview", "wide-page"); // wider than the menus on large screens
   const [home, away] = teams;
-  const actors = settings.players ? attributePlays(events, settings.players, settings.seed, starterMayMiss(settings.stage)) : undefined;
+  const actors = settings.players ? attributePlays(events, settings.players, settings.seed, starterMayMiss(settings.stage), settings.passers) : undefined;
   const describe = (e: PlayEvent) => describePlay(e, teams, actors?.[events.indexOf(e)]);
 
   const scorebug = h("div", { className: settings.live ? "scorebug live" : "scorebug" });

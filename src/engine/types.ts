@@ -12,6 +12,14 @@ export const SKILLS = [
 export type Skill = (typeof SKILLS)[number];
 export type Ratings = Record<Skill, number>;
 
+/** A passer's own effect on his team's pass plays (z-scores, positive = good for the offense). `plays` counts the team's dropbacks he took. */
+export interface Quarterback {
+  id: string;
+  name: string;
+  plays: number;
+  offense: Partial<Ratings>;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -36,6 +44,11 @@ export interface Team {
    * in LEVERAGE_SKILLS of scripts/fit.py. Missing in older team files.
    */
   leverage?: { offense: Partial<Ratings>; defense: Partial<Ratings> };
+  /**
+   * NFL: the team's passers, most used first. Each one's `offense` is his own z-scores on the pass skills, on top of the team's
+   * (the team ratings above describe the usual mix of them). See quarterback.ts. Missing in college files and older NFL files.
+   */
+  quarterbacks?: Quarterback[];
   /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
   specialTeams: { kicking: number; range: number; punting: number };
   /** z-scores for penalties committed as the offense and as the defense; positive = fewer flags */
@@ -165,6 +178,14 @@ export interface Config {
   context?: Context;
   /** Rules of the league and season; college rules when left out. Games in a playoff use `playoff`. */
   rules?: { regular: Rules; playoff: Rules };
+  /** NFL: how often a team's first-choice quarterback misses games (data/nfl/availability.json); everyone plays when left out */
+  availability?: Availability;
+}
+
+/** A two-state chain: the chance he misses a game after playing the one before, and the chance he misses the next one too. */
+export interface Availability {
+  startOut: number;
+  stayOut: number;
 }
 
 /** 0 = home, 1 = away */
