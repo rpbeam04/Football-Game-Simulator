@@ -177,7 +177,7 @@ export function bracketPanel(spec: Postseason, records: GameRecord[], teams: (id
     const rh = rowHeight;
     const top = (row: number) => y + 36 + row * rh;
     const left = (col: number) => x + col * (w + gap);
-    spec.rounds.forEach((round, i) => text(paint, round.name.replace("Playoff ", "").replace("National championship", "Final").replace(/^./, (c) => c.toUpperCase()), left(i), y + 14, { size: 20, weight: 700, color: MUTED, width: w }));
+    spec.rounds.forEach((round, i) => text(paint, round.name.replace("Playoff ", "").replace("National championship", "Final").replace("Conference championships", "Conf. final").replace(/^./, (c) => c.toUpperCase()), left(i), y + 14, { size: 20, weight: 700, color: MUTED, width: w }));
     text(paint, "Champion", left(columns - 1), y + 14, { size: 20, weight: 700, color: MUTED, width: w });
     const boxHeight = Math.min(66, rh - 10);
     const middle = (m: Match) => top(layout.row.get(m.id)!) + rh / 2;

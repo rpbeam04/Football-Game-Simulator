@@ -225,7 +225,7 @@ function route(): void {
   else if (location.hash === "#/play") play();
   else if (location.hash === "#/ratings") showRatings(app, teams, ratings);
   else if (location.hash === "#/season") season();
-  else if (location.hash === "#/situation") stopCurrent = showSituation(app, teams, config);
+  else if (location.hash === "#/situation") stopCurrent = showSituation(app, teams, config, here().matchup);
   else menu();
   window.scrollTo(0, 0);
 }

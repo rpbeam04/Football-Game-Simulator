@@ -7,7 +7,7 @@ const GAMES = 5000;
 
 /** remembered while the page is open; sides are 0 = home, 1 = away */
 const state = {
-  home: "tennessee", away: "iowa", neutral: false, score: ["7", "16"], quarter: 3, clock: "15:00",
+  home: "texas", away: "boise-state", neutral: false, score: ["7", "16"], quarter: 3, clock: "15:00",
   ball: "kickoff" as "kickoff" | "scrimmage", team: 0, down: 1, distance: 10, toGoal: 75, timeouts: ["3", "3"], openingReceiver: 1,
 };
 
@@ -20,7 +20,9 @@ function seconds(text: string): number | undefined {
   return Number.isFinite(total) && total >= 0 && total <= 900 ? Math.round(total) : undefined;
 }
 
-export function showSituation(root: HTMLElement, teams: Team[], config: Config): () => void {
+export function showSituation(root: HTMLElement, teams: Team[], config: Config, matchup: { home: string; away: string }): () => void {
+  // teams remembered from the other league are not in this one
+  if (!teams.some((t) => t.id === state.home) || !teams.some((t) => t.id === state.away)) Object.assign(state, matchup);
   const byId = (id: string) => teams.find((t) => t.id === id)!;
   let stop = () => {};
 

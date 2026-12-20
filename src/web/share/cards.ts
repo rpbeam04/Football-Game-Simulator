@@ -1,16 +1,17 @@
 /** What goes on each shareable picture: games, series, situations, seasons and many seasons. */
 import { boxScore, type TeamStats } from "../../engine/boxScore.ts";
 import type { SeriesResult } from "../../engine/series.ts";
-import type { GameStart, PlayEvent, Team } from "../../engine/types.ts";
+import type { GameStart, LeagueId, PlayEvent, Team } from "../../engine/types.ts";
 import { shortName } from "../../players/attribute.ts";
 import type { PlayerLine, PlayerLines } from "../../players/types.ts";
 import type { Aggregate } from "../../season/aggregate.ts";
 import { heismanFinalists } from "../../season/heisman.ts";
 import { leaders, PLAYER_CATEGORIES, playerTotals } from "../../season/playerStats.ts";
 import { CATEGORIES, rankTeams, teamTotals } from "../../season/stats.ts";
+import { nflField } from "../../season/nflPostseason.ts";
 import { conferenceChampions, fieldOf } from "../../season/postseason.ts";
 import type { GameRecord } from "../../season/types.ts";
-import { beforePlayoff, champion, record } from "../../season/summary.ts";
+import { beforePlayoff, champion, record, text as recordText } from "../../season/summary.ts";
 import { formatClock, periodName } from "../../text/describe.ts";
 import { statLines } from "../../text/stats.ts";
 import { teamColor } from "../dom.ts";
@@ -86,18 +87,19 @@ export function gameCard(o: GameCardInput): CardSpec {
   const place = (side: 0 | 1) => (o.ranks?.[side] !== undefined && o.ranks[side]! <= 25 ? `#${o.ranks[side]}` : undefined);
   const stat = new Map(statLines());
   const lines = (side: 0 | 1) => [o.teams[side].abbr, ...Array.from({ length: overtime ? 5 : 4 }, (_, i) => String(box[side].byQuarter[i] ?? 0)), String(score[side])];
+  const tied = score[0] === score[1];
   const winner = score[0] > score[1] ? 0 : 1;
   return {
     title: `${away.name} ${o.neutralSite ? "vs" : "at"} ${home.name}`,
-    subtitle: [o.label, "Final", overtime ? "overtime" : "", o.neutralSite ? "neutral field" : ""].filter(Boolean).join(" · "),
-    accent: teamColor(o.teams[winner]),
+    subtitle: [o.label, tied ? "Final, tie" : "Final", overtime ? "overtime" : "", o.neutralSite ? "neutral field" : ""].filter(Boolean).join(" · "),
+    accent: tied ? "#555555" : teamColor(o.teams[winner]),
     teams: [away, home],
     footer: `Seed ${o.seed}`,
     panels: [
       scoreboardPanel([
-        { team: away, place: place(1), score: String(score[1]), winner: winner === 1, quarters: lines(1).slice(1, -1) },
-        { team: home, place: place(0), score: String(score[0]), winner: winner === 0, quarters: lines(0).slice(1, -1) },
-      ], overtime ? "Final/OT" : "Final"),
+        { team: away, place: place(1), score: String(score[1]), winner: !tied && winner === 1, quarters: lines(1).slice(1, -1) },
+        { team: home, place: place(0), score: String(score[0]), winner: !tied && winner === 0, quarters: lines(0).slice(1, -1) },
+      ], `${tied ? "Tie" : "Final"}${overtime ? "/OT" : ""}`),
       tablePanel("Team stats", ["", away.abbr, home.abbr], KEY_STATS.map((label) => [label, stat.get(label)!(box[1]), stat.get(label)!(box[0])]), [2.4, 1, 1]),
       ...(o.players ? [columnsPanel("Top performers", topPerformers(o.teams, o.players), 23)] : []),
       scoringFlex("Scoring", scoringSummary(o)),
@@ -188,6 +190,7 @@ export function seriesCard(o: SeriesCardInput): CardSpec {
 // ---- one season
 
 export function seasonCard(session: Session): CardSpec {
+  if (session.league === "nfl") return nflSeasonCard(session);
   const { season, format } = session;
   const team = (id: string) => session.teams.get(id)!;
   const name = (id: string) => team(id).name;
@@ -235,6 +238,53 @@ export function seasonCard(session: Session): CardSpec {
       moreFlex("Final poll, 11-25", more, 3, 46, 34),
     ],
   };
+}
+
+/** The NFL season: the bracket, each conference's seeds, the leaders and a few notable games. */
+function nflSeasonCard(session: Session): CardSpec {
+  const { season, format } = session;
+  const team = (id: string) => session.teams.get(id)!;
+  const winnerId = champion(season)!;
+  const final = season.records.find((r) => r.stage === "nfl-super-bowl")!;
+  const runnerUp = final.home === winnerId ? final.away : final.home;
+  const field = nflField(season, format, format.playoff).seeds;
+  const perConference = field.length / 2;
+  const seeds = new Map(field.map((t, i) => [t, (i % perConference) + 1]));
+  const regular = season.records.filter(beforePlayoff);
+  const conferences = season.alignment.conferences.map((c, i) => ({ name: c.name, seeds: field.slice(i * perConference, (i + 1) * perConference) }));
+  const seedChips = (ids: string[]) => ids.map((id, i) => ({ team: team(id), text: `${i + 1}  ${team(id).name}`, sub: recordText(record(regular, id)) }));
+  return {
+    title: `${season.year} season`,
+    subtitle: `${team(winnerId).name} win the Super Bowl · ${format.playoff.name}`,
+    accent: teamColor(team(winnerId)),
+    teams: [team(winnerId), team(runnerUp), ...new Set([...field, ...season.records.filter((r) => r.stage.startsWith("nfl-")).flatMap((r) => [r.home, r.away])])].map((t) => (typeof t === "string" ? team(t) : t)),
+    footer: `Seed ${season.seed}`,
+    panels: [
+      bracketPanel(format.playoff, season.records, team, seeds),
+      ...conferences.map((c) => chipsPanel(`${c.name} seeds`, seedChips(c.seeds), 2, 56, 40, true)),
+      ...(leaderRows(session).length ? [tablePanel("Season leaders", ["", "Leader", "Total"], leaderRows(session), [1.5, 2.6, 1.3])] : []),
+      scoringPanel("Season highlights", nflHighlights(session)),
+    ],
+  };
+}
+
+/** The best record, the highest-scoring game and the biggest blowout of the regular season. */
+function nflHighlights(session: Session): Score[] {
+  const { season } = session;
+  const team = (id: string) => session.teams.get(id)!;
+  const games = season.records.filter(beforePlayoff);
+  const stage = (r: GameRecord) => session.stages[r.round].name;
+  const score = (r: GameRecord) => `${team(r.home).name} ${r.score[0]}, ${team(r.away).name} ${r.score[1]}`;
+  const out: Score[] = [];
+  const ids = [...session.teams.keys()].filter((id) => session.conferenceOf.has(id));
+  const best = ids.reduce((a, b) => (record(games, b).wins > record(games, a).wins ? b : a));
+  out.push({ head: "Best record", text: `${team(best).name} (${recordText(record(games, best))})`, color: teamColor(team(best)) });
+  const most = (value: (r: GameRecord) => number) => games.reduce((a, r) => (value(r) > value(a) ? r : a));
+  const shootout = most((r) => r.score[0] + r.score[1]);
+  out.push({ head: `Highest-scoring game · ${stage(shootout)}`, text: score(shootout), color: teamColor(team(shootout.winner || shootout.home)) });
+  const blowout = most((r) => Math.abs(r.score[0] - r.score[1]));
+  out.push({ head: `Biggest blowout · ${stage(blowout)}`, text: score(blowout), color: teamColor(team(blowout.winner || blowout.home)) });
+  return out;
 }
 
 /** The leading players and teams of the season, one line each. */
@@ -293,25 +343,28 @@ function highlights(session: Session): Score[] {
 
 // ---- many seasons
 
-export function manySeasonsCard(a: Aggregate, o: { teams: Map<string, Team>; year: number; format: string; seed: string }): CardSpec {
+export function manySeasonsCard(a: Aggregate, o: { teams: Map<string, Team>; year: number; format: string; seed: string; league?: LeagueId }): CardSpec {
   const n = a.seasons;
   const team = (id: string) => o.teams.get(id)!;
   const order = Object.keys(a.playoff).sort((x, y) => (a.champion[y] ?? 0) - (a.champion[x] ?? 0) || (a.finalist[y] ?? 0) - (a.finalist[x] ?? 0) || (a.playoff[y] ?? 0) - (a.playoff[x] ?? 0));
   const top = order.slice(0, 8);
   const most = Math.max(...top.map((t) => a.champion[t] ?? 0), 1);
+  const nfl = o.league === "nfl";
   const polled = Object.entries(a.top25).sort((x, y) => y[1].seasons - x[1].seasons || x[1].places / x[1].seasons - y[1].places / y[1].seasons).slice(0, 10);
   const conferenceTitles = Object.entries(a.conferenceChampion).sort((x, y) => y[1] - x[1]).slice(0, 6);
   const leader = team(top[0]);
   return {
     title: `${o.year} × ${n.toLocaleString()} seasons`,
-    subtitle: `${leader.name} win the title most often (${percent(a.champion[top[0]] ?? 0, n)}) · ${o.format}`,
+    subtitle: `${leader.name} win the ${nfl ? "Super Bowl" : "title"} most often (${percent(a.champion[top[0]] ?? 0, n)})${nfl ? "" : ` · ${o.format}`}`,
     accent: teamColor(leader),
     teams: [leader, team(top[1] ?? top[0])],
     footer: `Seed ${o.seed}`,
     panels: [
-      barsPanel("National championship", top.map((t) => ({ label: team(t).name, fill: (a.champion[t] ?? 0) / most, value: percent(a.champion[t] ?? 0, n), color: teamColor(team(t)) })), "Share of seasons each team won the title"),
-      tablePanel("Playoff and final poll", ["", "Playoff", "Final", "Top 25", "Top 10", "Avg. place"], polled.map(([t, l]) => [team(t).name, percent(a.playoff[t] ?? 0, n), percent((a.champion[t] ?? 0) + (a.finalist[t] ?? 0), n), percent(l.seasons, n), percent(l.top10, n), (l.places / l.seasons).toFixed(1)]), [2.6, 1, 1, 1, 1, 1.2]),
-      barsPanel("Most conference titles", conferenceTitles.map(([t, count]) => ({ label: team(t).name, fill: count / conferenceTitles[0][1], value: percent(count, n), color: teamColor(team(t)) })), "Share of seasons each team won its conference"),
+      barsPanel(nfl ? "Super Bowl" : "National championship", top.map((t) => ({ label: team(t).name, fill: (a.champion[t] ?? 0) / most, value: percent(a.champion[t] ?? 0, n), color: teamColor(team(t)) })), "Share of seasons each team won the title"),
+      nfl
+        ? tablePanel("Playoff and Super Bowl", ["", "Playoff", "Final", "Champion"], top.map((t) => [team(t).name, percent(a.playoff[t] ?? 0, n), percent((a.champion[t] ?? 0) + (a.finalist[t] ?? 0), n), percent(a.champion[t] ?? 0, n)]), [2.6, 1, 1, 1])
+        : tablePanel("Playoff and final poll", ["", "Playoff", "Final", "Top 25", "Top 10", "Avg. place"], polled.map(([t, l]) => [team(t).name, percent(a.playoff[t] ?? 0, n), percent((a.champion[t] ?? 0) + (a.finalist[t] ?? 0), n), percent(l.seasons, n), percent(l.top10, n), (l.places / l.seasons).toFixed(1)]), [2.6, 1, 1, 1, 1, 1.2]),
+      barsPanel(nfl ? "Most conference titles" : "Most conference titles", conferenceTitles.map(([t, count]) => ({ label: team(t).name, fill: count / conferenceTitles[0][1], value: percent(count, n), color: teamColor(team(t)) })), "Share of seasons each team won its conference"),
     ],
   };
 }

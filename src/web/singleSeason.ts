@@ -76,7 +76,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       ...TABS.filter(([id]) => id !== "polls" || session.league === "cfb").map(([id, label]) =>
         h("button", { className: ui.tab === id ? "active" : "", onclick: () => { ui.tab = id; redraw(); } }, label)),
     );
-    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx), ...(champion(season) && session.league === "cfb" ? [shareButton(() => seasonCard(session), `${season.year}-season`)] : []));
+    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx), ...(champion(season) ? [shareButton(() => seasonCard(session), `${season.year}-season`)] : []));
   }
 
   function openTeam(team: string): void {

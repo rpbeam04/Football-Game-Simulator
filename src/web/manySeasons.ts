@@ -54,8 +54,8 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
         if (++finished === chunks.length) {
           status.textContent = `${options.count.toLocaleString()} seasons in ${((Date.now() - started) / 1000).toFixed(0)} seconds`;
           bar.parentElement!.hidden = true;
-          const picture = shareButton(() => manySeasonsCard(total, { teams: new Map(setup.teams.map((t) => [t.id, t])), year: setup.data.season, format: POSTSEASONS.find(([k]) => k === options.postseason)![1], seed: options.seed }), `${setup.data.season}-seasons`);
-          results.replaceChildren(...show(total), ...(nfl ? [] : [picture]));
+          const picture = shareButton(() => manySeasonsCard(total, { teams: new Map(setup.teams.map((t) => [t.id, t])), year: setup.data.season, format: nfl ? "NFL playoff" : POSTSEASONS.find(([k]) => k === options.postseason)![1], seed: options.seed, league: setup.league }), `${setup.data.season}-seasons`);
+          results.replaceChildren(...show(total), picture);
         }
       }
     };
