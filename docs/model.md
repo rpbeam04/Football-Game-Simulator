@@ -414,7 +414,7 @@ The same engine plays the NFL (`LEAGUE=nfl` for the Python scripts, `data/nfl/` 
 
 **Player names and logos:** `scripts/build_players_nfl.py` builds `data/nfl/players/<year>.json` from the play-by-play and nflverse rosters (same shape as the college files; passers are QBs only). Logos are the ESPN transparent PNGs, trimmed to the artwork and fitted in a 256 px square by `fetch_logos`; the web app draws them on a white disc.
 
-**Shareable pictures:** the game, series and situation pictures are shared with college (a tie reads "Tie"); `nflSeasonCard` in `src/web/share/cards.ts` draws the NFL season (bracket, seeds by conference, leaders, highlights) and the many-seasons picture shows Super Bowl and conference title shares.
+**Shareable pictures:** the game, series and situation pictures are shared with college (a tie reads "Tie"); `nflSeasonCard` in `src/web/share/cards.ts` draws the NFL season (bracket, division standings by conference, leaders, highlights) and the many-seasons picture shows Super Bowl and conference title shares.
 
 **Not done for the NFL yet:** the situation page uses college wording, fourth-down rules for the late game are still college-fitted, and the draw (tie) scale of the Kalman filter (0.7) is a guess.
 

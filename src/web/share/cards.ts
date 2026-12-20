@@ -8,6 +8,7 @@ import type { Aggregate } from "../../season/aggregate.ts";
 import { heismanFinalists } from "../../season/heisman.ts";
 import { leaders, PLAYER_CATEGORIES, playerTotals } from "../../season/playerStats.ts";
 import { CATEGORIES, rankTeams, teamTotals } from "../../season/stats.ts";
+import { divisionOrder } from "../../season/nflStandings.ts";
 import { nflField } from "../../season/nflPostseason.ts";
 import { conferenceChampions, fieldOf } from "../../season/postseason.ts";
 import type { GameRecord } from "../../season/types.ts";
@@ -251,8 +252,11 @@ function nflSeasonCard(session: Session): CardSpec {
   const perConference = field.length / 2;
   const seeds = new Map(field.map((t, i) => [t, (i % perConference) + 1]));
   const regular = season.records.filter(beforePlayoff);
-  const conferences = season.alignment.conferences.map((c, i) => ({ name: c.name, seeds: field.slice(i * perConference, (i + 1) * perConference) }));
-  const seedChips = (ids: string[]) => ids.map((id, i) => ({ team: team(id), text: `${i + 1}  ${team(id).name}`, sub: recordText(record(regular, id)) }));
+  // each conference's divisions side by side, best team first
+  const divisions = season.alignment.conferences.map((c) => columnsPanel(`${c.name} standings`, Object.keys(c.divisions!).map((d) => [
+    d,
+    ...divisionOrder(regular, c, d, season.seed).map((id) => `${team(id).abbr}  ${recordText(record(regular, id))}`),
+  ]), 24));
   return {
     title: `${season.year} season`,
     subtitle: `${team(winnerId).name} win the Super Bowl · ${format.playoff.name}`,
@@ -261,7 +265,7 @@ function nflSeasonCard(session: Session): CardSpec {
     footer: `Seed ${season.seed}`,
     panels: [
       bracketPanel(format.playoff, season.records, team, seeds),
-      ...conferences.map((c) => chipsPanel(`${c.name} seeds`, seedChips(c.seeds), 2, 56, 40, true)),
+      ...divisions,
       ...(leaderRows(session).length ? [tablePanel("Season leaders", ["", "Leader", "Total"], leaderRows(session), [1.5, 2.6, 1.3])] : []),
       scoringPanel("Season highlights", nflHighlights(session)),
     ],
