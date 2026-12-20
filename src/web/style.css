@@ -241,3 +241,6 @@ body[data-league="nfl"] .bracket .champion .logo { width: 3.25rem; height: 3.25r
 body[data-league="nfl"] .teamhead .logo { width: 4.5rem; height: 4.5rem; }
 body[data-league="nfl"] .drivechart .endzone .logo { width: 2.25rem; height: 2.25rem; }
 body[data-league="nfl"] .drivechart .midlogo .logo { width: 7rem; height: 7rem; }
+/* The NFL's logos have transparent backgrounds and many match their team's color, so each sits on a white disc */
+body[data-league="nfl"] .logo.image { background: #fff !important; border-radius: 50%; padding: 0.2em; box-sizing: border-box; }
+body[data-league="nfl"] .logo.image img { object-fit: contain; }

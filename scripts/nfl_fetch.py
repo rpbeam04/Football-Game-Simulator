@@ -283,7 +283,7 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
 
 
 def fetch_logos(force: bool) -> None:
-    """Today's squared team logos (nflverse hosts them on GitHub) as data/nfl/logos/<slug>.png; a franchise keeps its logo for every season."""
+    """Today's team logos (ESPN's 500 pixel PNGs with transparent backgrounds, listed in the nflverse teams table) as data/nfl/logos/<slug>.png; a franchise keeps its logo for every season. The squared logos nflverse hosts are cropped and have solid backgrounds."""
     import urllib.request
     import nflreadpy as nfl
 
@@ -293,10 +293,24 @@ def fetch_logos(force: bool) -> None:
         path = out / f"{slug(team['team_name'])}.png"
         if path.exists() and not force:
             continue
-        url = re.sub(r"https://github.com/([^/]+/[^/]+)/raw/", r"https://raw.githubusercontent.com/\1/", team["team_logo_squared"])
+        url = team["team_logo_espn"]
         with urllib.request.urlopen(url, timeout=60) as response:
             path.write_bytes(response.read())
         print(f"logo     {path.name}")
+    try:  # trim each logo to its artwork and fit it in a square (the pages show them at most about 120 pixels wide; needs Pillow, skipped without it)
+        from PIL import Image
+    except ImportError:
+        return
+    for path in out.glob("*.png"):
+        image = Image.open(path).convert("RGBA")
+        box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+        art = image.crop(box) if box else image
+        side = 256
+        scale = (side * 0.94) / max(art.size)
+        art = art.resize((max(1, round(art.width * scale)), max(1, round(art.height * scale))), Image.LANCZOS)
+        square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        square.paste(art, ((side - art.width) // 2, (side - art.height) // 2), art)
+        square.save(path, optimize=True)
 
 
 def main() -> None:

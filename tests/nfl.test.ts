@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { leagueOf, loadConfig, loadFcsProfile, loadTeams, nflRules } from "../src/data/load.ts";
-import { loadBroadcast, loadKalmanParams, loadSeasonData } from "../src/data/season.ts";
+import { loadBroadcast, loadKalmanParams, loadPlayers, loadSeasonData } from "../src/data/season.ts";
 import { simulateGame } from "../src/engine/game.ts";
 import type { Rules } from "../src/engine/types.ts";
 import { byKickoff } from "../src/season/broadcast.ts";
@@ -10,7 +10,7 @@ import { nflFormat } from "../src/season/nflFormat.ts";
 import { nflPostseason } from "../src/season/nflPostseason.ts";
 import { nflStandings } from "../src/season/nflStandings.ts";
 import { slotTeam } from "../src/season/postseason.ts";
-import { createSeason, simulateSeason } from "../src/season/season.ts";
+import { createSeason, playNextStage, simulateSeason } from "../src/season/season.ts";
 import { champion } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import type { Conference, GameRecord } from "../src/season/types.ts";
@@ -158,4 +158,23 @@ test("games sort by kickoff, and the playoff has a schedule", () => {
   assert.equal(new Set(wild.map((r) => `${r.broadcast!.day} ${r.broadcast!.time}`)).size, 6, "each wild-card game has its own window");
   const bowl = records.find((r) => r.stage === "nfl-super-bowl")!;
   assert.equal(`${bowl.broadcast!.day} ${bowl.broadcast!.time}`, "Sun 6:30 PM");
+});
+
+test("an NFL season with player names keeps player lines that add up to the team box scores", () => {
+  const data = loadSeasonData(2024, "nfl");
+  const players = loadPlayers(2024, "nfl");
+  assert.ok(players && Object.keys(players.teams).length === 32, "all 32 teams have players");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2024);
+  const teams = teamsById(loadTeams(path(2024)), loadFcsProfile(path(2024)), data.fcs);
+  const season = createSeason(format, data, "pl1");
+  for (let i = 0; i < 2; i++) playNextStage(season, format, teams, loadConfig(2024, "nfl"), true, players);
+  const withPlayers = season.records.filter((r) => r.players);
+  assert.equal(withPlayers.length, season.records.length);
+  for (const r of withPlayers.slice(0, 8)) {
+    r.players!.forEach((lines, side) => {
+      const yards = Object.values(lines).reduce((sum, p) => sum + p.passYards, 0);
+      assert.equal(yards, r.stats![side].passYards, "player passing adds up to the team's");
+      assert.ok(Object.values(lines).some((p) => p.carries > 0), "ball carriers have names");
+    });
+  }
 });
