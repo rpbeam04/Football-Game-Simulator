@@ -52,7 +52,7 @@ export function callTimeout(game: GameState, config: Config, seconds: number): S
 }
 
 export function goForTwo(game: GameState): boolean {
-  if (game.quarter > 5) return true;
+  if (game.quarter > 5 && game.rules.overtime.kind === "college") return true;
   if (game.quarter < 4) return false;
   const lead = margin(game);
   if (lead === -8) return chance(game.rng, 0.3);
@@ -92,8 +92,8 @@ function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal
   const shifts = fourthDownShifts(config.context, lead, quarter, distance);
   const go = adjust(config.league.goOnFourth[zone][bucket], shifts.go + config.league.scale.aggression * game.teams[game.possession].tendencies.aggression);
   if (random(game.rng) < go) return "go";
-  // overtime has no punts
-  if (quarter > 4) return kickable ? "fieldGoal" : "go";
+  // college overtime has no punts
+  if (quarter > 4 && game.rules.overtime.kind === "college") return kickable ? "fieldGoal" : "go";
   const { specialTeams } = game.teams[game.possession];
   return triesFieldGoal(game.rng, config, yardsToGoal, specialTeams, shifts.kick) ? "fieldGoal" : "punt";
 }

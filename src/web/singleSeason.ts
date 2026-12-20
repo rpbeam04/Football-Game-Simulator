@@ -3,6 +3,7 @@ import type { PostseasonKey } from "../season/postseason.ts";
 import { gameSeed } from "../season/season.ts";
 import type { GameRecord, ScheduledGame } from "../season/types.ts";
 import { champion } from "../season/summary.ts";
+import { byKickoff } from "../season/broadcast.ts";
 import { bracketTab } from "./bracketTab.ts";
 import { h } from "./dom.ts";
 import { gamesTab, sortGames } from "./gamesTab.ts";
@@ -54,7 +55,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     const finished = isFinished(session);
     const next = nextStage(session);
     const winner = champion(season);
-    const status = winner ? `${teamName(session, winner)} are the national champions` : `Next: ${next?.name ?? ""}`;
+    const status = winner ? `${teamName(session, winner)} are the ${session.league === "nfl" ? "Super Bowl" : "national"} champions` : `Next: ${next?.name ?? ""}`;
     const buttons: HTMLElement[] = [];
     if (!finished && options.weekly) {
       buttons.push(
@@ -72,10 +73,10 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     drawHead();
     tabs.hidden = false;
     tabs.replaceChildren(
-      ...TABS.map(([id, label]) =>
+      ...TABS.filter(([id]) => id !== "polls" || session.league === "cfb").map(([id, label]) =>
         h("button", { className: ui.tab === id ? "active" : "", onclick: () => { ui.tab = id; redraw(); } }, label)),
     );
-    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx), ...(champion(season) ? [shareButton(() => seasonCard(session), `${season.year}-season`)] : []));
+    body.replaceChildren(TABS.find(([id]) => id === ui.tab)![2](ctx), ...(champion(season) && session.league === "cfb" ? [shareButton(() => seasonCard(session), `${season.year}-season`)] : []));
   }
 
   function openTeam(team: string): void {
@@ -101,7 +102,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       view,
     );
     stopLive = showGame(view, gameTeams(session, game), session.config, {
-      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label, openTeam,
+      neutralSite: game.neutral, seed: gameSeed(season, game), live: false, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label, broadcast: game.broadcast, openTeam,
     });
   }
 
@@ -112,7 +113,7 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
       const next = h("button", { className: "primary" }, place < of ? "Next game" : "Finish the week");
       body.replaceChildren(h("p", { className: "muted" }, `${stage}: watching game ${place} of ${of}`), next, view);
       stopLive = showGame(view, gameTeams(session, game), session.config, {
-        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label,
+        neutralSite: game.neutral, seed: gameSeed(season, game), live: true, ranks: ranksOf(game), players: gamePlayers(session, game), stage: game.stage, label: game.label, broadcast: game.broadcast,
       });
       next.onclick = () => {
         stopLive();
@@ -129,7 +130,10 @@ export function showSingleSeason(root: HTMLElement, setup: SeasonSetup, options:
     drawHead();
     const index = season.played;
     const stage = session.stages[index];
-    const watched = sortGames(stage.games(season, session.format), ranksBefore(session, index)).filter((g) => ui.watch.has(g.id));
+    const week = stage.games(season, session.format);
+    // watched in the order they kick off (the best teams first where there is no TV schedule)
+    const ordered = week.some((g) => g.broadcast) ? byKickoff(week) : sortGames(week, ranksBefore(session, index));
+    const watched = ordered.filter((g) => ui.watch.has(g.id));
     for (let i = 0; i < watched.length && !cancelled; i++) await watch(watched[i], i + 1, watched.length, stage.name);
     if (cancelled) return;
     ui.watch.clear();

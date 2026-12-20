@@ -1,9 +1,14 @@
 /** Reads JSON config from disk (Node only). A web front end would fetch the same files. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SKILLS, type Config, type Team } from "../engine/types.ts";
+import { rulesInForce } from "./rules.ts";
+import { SKILLS, type Config, type LeagueId, type Rules, type Team } from "../engine/types.ts";
+
+export type { LeagueId };
 
 const dataDir = new URL("../../data/", import.meta.url);
+/** The folder of a league's model files: league-<season>.json, context.json, tuning.json, teams/, seasons/, players/. */
+export const leagueDir = (league: LeagueId = "cfb") => (league === "nfl" ? new URL("nfl/", dataDir) : dataDir);
 
 export const DEFAULT_TEAMS = fileURLToPath(new URL("teams/test.json", dataDir));
 
@@ -11,17 +16,31 @@ function readJson(path: string | URL) {
   return JSON.parse(readFileSync(path, "utf-8"));
 }
 
+/** Which league a team file is for (college football unless the file says "nfl"). */
+export function leagueOf(teamsPath: string = DEFAULT_TEAMS): LeagueId {
+  return readJson(teamsPath).league ?? "cfb";
+}
+
 /** Which season a team file was built from, so its league data can be loaded with it. */
 export function seasonOf(teamsPath: string = DEFAULT_TEAMS): number {
   return readJson(teamsPath).season;
 }
 
-export function loadConfig(season: number = seasonOf()): Config {
-  return {
-    league: readJson(new URL(`league-${season}.json`, dataDir)),
-    tuning: readJson(new URL("tuning.json", dataDir)),
-    context: readJson(new URL("context.json", dataDir)),
+export function loadConfig(season: number = seasonOf(), league: LeagueId = "cfb"): Config {
+  const dir = leagueDir(league);
+  // a season can have its own situation effects (the NFL's older eras); otherwise the shared file applies
+  const own = new URL(`context-${season}.json`, dir);
+  const config: Config = {
+    league: readJson(new URL(`league-${season}.json`, dir)),
+    tuning: readJson(new URL("tuning.json", dir)),
+    context: readJson(existsSync(own) ? own : new URL("context.json", dir)),
   };
+  return league === "nfl" ? { ...config, rules: nflRules(season) } : config;
+}
+
+/** The overtime and try rules in force in an NFL season (data/nfl/rules.json). */
+export function nflRules(season: number): { regular: Rules; playoff: Rules } {
+  return rulesInForce(readJson(new URL("rules.json", leagueDir("nfl"))).eras, season);
 }
 
 export function loadTeams(path: string = DEFAULT_TEAMS): Team[] {

@@ -1,5 +1,7 @@
 /** Every game of one week, best teams first, as boxes in team colors. */
 import type { GameRecord, ScheduledGame } from "../season/types.ts";
+import { record, text } from "../season/summary.ts";
+import { byKickoff } from "../season/broadcast.ts";
 import { card, h } from "./dom.ts";
 import { gameBox } from "./gameBox.ts";
 import { gamesOfStage, ranksBefore } from "./seasonSession.ts";
@@ -20,18 +22,9 @@ export function sortGames<G extends ScheduledGame>(games: G[], ranks: Map<string
 
 /** Each team's overall record from the games of the weeks up to and including `through`. */
 function recordsThrough(records: GameRecord[], through: number): Map<string, string> {
-  const tally = new Map<string, [number, number]>();
-  for (const r of records) {
-    if (r.round > through) continue;
-    const loser = r.winner === r.home ? r.away : r.home;
-    for (const [team, won] of [[r.winner, 1], [loser, 0]] as const) {
-      if (team.startsWith("fcs-")) continue; // their other games are not played here
-      const line = tally.get(team) ?? [0, 0];
-      line[won ? 0 : 1] += 1;
-      tally.set(team, line);
-    }
-  }
-  return new Map([...tally].map(([team, [wins, losses]]) => [team, `${wins}-${losses}`]));
+  const played = records.filter((r) => r.round <= through);
+  const teams = new Set(played.flatMap((r) => [r.home, r.away]).filter((t) => !t.startsWith("fcs-"))); // their other games are not played here
+  return new Map([...teams].map((team) => [team, text(record(played, team))]));
 }
 
 export function gamesTab(ctx: Ctx): HTMLElement {
@@ -49,7 +42,9 @@ export function gamesTab(ctx: Ctx): HTMLElement {
   const matches = (g: ScheduledGame) =>
     ui.filter === "all" ||
     (ui.filter === "top25" ? place(g.home) <= 25 || place(g.away) <= 25 : conference(g.home) === ui.filter || conference(g.away) === ui.filter);
-  const games = sortGames(gamesOfStage(session, stage).filter(matches), ranks);
+  const shown = gamesOfStage(session, stage).filter(matches);
+  // a league with a TV schedule lists games by kickoff, otherwise the best teams come first
+  const games = shown.some((g) => g.broadcast) ? byKickoff(shown) : sortGames(shown, ranks);
 
   const weeks = stages.slice(0, Math.min(season.played + 1, stages.length)).map((s, i): [string, string] => [
     String(i),
@@ -57,7 +52,7 @@ export function gamesTab(ctx: Ctx): HTMLElement {
   ]);
   const filters: [string, string][] = [
     ["all", "All games"],
-    ["top25", "Top 25 teams"],
+    ...(session.league === "nfl" ? [] : [["top25", "Top 25 teams"] as [string, string]]),
     ...season.alignment.conferences.map((c): [string, string] => [c.id, c.name]),
   ];
   const controls = h(

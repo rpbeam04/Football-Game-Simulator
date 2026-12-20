@@ -32,10 +32,18 @@ export function textOn(color: string): string {
   return brightness(color) > 0.6 ? "#111111" : "#ffffff";
 }
 
+/** Where the logos are, and whether the league has a dark-background version of each (college does, the NFL does not). */
+const logos = { folder: "logos/", dark: true };
+export const logoFolder = () => logos.folder;
+export function setLogos(folder: string, dark: boolean): void {
+  logos.folder = folder;
+  logos.dark = dark;
+}
+
 /** The logo files to try, best first: the dark-background version on a dark color, the other on a light one. */
 export function logoFiles(team: Team, background: string): string[] {
   const file = team.id.replace(/^fcs-/, "");
-  return [textOn(background) === "#ffffff" ? `${file}-dark` : file, file];
+  return logos.dark ? [textOn(background) === "#ffffff" ? `${file}-dark` : file, file] : [file];
 }
 
 /**
@@ -54,7 +62,7 @@ export function logo(team: Team, background = teamColor(team)): HTMLElement {
       element.replaceChildren(team.abbr);
       return;
     }
-    const image = h("img", { src: `logos/${name}.png`, alt: "", loading: "lazy" });
+    const image = h("img", { src: `${logos.folder}${name}.png`, alt: "", loading: "lazy" });
     image.onerror = show;
     element.classList.add("image");
     element.replaceChildren(image);

@@ -26,11 +26,13 @@ const conferenceNames = (alignment: SeasonData["alignment"]) =>
 /** A season ready to play, with the preseason poll made from roster talent alone. */
 export function createSeason(format: SeasonFormat, data: SeasonData, seed: string): SeasonState {
   const { alignment, talent } = data;
-  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, returning: data.returning, conferences: conferenceNames(alignment) });
+  const keepsBeliefs = format.strength && data.strength && Object.keys(data.strength).length > 0;
+  const beliefs = keepsBeliefs ? startBeliefs(data.strength!) : undefined;
+  const first = format.ranking({ records: [], teams: fbsTeams(alignment), talent, history: [], lastFinal: data.lastFinal, returning: data.returning, conferences: conferenceNames(alignment), beliefs });
   const season: SeasonState = { year: data.season, seed, alignment, talent, schedule: format.schedule(alignment, seed), records: [], polls: [first], played: 0 };
-  if (format.strength && data.strength && Object.keys(data.strength).length > 0) {
-    season.beliefs = startBeliefs(data.strength);
-    season.shifts = drawShifts(data.strength, createRng(`${seed}:strength`), format.strength);
+  if (beliefs && format.strength) {
+    season.beliefs = beliefs;
+    season.shifts = drawShifts(data.strength!, createRng(`${seed}:strength`), format.strength);
   }
   return season;
 }
@@ -43,8 +45,16 @@ export function createSeason(format: SeasonFormat, data: SeasonData, seed: strin
 export function stagesOf(season: SeasonState, format: SeasonFormat): Stage[] {
   const weeks = (prefix: string) =>
     [...new Set(season.schedule.map((g) => g.stage).filter((id) => id.startsWith(prefix)))].map(
-      (id): Stage => ({ id, name: `Week ${id.slice(prefix.length)}`, poll: true, games: (s) => s.schedule.filter((g) => g.stage === id) }),
+      (id): Stage => ({
+        id, name: `Week ${id.slice(prefix.length)}`, poll: true,
+        games: (s, f) => {
+          const games = s.schedule.filter((g) => g.stage === id);
+          const number = Number(id.slice(prefix.length));
+          return prefix === "week-" && f.broadcast ? f.broadcast(games, number, id === lastWeek, s) : games;
+        },
+      }),
     );
+  const lastWeek = [...new Set(season.schedule.map((g) => g.stage).filter((id) => id.startsWith("week-")))].sort((a, b) => Number(a.slice(5)) - Number(b.slice(5))).at(-1);
   const championships = format.postseason.filter((s) => s.id === "championships");
   const playoff = format.postseason.filter((s) => s.id !== "championships");
   return [...weeks("week-"), ...championships, ...weeks("late-"), ...playoff];
@@ -66,9 +76,12 @@ function play(game: ScheduledGame, round: number, season: SeasonState, format: S
   const away = actualTeam(teams.get(game.away), season, format);
   if (!home || !away) throw new Error(`Game ${game.id}: no team for ${!home ? game.home : game.away}`);
   const seed = gameSeed(season, game);
-  const { game: result, events } = simulateGame(home, away, config, { seed, neutralSite: game.neutral });
+  // anything after the regular season is a playoff game (the NFL plays on through overtime there)
+  const playoff = !/^(week|late)-/.test(game.stage);
+  const { game: result, events } = simulateGame(home, away, config, { seed, neutralSite: game.neutral, playoff });
   const score = result.score;
-  const record: GameRecord = { ...game, score: [score[0], score[1]], winner: score[0] > score[1] ? game.home : game.away, round };
+  const winner = score[0] > score[1] ? game.home : score[1] > score[0] ? game.away : "";
+  const record: GameRecord = { ...game, score: [score[0], score[1]], winner, round };
   if (stats) record.stats = boxScore(events);
   if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage)));
   return record;
@@ -85,7 +98,7 @@ export function playNextStage(season: SeasonState, format: SeasonFormat, teams: 
   if (stage.poll) {
     const ranked = format.ranking({
       records: season.records, teams: fbsTeams(season.alignment), talent: season.talent, history: season.polls,
-      conferences: conferenceNames(season.alignment),
+      conferences: conferenceNames(season.alignment), beliefs: season.beliefs,
     });
     season.polls.push(ranked);
   }

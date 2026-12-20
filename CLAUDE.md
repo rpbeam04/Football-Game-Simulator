@@ -39,3 +39,4 @@ and the web app (game sim, power ratings, Season page with one or many seasons) 
   21-30, teams went 2% of the time leading by 9+ and 13% trailing by 9+).
 - Files use CRLF line endings. Keep them when editing by script.
 - The Season page's Stats tab has no player statistics because the model has no players.
+- The NFL is built in beside college football (`LEAGUE=nfl` for Python scripts, `data/nfl/`, `scripts/nfl_fetch.py`, a league switch on the web main menu; see `docs/model.md`, "The NFL"). Its fetch script is the only other script that uses the network (nflverse, no key). Nothing of it is committed yet.

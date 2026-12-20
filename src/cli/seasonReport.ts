@@ -16,15 +16,16 @@ export function seasonReport(season: SeasonState, format: SeasonFormat, teams: M
     out.push(`${conference.name}\n` + table([["", "Conf", "All"], ...rows]));
   }
   if (format.playoff.championships) out.push("Conference championships\n" + stage("championships").map(line).join("\n"));
+  const nfl = format.playoff.key === "nfl";
   out.push(
-    "Poll going into the playoff\n" +
-      table(topOfPoll(season).map((r) => [r.rank, name(r.team), r.record])),
+    (nfl ? "Power ranking going into the playoff\n" : "Poll going into the playoff\n") +
+      table(topOfPoll(season, nfl ? 32 : 25).map((r) => [r.rank, name(r.team), r.record])),
   );
   for (const { id, name: title } of format.playoff.rounds) {
     if (format.playoff.bowls?.before === id) out.push("New Year's Six bowls\n" + stage("bowls").map(line).join("\n"));
     out.push(`${title}\n` + stage(id).map(line).join("\n"));
   }
   const winner = champion(season);
-  if (winner) out.push(`${name(winner)} are the ${season.year} national champions.`);
+  if (winner) out.push(`${name(winner)} are the ${season.year} ${nfl ? "Super Bowl" : "national"} champions.`);
   return out.join("\n\n");
 }

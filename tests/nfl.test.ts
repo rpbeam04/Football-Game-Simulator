@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { leagueOf, loadConfig, loadFcsProfile, loadTeams, nflRules } from "../src/data/load.ts";
+import { loadBroadcast, loadKalmanParams, loadSeasonData } from "../src/data/season.ts";
+import { simulateGame } from "../src/engine/game.ts";
+import type { Rules } from "../src/engine/types.ts";
+import { byKickoff } from "../src/season/broadcast.ts";
+import { nflFormat } from "../src/season/nflFormat.ts";
+import { nflPostseason } from "../src/season/nflPostseason.ts";
+import { nflStandings } from "../src/season/nflStandings.ts";
+import { slotTeam } from "../src/season/postseason.ts";
+import { createSeason, simulateSeason } from "../src/season/season.ts";
+import { champion } from "../src/season/summary.ts";
+import { teamsById } from "../src/season/teams.ts";
+import type { Conference, GameRecord } from "../src/season/types.ts";
+
+const path = (year: number) => fileURLToPath(new URL(`../data/nfl/teams/nfl-${year}.json`, import.meta.url));
+
+// Two divisions of two teams: east (a, b) and west (c, d)
+const conference: Conference = { id: "x", name: "X", teams: ["a", "b", "c", "d"], divisions: { East: ["a", "b"], West: ["c", "d"] }, championship: null };
+let n = 0;
+const game = (home: string, away: string, score: [number, number], extra: Partial<GameRecord> = {}): GameRecord => ({
+  id: String(n++), stage: "week-1", home, away, neutral: false, conference: true, score,
+  winner: score[0] === score[1] ? "" : score[0] > score[1] ? home : away, round: 0, ...extra,
+});
+
+test("a division is decided by record, then head to head", () => {
+  const records = [game("a", "b", [10, 7]), game("b", "a", [10, 7]), game("c", "d", [10, 0]), game("d", "c", [3, 0])];
+  // a and b split their games, so neither leads: their order falls to the later steps; c and d split too
+  const order = nflStandings(records, conference, "s");
+  assert.equal(order.length, 4);
+  const sweep = [...records, game("a", "b", [20, 0])];
+  assert.equal(nflStandings(sweep, conference, "s")[0], "a");
+});
+
+test("division winners are seeded ahead of better wild-card records", () => {
+  const records = [
+    game("a", "b", [10, 0]), game("a", "c", [10, 0]), game("a", "d", [10, 0]),
+    game("b", "c", [10, 0]), game("b", "d", [10, 0]),
+    game("d", "c", [10, 0]), // a 3-0, b 2-1, d 1-2, c 0-3
+  ];
+  // d wins the West by beating c, even though b (a wild card) has the better record
+  assert.deepEqual(nflStandings(records, conference, "s"), ["a", "d", "b", "c"]);
+});
+
+test("ties count half a win", () => {
+  const records = [game("a", "b", [7, 7]), game("c", "d", [7, 0]), game("a", "c", [3, 0])];
+  const order = nflStandings(records, conference, "s");
+  assert.deepEqual(order.slice(0, 2).sort(), ["a", "c"]);
+});
+
+test("the playoff reseeds: the top seed plays the worst seed left", () => {
+  const spec = nflPostseason(2024);
+  assert.equal(spec.size, 14);
+  assert.equal(nflPostseason(2018).size, 12);
+  const seeds = Array.from({ length: 14 }, (_, i) => `t${i + 1}`); // AFC t1-t7, NFC t8-t14
+  const winners: Record<string, string> = { "nfl-wc-afc-2v7": "t7", "nfl-wc-afc-3v6": "t3", "nfl-wc-afc-4v5": "t4" };
+  const divisional = spec.matches.filter((m) => m.id.startsWith("nfl-div-afc"));
+  const [top, other] = divisional.map((m) => [slotTeam(m.a, seeds, (id) => winners[id]), slotTeam(m.b, seeds, (id) => winners[id])]);
+  assert.deepEqual(top, ["t1", "t7"]);
+  assert.deepEqual(other, ["t3", "t4"]);
+  // before the wild-card games are played, nobody is known
+  assert.equal(slotTeam(divisional[0].b, seeds, () => undefined), undefined);
+});
+
+test("overtime: only the regular season can end in a tie, and overtime is timed", () => {
+  const config = loadConfig(2024, "nfl");
+  const [home, away] = loadTeams(path(2024)).slice(0, 2);
+  let overtime = 0;
+  for (let seed = 0; seed < 400; seed++) {
+    const regular = simulateGame(home, away, config, { seed });
+    const playoff = simulateGame(home, away, config, { seed, playoff: true });
+    assert.notEqual(playoff.game.score[0], playoff.game.score[1], `playoff game ${seed} ended tied`);
+    if (regular.game.quarter > 4) {
+      overtime += 1;
+      assert.ok(regular.events.some((e) => e.quarter > 4 && e.clock > 0), "overtime plays run on a clock");
+    }
+  }
+  assert.ok(overtime > 5 && overtime < 80, `${overtime} of 400 games went to overtime`);
+});
+
+test("overtime rules change with the era", () => {
+  const ending = (rules: Rules) => (rules.overtime.kind === "nfl" ? rules.overtime.ending : "college");
+  assert.equal(ending(nflRules(2002).regular), "suddenDeath");
+  assert.equal(ending(nflRules(2013).regular), "modified");
+  assert.equal(ending(nflRules(2023).playoff), "bothPossess");
+  assert.equal(ending(nflRules(2023).regular), "modified");
+  assert.equal(ending(nflRules(2025).regular), "bothPossess");
+});
+
+test("a whole NFL season plays out to a Super Bowl champion", () => {
+  assert.equal(leagueOf(path(2024)), "nfl");
+  const data = loadSeasonData(2024, "nfl");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2024);
+  const teams = teamsById(loadTeams(path(2024)), loadFcsProfile(path(2024)), data.fcs);
+  const season = simulateSeason(createSeason(format, data, "t1"), format, teams, loadConfig(2024, "nfl"), false);
+  const regular = season.records.filter((r) => r.stage.startsWith("week-"));
+  assert.equal(regular.length, 272);
+  const playoff = season.records.filter((r) => r.stage.startsWith("nfl-"));
+  assert.equal(playoff.length, 13); // 6 + 4 + 2 + 1
+  assert.equal(season.records.filter((r) => r.stage === "nfl-super-bowl").length, 1);
+  assert.ok(champion(season), "there is a champion");
+  assert.ok(playoff.every((r) => r.winner !== ""), "no tie in the playoff");
+});
+
+/** Plays a 2024 season with broadcast data and returns every game as shown (the schedule of a week is set from what came before it). */
+function broadcastSeason(seed: string) {
+  const data = loadSeasonData(2024, "nfl");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2024, loadBroadcast());
+  const teams = teamsById(loadTeams(path(2024)), loadFcsProfile(path(2024)), data.fcs);
+  const season = simulateSeason(createSeason(format, data, seed), format, teams, loadConfig(2024, "nfl"), false);
+  return season.records;
+}
+
+test("every game has a window and channel, and the networks follow the conference rules", () => {
+  const records = broadcastSeason("b1");
+  assert.ok(records.every((r) => r.broadcast), "all games have a broadcast");
+  const conf = new Map(loadSeasonData(2024, "nfl").alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
+  const weeks = new Map<string, typeof records>();
+  for (const r of records.filter((r) => r.stage.startsWith("week-"))) weeks.set(r.stage, [...(weeks.get(r.stage) ?? []), r]);
+  for (const [week, games] of weeks) {
+    const at = (time: string, day = "Sun") => games.filter((r) => r.broadcast!.day === day && r.broadcast!.time === time);
+    assert.ok(at("8:20 PM").length === 1 && at("8:20 PM")[0].broadcast!.channel === "NBC", `${week}: one Sunday night game on NBC`);
+    assert.ok(at("8:15 PM", "Mon").every((r) => r.broadcast!.channel === "ESPN"));
+    // Sunday afternoon games are on CBS or FOX, and no more than two are cross-flexed
+    const afternoon = games.filter((r) => r.broadcast!.day === "Sun" && ["1:00 PM", "4:05 PM", "4:25 PM"].includes(r.broadcast!.time));
+    assert.ok(afternoon.every((r) => ["CBS", "FOX"].includes(r.broadcast!.channel)));
+    const flexed = afternoon.filter((r) => (conf.get(r.away) === "afc" ? "CBS" : "FOX") !== r.broadcast!.channel);
+    assert.ok(flexed.every((r) => conf.get(r.home) === conf.get(r.away)), "only games inside a conference are flexed");
+    assert.ok(new Set(at("4:25 PM").map((r) => r.broadcast!.channel)).size <= 1, "one network has the 4:25 games");
+  }
+  assert.ok(records.filter((r) => r.stage === "nfl-conference").every((r) => ["CBS", "FOX"].includes(r.broadcast!.channel)));
+});
+
+test("broadcasts repeat for a seed, vary between seeds, and favor strong, well-known teams", () => {
+  const key = (rs: GameRecord[]) => rs.map((r) => `${r.id}${r.broadcast!.day}${r.broadcast!.time}`).join();
+  assert.equal(key(broadcastSeason("b2")), key(broadcastSeason("b2")));
+  assert.notEqual(key(broadcastSeason("b2")), key(broadcastSeason("b3")));
+  const nights = new Map<string, number>();
+  for (const seed of ["p1", "p2", "p3", "p4"]) {
+    for (const r of broadcastSeason(seed).filter((r) => r.stage.startsWith("week-") && ["8:20 PM", "8:15 PM"].includes(r.broadcast!.time))) {
+      for (const t of [r.home, r.away]) nights.set(t, (nights.get(t) ?? 0) + 1);
+    }
+  }
+  assert.ok((nights.get("dallas-cowboys") ?? 0) > 2 * (nights.get("jacksonville-jaguars") ?? 0), "the Cowboys get more prime time than the Jaguars");
+});
+
+test("games sort by kickoff, and the playoff has a schedule", () => {
+  const records = broadcastSeason("k1");
+  const week = records.filter((r) => r.stage === "week-5");
+  const sorted = byKickoff(week).map((r) => `${r.broadcast!.day} ${r.broadcast!.time}`);
+  assert.equal(sorted[0].startsWith("Thu"), week.some((r) => r.broadcast!.day === "Thu"));
+  assert.ok(sorted.at(-1)!.startsWith("Mon"), "Monday night is last");
+  assert.ok(sorted.indexOf("Sun 8:20 PM") > sorted.lastIndexOf("Sun 4:25 PM"), "Sunday night follows the late games");
+  const wild = records.filter((r) => r.stage === "nfl-wild-card");
+  assert.deepEqual(byKickoff(wild).map((r) => r.id), wild.map((r) => r.id), "playoff games come out in kickoff order");
+  assert.equal(new Set(wild.map((r) => `${r.broadcast!.day} ${r.broadcast!.time}`)).size, 6, "each wild-card game has its own window");
+  const bowl = records.find((r) => r.stage === "nfl-super-bowl")!;
+  assert.equal(`${bowl.broadcast!.day} ${bowl.broadcast!.time}`, "Sun 6:30 PM");
+});

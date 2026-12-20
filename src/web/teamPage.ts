@@ -10,6 +10,8 @@ import { pollName, teamName, type Session } from "./seasonSession.ts";
 import { select, type Ctx, type TeamView } from "./seasonUi.ts";
 
 const VIEWS: [TeamView, string][] = [["schedule", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["polls", "Poll history"]];
+/** The NFL has no rankings, so its team pages have no poll history. */
+const viewsOf = (session: Session) => VIEWS.filter(([id]) => id !== "polls" || session.league === "cfb");
 
 const text = ({ wins, losses }: { wins: number; losses: number }) => `${wins}-${losses}`;
 const place = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0]}`;
@@ -47,7 +49,7 @@ function scheduleView(ctx: Ctx, team: string): HTMLElement {
     const game = played.get(g.id) ?? g;
     const other = g.home === team ? g.away : g.home;
     const ranks = session.season.polls[Math.min(order(g), session.season.polls.length - 1)];
-    const rank = ranks.indexOf(other) + 1;
+    const rank = session.league === "nfl" ? 0 : ranks.indexOf(other) + 1;
     const name = session.teams.has(other) ? (session.conferenceOf.has(other) || season.alignment.independents.includes(other) ? teamLink(ctx, other, `${rank > 0 && rank <= 25 ? `#${rank} ` : ""}${teamName(session, other)}`) : teamName(session, other)) : other;
     const where = g.neutral ? "vs" : g.home === team ? "vs" : "at";
     const open = "score" in game ? h("button", { className: "link", onclick: () => ctx.open(game) }, result(game, team)) : "";
@@ -158,18 +160,18 @@ export function teamsTab(ctx: Ctx): HTMLElement {
     standing = `${season.played ? place(table_.indexOf(row) + 1) : "—"} in ${conference.name}`;
   }
   const latest = season.polls.at(-1)!.indexOf(team) + 1;
-  const rank = latest && latest <= 25 ? `#${latest} in the poll` : "Unranked";
+  const rank = session.league === "nfl" ? "" : latest && latest <= 25 ? `#${latest} in the poll` : "Unranked";
   const color = teamColor(t);
-  const finalGame = season.records.find((r) => r.stage === "cfp-final" && (r.home === team || r.away === team));
-  const note = champion(season) === team ? "National champions" : finalGame ? "Lost the national championship" : "";
+  const finalGame = season.records.find((r) => r.stage === (session.league === "nfl" ? "nfl-super-bowl" : "cfp-final") && (r.home === team || r.away === team));
+  const note = champion(season) === team ? (session.league === "nfl" ? "Super Bowl champions" : "National champions") : finalGame ? (session.league === "nfl" ? "Lost the Super Bowl" : "Lost the national championship") : "";
 
   const head = h(
     "section",
     { className: "card teamhead", style: `background:${color};color:${textOn(color)}` },
     logo(t),
-    h("div", {}, h("h1", {}, t.name), h("p", {}, `${overall} overall${conference ? `, ${inConference} in conference` : ""} · ${standing} · ${rank}${note ? ` · ${note}` : ""}`)),
+    h("div", {}, h("h1", {}, t.name), h("p", {}, `${overall} overall${conference ? `, ${inConference} in conference` : ""} · ${standing}${rank ? ` · ${rank}` : ""}${note ? ` · ${note}` : ""}`)),
   );
-  const views = h("div", { className: "sub" }, ...VIEWS.map(([id, label]) =>
+  const views = h("div", { className: "sub" }, ...viewsOf(session).map(([id, label]) =>
     h("button", { className: ui.teamView === id ? "active" : "", onclick: () => { ui.teamView = id; ctx.redraw(); } }, label)));
   const body = ui.teamView === "roster" ? [rosterView(ctx, team)] : ui.teamView === "stats" ? statsView(ctx, team) : ui.teamView === "polls" ? [pollsView(ctx, team)] : [scheduleView(ctx, team)];
   return h("div", { className: "teampage" }, select(names, team, (v) => { ui.teamPage = v; ctx.redraw(); }, "Team"), head, views, ...body);

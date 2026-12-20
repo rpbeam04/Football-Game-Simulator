@@ -10,8 +10,9 @@ export function margin(game: GameState): number {
   return game.score[game.possession] - game.score[game.possession === 0 ? 1 : 0];
 }
 
-function timeOfGame({ quarter, clock }: GameState): number {
-  if (quarter === 1 || quarter > 4) return 0; // overtime is untimed: play it like the opening quarter
+function timeOfGame({ quarter, clock, rules }: GameState): number {
+  if (quarter > 4 && rules.overtime.kind === "nfl") quarter = 4; // timed overtime plays like the end of the game
+  if (quarter === 1 || quarter > 4) return 0; // college overtime is untimed: play it like the opening quarter
   if (quarter === 2) return clock > 120 ? 1 : clock > 40 ? 2 : 3;
   if (quarter === 3) return 4;
   return clock > 600 ? 5 : clock > 300 ? 6 : clock > 120 ? 7 : 8;

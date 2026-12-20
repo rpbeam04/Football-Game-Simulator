@@ -25,7 +25,7 @@ export function driveResult(drive: Drive): string {
 /** e.g. "Q2 4:27 · from own 20 · 8 plays, 75 yards · 3:12" */
 export function driveDetail(drive: Drive): string {
   const first = drive.events[0];
-  const when = `${periodName(first.quarter)}${first.quarter > 4 ? "" : ` ${formatClock(first.clock)}`}`;
+  const when = `${periodName(first.quarter)}${first.clock === 0 && first.quarter > 4 ? "" : ` ${formatClock(first.clock)}`}`;
   const snap: PlayEvent | undefined = drive.snaps[0];
   if (!snap) return when;
   const from = snap.yardsToGoal > 50 ? `own ${100 - snap.yardsToGoal}` : snap.yardsToGoal === 50 ? "50" : `opp ${snap.yardsToGoal}`;

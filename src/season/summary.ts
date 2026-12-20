@@ -3,15 +3,16 @@ import type { Conference, GameRecord, SeasonFormat, SeasonState } from "./types.
 
 /** A regular-season game: a numbered week, or a late week such as Army-Navy. */
 export const isRegular = (r: GameRecord) => /^(week|late)-/.test(r.stage);
-export const beforePlayoff = (r: GameRecord) => !/^(cfp-|bowls)/.test(r.stage);
+export const beforePlayoff = (r: GameRecord) => !/^(cfp-|bowls|nfl-)/.test(r.stage);
 
-export function record(records: GameRecord[], team: string): { wins: number; losses: number } {
+export function record(records: GameRecord[], team: string): { wins: number; losses: number; ties: number } {
   const games = records.filter((r) => r.home === team || r.away === team);
   const wins = games.filter((r) => r.winner === team).length;
-  return { wins, losses: games.length - wins };
+  const ties = games.filter((r) => r.winner === "").length;
+  return { wins, losses: games.length - wins - ties, ties };
 }
 
-const text = ({ wins, losses }: { wins: number; losses: number }) => `${wins}-${losses}`;
+export const text = ({ wins, losses, ties }: { wins: number; losses: number; ties: number }) => `${wins}-${losses}${ties ? `-${ties}` : ""}`;
 
 /**
  * A conference from first to last, with conference and regular-season records. In a conference with divisions each row also
@@ -40,4 +41,4 @@ export function topOfPoll(season: SeasonState, count = 25) {
 }
 
 /** The champion once the final has been played. */
-export const champion = (season: SeasonState) => season.records.find((r) => r.stage === "cfp-final")?.winner;
+export const champion = (season: SeasonState) => season.records.find((r) => r.stage === "cfp-final" || r.stage === "nfl-super-bowl")?.winner;

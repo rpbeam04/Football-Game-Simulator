@@ -1,10 +1,22 @@
 """Loads cached CFBD files and says what happened on each play. No API calls."""
 import json
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Every script reads and writes college football by default; LEAGUE=nfl switches the whole pipeline to the NFL files
+# (data/raw/nfl made by nfl_fetch.py in the same shape as the CFBD files, and the model files in data/nfl/).
+LEAGUE = os.environ.get("LEAGUE", "cfb")
+if LEAGUE not in ("cfb", "nfl"):
+    raise SystemExit('LEAGUE must be "cfb" or "nfl"')
+NFL = LEAGUE == "nfl"
+RAW = ROOT / "data" / "raw" / ("nfl" if NFL else "cfbd")
+DATA = ROOT / "data" / ("nfl" if NFL else "")
+TEAM_PREFIX = "nfl" if NFL else "fbs"
+# College pass interference is a 15-yard penalty at most; in the NFL it is a spot foul.
+INTERFERENCE_CAP = 99 if NFL else 15
 
 COMPLETION = {"Pass Reception", "Passing Touchdown"}
 INTERCEPTION = {"Interception", "Pass Interception Return", "Interception Return Touchdown"}
@@ -32,7 +44,7 @@ PENALTIES = {
 
 
 def raw(year: int, name: str):
-    return json.loads((ROOT / "data" / "raw" / "cfbd" / str(year) / name).read_text(encoding="utf-8"))
+    return json.loads((RAW / str(year) / name).read_text(encoding="utf-8"))
 
 
 def modernize(plays: list) -> None:
@@ -81,7 +93,7 @@ def load_games(year: int) -> list:
             info[game["id"]] = {"week": week, "neutral": bool(game.get("neutralSite"))}
 
     plays = defaultdict(list)
-    for file in sorted((ROOT / "data" / "raw" / "cfbd" / str(year)).glob("plays_week*.json")):
+    for file in sorted((RAW / str(year)).glob("plays_week*.json")):
         for play in json.loads(file.read_text(encoding="utf-8")):
             plays[play["gameId"]].append(play)
     if not plays:

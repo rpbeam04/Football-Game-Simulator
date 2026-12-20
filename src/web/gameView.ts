@@ -1,4 +1,5 @@
 /** One game: shown all at once, or fed play by play like a live broadcast. */
+import type { Broadcast } from "../season/types.ts";
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import type { Config, PlayEvent, Team } from "../engine/types.ts";
@@ -30,6 +31,8 @@ export interface GameSettings {
   stage?: string;
   /** a name for the game, such as a bowl, shown on the shared picture */
   label?: string;
+  /** when and where the game is shown, put at the bottom right of the scorebug */
+  broadcast?: Broadcast;
   /** when given, a click on a team in the scorebug goes to that team's page */
   openTeam?: (team: string) => void;
 }
@@ -63,7 +66,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
 
   function playRow(e: PlayEvent, showScore: boolean): HTMLElement {
     if (e.type === "periodEnd") return h("li", { className: "period" }, describe(e));
-    const when = `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}`;
+    const when = `${periodName(e.quarter)}${e.quarter > 4 && e.clock === 0 ? "" : ` ${formatClock(e.clock)}`}`;
     const detail = showScore ? `${away.abbr} ${e.score[1]}, ${home.abbr} ${e.score[0]}` : situation(e, teams);
     return h(
       "li",
@@ -103,10 +106,10 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     let clock = "Final";
     let detail = last && last.quarter > 4 ? periodName(last.quarter) : "";
     if (next) {
-      clock = `${periodName(next.quarter)}${next.quarter > 4 ? "" : ` ${formatClock(next.clock)}`}`;
+      clock = `${periodName(next.quarter)}${next.quarter > 4 && next.clock === 0 ? "" : ` ${formatClock(next.clock)}`}`;
       detail = next.type === "kickoff" ? "Kickoff" : situation(next, teams);
     }
-    scorebug.replaceChildren(team(1), team(0), h("div", { className: "status" }, h("span", {}, clock), h("span", {}, detail)));
+    scorebug.replaceChildren(team(1), team(0), h("div", { className: "status" }, h("span", {}, clock), h("span", {}, detail), ...(settings.broadcast ? [h("span", { className: "airing" }, `${settings.broadcast.day} ${settings.broadcast.time} ET · ${settings.broadcast.channel}`)] : [])));
   }
 
   /** The latest plays as bars on a field; it goes away with the live feed once the game is over. */

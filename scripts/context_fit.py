@@ -13,7 +13,7 @@ offense scored; one shift per spot on the field is chosen so that the model scor
 
 Needs the cached play-by-play of each year (cfbd_fetch.py --weeks ...). No API calls.
 
-Usage: python scripts/context_fit.py [years...]     (default 2021 2024 2025 2026; league rates come from the last)
+Usage: python scripts/context_fit.py [years...] [--out name]     (default 2021 2024 2025 2026, NFL 2023-2026; league rates come from the last)
 """
 import json
 import sys
@@ -23,7 +23,7 @@ import numpy as np
 from scipy import sparse
 
 from fit import logistic_ridge
-from playdata import FIELD_GOAL, PUNT, ROOT, load_games, scrimmage
+from playdata import DATA, NFL, FIELD_GOAL, PUNT, ROOT, load_games, scrimmage
 
 # Upper bounds, inclusive. Must match src/engine/context.ts
 DISTANCES = [1, 3, 6, 10, 15, 99]
@@ -267,10 +267,16 @@ def fit_fourth(years, league):
 
 
 def main():
-    years = [int(y) for y in sys.argv[1:]] or [2021, 2024, 2025, 2026]
+    args = sys.argv[1:]
+    out = "context"
+    if "--out" in args:  # e.g. --out context-2002: a file for one season (the engine prefers it to context.json)
+        at = args.index("--out")
+        out = args[at + 1]
+        args = args[:at] + args[at + 2:]
+    years = [int(y) for y in args] or ([2023, 2024, 2025, 2026] if NFL else [2021, 2024, 2025, 2026])
     print(f"Pooling plays from {years}...")
     data, snaps = collect(years)
-    league = json.loads((ROOT / "data" / f"league-{years[-1]}.json").read_text(encoding="utf-8"))
+    league = json.loads((DATA / f"league-{years[-1]}.json").read_text(encoding="utf-8"))
 
     fits, shifts = {}, {}
     for skill in SKILLS:
@@ -296,8 +302,8 @@ def main():
         "goal": goal,
         "fourth": fourth,
     }
-    (ROOT / "data" / "context.json").write_text(json.dumps(context, separators=(",", ":")), encoding="utf-8")
-    print("Wrote data/context.json")
+    (DATA / f"{out}.json").write_text(json.dumps(context, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {out}.json")
 
 
 if __name__ == "__main__":

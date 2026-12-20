@@ -1,6 +1,7 @@
 /** The playoff as a bracket: each game sits beside the games that feed it, lines join them, and the champion is at the end. */
 import { bracketLayout } from "../season/bracketLayout.ts";
-import { fieldOf, projectedChampions, type Match, type Slot } from "../season/postseason.ts";
+import { nflField } from "../season/nflPostseason.ts";
+import { fieldOf, projectedChampions, slotTeam, type Match, type Slot } from "../season/postseason.ts";
 import type { GameRecord } from "../season/types.ts";
 import { champion } from "../season/summary.ts";
 import { h, logo, teamColor, textOn } from "./dom.ts";
@@ -8,8 +9,8 @@ import { gameBox } from "./gameBox.ts";
 import type { Ctx } from "./seasonUi.ts";
 
 // sizes in rem, so the device's text setting scales the whole bracket
-const ROW = 7.5; // height of one row of games
-const WIDTH = 17; // width of a game
+const COLLEGE_ROW = 7.5; // height of one row of games; the NFL's boxes carry a kickoff line, so its rows are taller
+const COLLEGE_WIDTH = 17; // width of a game; the NFL's longer names get more room
 const GAP = 2.5; // between rounds, where the lines run
 const TOP = 2; // room for the round names
 
@@ -17,21 +18,23 @@ export function bracketTab(ctx: Ctx): HTMLElement {
   const { session } = ctx;
   const { season, format } = session;
   const spec = format.playoff;
-  const firstPlayoff = session.stages.findIndex((s) => s.id.startsWith("cfp-"));
+  const nfl = spec.key === "nfl";
+  const firstPlayoff = session.stages.findIndex((s) => s.id.startsWith(nfl ? "nfl-" : "cfp-"));
   const set = spec.championships ? season.records.some((r) => r.stage === "championships") : season.played >= firstPlayoff;
-  const field = fieldOf(season, spec, set ? undefined : projectedChampions(season, format));
-  const seeds = new Map(field.seeds.map((t, i) => [t, i + 1]));
+  const field = nfl ? nflField(season, format, spec) : fieldOf(season, spec, set ? undefined : projectedChampions(season, format));
+  // the NFL numbers seeds within each conference (the field lists the AFC, then the NFC)
+  const seeds = new Map(field.seeds.map((t, i) => [t, nfl ? (i % (spec.size / 2)) + 1 : i + 1]));
   const records = new Map(season.records.map((r) => [r.id, r]));
   const rankOf = new Map(season.polls.at(-1)!.slice(0, 25).map((t, i) => [t, i + 1])); // bowl teams show their poll ranking
   const matches = new Map(spec.matches.map((m) => [m.id, m]));
   const team = (id: string) => session.teams.get(id)!;
 
   // Who is on a side: a seed of the field, or the winner of an earlier game once it has been played.
-  const who = (slot: Slot): string | undefined => ("seed" in slot ? field.seeds[slot.seed - 1] : records.get(slot.winner)?.winner);
+  const who = (slot: Slot): string | undefined => slotTeam(slot, field.seeds, (id) => records.get(id)?.winner);
   const sideText = (slot: Slot): string => {
     const id = who(slot);
     if (id) return `${seeds.get(id) ?? ""} ${team(id).name}`;
-    return "winner" in slot ? `Winner of ${matches.get(slot.winner)!.tag}` : "";
+    return "winner" in slot ? `Winner of ${matches.get(slot.winner)!.tag}` : "among" in slot ? "To be decided" : "";
   };
 
   function box(m: Match): HTMLElement {
@@ -39,14 +42,19 @@ export function bracketTab(ctx: Ctx): HTMLElement {
     if (record) return gameBox(record, { home: team(record.home), away: team(record.away), seeds, open: () => ctx.open(record) });
     const [a, b] = [who(m.a), who(m.b)];
     if (a && b) {
-      const [home, away] = (seeds.get(a) ?? 99) < (seeds.get(b) ?? 99) ? [a, b] : [b, a];
-      return gameBox({ id: m.id, stage: "", home, away, neutral: m.neutral, conference: false, label: m.label }, { home: team(home), away: team(away), seeds });
+      const [home, away] = field.seeds.indexOf(a) < field.seeds.indexOf(b) ? [a, b] : [b, a];
+      // once the round is the next to play, its games have their kickoff windows
+      const round = session.stages.findIndex((st) => st.id === m.stage);
+      const scheduled = round >= 0 && round <= season.played ? session.stages[round].games(season, format).find((g) => g.id === m.id) : undefined;
+      return gameBox({ id: m.id, stage: "", home, away, neutral: m.neutral, conference: false, label: m.label, broadcast: scheduled?.broadcast }, { home: team(home), away: team(away), seeds });
     }
     return h("div", { className: "waiting" }, h("div", {}, sideText(m.a)), h("div", {}, sideText(m.b)), h("small", {}, m.label));
   }
 
   const layout = bracketLayout(spec);
-  const { row, feeders, column } = layout;
+  const WIDTH = nfl ? 21 : COLLEGE_WIDTH;
+  const ROW = nfl ? 10 : COLLEGE_ROW;
+  const { row, column } = layout;
   const next = layout.rows;
   const last = spec.matches.at(-1)!;
   const columns = spec.rounds.length + 1; // the last is the champion
@@ -85,7 +93,13 @@ export function bracketTab(ctx: Ctx): HTMLElement {
     path.setAttribute("d", `M${x1} ${y1}H${(x1 + x2) / 2}V${y2}H${x2}`);
     lines.append(path);
   };
-  for (const m of spec.matches) for (const f of feeders(m)) join(column(f), row.get(f.id)!, column(m), row.get(m.id)!);
+  // (a slot that picks among three or more games, the NFL's reseeded divisional round, has no single line to draw)
+  for (const m of spec.matches) {
+    for (const slot of [m.a, m.b]) {
+      if ("seed" in slot || ("among" in slot && slot.among.length > 2)) continue;
+      for (const f of "winner" in slot ? [matches.get(slot.winner)!] : slot.among.map((id) => matches.get(id)!)) join(column(f), row.get(f.id)!, column(m), row.get(m.id)!);
+    }
+  }
   join(column(last), row.get(last.id)!, columns - 1, row.get(last.id)!);
 
   // The bowl week of the smaller formats, listed under the bracket once the field is set.

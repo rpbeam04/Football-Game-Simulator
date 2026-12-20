@@ -67,7 +67,7 @@ function scoringSummary(o: GameCardInput): Score[] {
     if (isTry(e) || total(e) === total(all[i - 1])) return [];
     const last = isTry(all[i + 1]) ? all[i + 1] : e;
     const side = last.score[0] !== (all[i - 1]?.score[0] ?? 0) ? 0 : 1;
-    const when = `${periodName(e.quarter)}${e.quarter > 4 ? "" : ` ${formatClock(e.clock)}`}`;
+    const when = `${periodName(e.quarter)}${e.quarter > 4 && e.clock === 0 ? "" : ` ${formatClock(e.clock)}`}`;
     return [{
       head: `${when} · ${away.abbr} ${last.score[1]}, ${home.abbr} ${last.score[0]}`,
       text: [o.describe(e), last === e ? "" : `${last.type === "twoPoint" ? "Two-point try" : "Extra point"} ${last.result === "good" ? "good" : "no good"}.`].filter(Boolean).join(" "),

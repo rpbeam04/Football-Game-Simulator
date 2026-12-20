@@ -42,7 +42,7 @@ export function playByPlay(teams: [Team, Team], events: PlayEvent[], actors?: Ac
 
 function logLine(teams: [Team, Team], e: PlayEvent, withSituation: boolean, actors?: Actors): string {
   if (e.type === "periodEnd") return `--- ${describePlay(e, teams)} ---`;
-  const when = `${periodName(e.quarter).padEnd(3)} ${(e.quarter > 4 ? "" : formatClock(e.clock)).padStart(5)}`;
+  const when = `${periodName(e.quarter).padEnd(3)} ${(e.quarter > 4 && e.clock === 0 ? "" : formatClock(e.clock)).padStart(5)}`;
   const where = withSituation ? `  ${situation(e, teams).padEnd(22)}` : "";
   const score = `[${teams[1].abbr} ${e.score[1]}, ${teams[0].abbr} ${e.score[0]}]`;
   return `${when}${where}  ${describePlay(e, teams, actors)} ${withSituation ? "" : score}`.trimEnd();

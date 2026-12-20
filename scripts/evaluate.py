@@ -13,7 +13,7 @@ import subprocess
 import numpy as np
 
 from build_teams import build, write
-from playdata import ROOT, load_games, raw
+from playdata import DATA, ROOT, load_games, raw
 
 
 def results_and_lines(year: int) -> list:
@@ -93,7 +93,7 @@ def season_records(rows: list) -> None:
 
 
 def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int) -> list:
-    folder = ROOT / "data" / "eval"
+    folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
     rows = [r for r in results_and_lines(year) if r["week"] >= first_week]
@@ -106,7 +106,7 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
     (folder / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
-    subprocess.run(["node", "scripts/predict.ts", "data/eval/jobs.json", "data/eval/predictions.json"],
+    subprocess.run(["node", "scripts/predict.ts", str(folder / "jobs.json"), str(folder / "predictions.json")],
                    cwd=ROOT, check=True)
     predicted = {p["id"]: p for p in json.loads((folder / "predictions.json").read_text(encoding="utf-8"))}
     return [{**r, **predicted[r["id"]]} for r in rows]

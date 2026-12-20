@@ -17,13 +17,13 @@ import numpy as np
 
 from discipline import fit_discipline
 from fit import BAD_FOR_OFFENSE, SKILLS, fit_all
-from playdata import ROOT, load_games, raw
+from playdata import DATA, NFL, ROOT, TEAM_PREFIX, load_games, raw
 from tendencies import fit_tendencies, logit
 
 
 def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: float = 1.0) -> list:
     """The last two arguments exist so evaluate.py can test their effect."""
-    league = json.loads((ROOT / "data" / f"league-{year}.json").read_text(encoding="utf-8"))
+    league = json.loads((DATA / f"league-{year}.json").read_text(encoding="utf-8"))
     info = {t["school"]: t for t in raw(year, "teams.json")}
     penalties = {s: p * penalty_factor for s, p in league["penalty"].items()}
     teams, skills = fit_all(games, year, penalties, talent_weight)
@@ -40,7 +40,8 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
     for i, name in enumerate(teams):
         pass_log_odds = logit(league["rates"]["pass"]) + tendencies["passing"][i]
         built.append({
-            "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+            # a franchise keeps its id when it moves or changes its name (the NFL files carry that id as "slug")
+            "id": info[name]["slug"] if name in info and "slug" in info[name] else re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
             "name": name,
             "abbr": info[name]["abbreviation"] if name in info else "FCS",
             "conference": info[name]["conference"] if name in info else "FCS",
@@ -70,7 +71,8 @@ def write(teams: list, path: Path, year: int) -> None:
     """
     fcs = next(t for t in teams if t["id"] == "fcs")
     lines = ",\n".join("    " + json.dumps(t, ensure_ascii=False) for t in teams if t is not fcs)
-    path.write_text(f'{{\n  "season": {year},\n  "fcs": {json.dumps(fcs, ensure_ascii=False)},\n  "teams": [\n'
+    head = f'  "league": "nfl",\n' if NFL else ""
+    path.write_text(f'{{\n{head}  "season": {year},\n  "fcs": {json.dumps(fcs, ensure_ascii=False)},\n  "teams": [\n'
                     + lines + "\n  ]\n}\n", encoding="utf-8")
 
 
@@ -81,7 +83,7 @@ def main() -> None:
     args = parser.parse_args()
 
     teams = build(args.year, load_games(args.year), talent_weight=0.0 if args.no_talent else 1.0)
-    path = ROOT / "data" / "teams" / f"fbs-{args.year}{'-no-talent' if args.no_talent else ''}.json"
+    path = DATA / "teams" / f"{TEAM_PREFIX}-{args.year}{'-no-talent' if args.no_talent else ''}.json"
     write(teams, path, args.year)
     print(f"Wrote {len(teams) - 1} teams -> {path.relative_to(ROOT)}")
 

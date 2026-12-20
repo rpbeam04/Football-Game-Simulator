@@ -18,7 +18,7 @@ from clock_tables import clock_tables
 from discipline import fit_discipline
 from fit import BAD_FOR_OFFENSE, SKILLS, fit_all, logistic_ridge
 from playdata import (COMPLETION, FIELD_GOAL, PASS_EXPLOSIVE, PASS_GAIN, PUNT, ROOM_TO_RUN, ROOT, RUSH,
-                      RUSH_EXPLOSIVE, RUSH_GAIN, extra_point, load_games, misspotted_punt,
+                      RUSH_EXPLOSIVE, RUSH_GAIN, DATA, INTERFERENCE_CAP, extra_point, load_games, misspotted_punt,
                       punt_net as net_punt, raw, scrimmage)
 from tendencies import DISTANCE_BUCKETS, FIELD_ZONES, bucket, fit_tendencies
 
@@ -91,7 +91,7 @@ def league_tables(games):
                     side["kicks"] += 1
             flag = p.get("penalty")
             if flag and flag["name"] == "interference" and flag["yards"]:
-                interference_yards.append(min(flag["yards"], 15))
+                interference_yards.append(min(flag["yards"], INTERFERENCE_CAP))
 
             if snap:
                 action, gain = snap["action"], snap["yards"]
@@ -265,8 +265,8 @@ def main():
     flags = fit_discipline(games, teams, league)
     league["scale"]["discipline"] = round(float(np.concatenate([e[rated] for e in flags.values()]).std()), 4)
 
-    (ROOT / "data" / f"league-{args.year}.json").write_text(json.dumps(league, separators=(",", ":")), encoding="utf-8")
-    print(f"Calibrated from {len(games)} games -> data/league-{args.year}.json")
+    (DATA / f"league-{args.year}.json").write_text(json.dumps(league, separators=(",", ":")), encoding="utf-8")
+    print(f"Calibrated from {len(games)} games -> {DATA.relative_to(ROOT)}/league-{args.year}.json")
     print("targets:", league["targetsPerTeamGame"])
     print("tendency spreads:", {k: league["scale"][k] for k in ("kicking", "range", "punting", "pace", "aggression")})
     print("kick curves:", league["kicking"])

@@ -1,12 +1,13 @@
 /** Terminal front end. All simulation logic lives in ../engine. */
 import { parseArgs } from "node:util";
-import { findTeam, loadConfig, loadFcsProfile, loadTeams, seasonOf } from "../data/load.ts";
-import { loadKalmanParams, loadPlayers, loadRankingParams, loadSeasonData } from "../data/season.ts";
+import { findTeam, leagueOf, loadConfig, loadFcsProfile, loadTeams, seasonOf } from "../data/load.ts";
+import { loadBroadcast, loadKalmanParams, loadPlayers, loadRankingParams, loadSeasonData } from "../data/season.ts";
 import { boxScore } from "../engine/boxScore.ts";
 import { simulateGame } from "../engine/game.ts";
 import { simulateSeries } from "../engine/series.ts";
 import { SKILLS, type Ratings, type Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
+import { nflFormat } from "../season/nflFormat.ts";
 import { POSTSEASONS, type PostseasonKey } from "../season/postseason.ts";
 import { createSeason, simulateSeason } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
@@ -39,7 +40,7 @@ const { values: flags, positionals } = parseArgs({
 });
 
 const [command, ...names] = positionals;
-const config = loadConfig(seasonOf(flags.teams));
+const config = loadConfig(seasonOf(flags.teams), leagueOf(flags.teams));
 const seed = flags.seed ?? String(Math.floor(Math.random() * 1e9));
 
 function count(fallback: number): number {
@@ -104,12 +105,13 @@ function matrix(teams: Team[]): void {
 /** The real schedule and alignment, simulated start to finish. */
 function playSeason(): void {
   const year = seasonOf(flags.teams);
-  const data = loadSeasonData(year);
+  const league = leagueOf(flags.teams);
+  const data = loadSeasonData(year, league);
   const key = (flags.postseason ?? "cfp12") as PostseasonKey;
-  if (!POSTSEASONS.some(([k]) => k === key)) throw new Error(`--postseason is one of ${POSTSEASONS.map(([k]) => k).join(", ")}`);
-  const format = realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams(), key, year);
+  if (league === "cfb" && !POSTSEASONS.some(([k]) => k === key)) throw new Error(`--postseason is one of ${POSTSEASONS.map(([k]) => k).join(", ")}`);
+  const format = league === "nfl" ? nflFormat(data.schedule, loadKalmanParams("nfl"), year, loadBroadcast()) : realFormat2026(data.schedule, loadRankingParams(), loadKalmanParams(), key, year);
   const teams = teamsById(loadTeams(flags.teams), loadFcsProfile(flags.teams), data.fcs);
-  const season = simulateSeason(createSeason(format, data, seed), format, teams, config, true, loadPlayers(year));
+  const season = simulateSeason(createSeason(format, data, seed), format, teams, config, true, loadPlayers(year, league));
   console.log(`\n${year} season (seed ${seed})\n\n${seasonReport(season, format, teams)}`);
 }
 

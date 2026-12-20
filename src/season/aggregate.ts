@@ -1,4 +1,5 @@
 /** What a run of many seasons keeps from each one, and how the seasons add up. */
+import { nflField } from "./nflPostseason.ts";
 import { fieldOf, regularRecords } from "./postseason.ts";
 import type { SeasonFormat, SeasonState } from "./types.ts";
 
@@ -15,13 +16,15 @@ export interface SeasonSummary {
 }
 
 export function summarize(season: SeasonState, format: SeasonFormat): SeasonSummary {
-  const final = season.records.find((r) => r.stage === "cfp-final")!;
+  const nfl = format.playoff.key === "nfl";
+  const final = season.records.find((r) => r.stage === (nfl ? "nfl-super-bowl" : "cfp-final"))!;
   const records: SeasonSummary["records"] = {};
   const fbs = new Set([...season.alignment.conferences.flatMap((c) => c.teams), ...season.alignment.independents]);
   for (const game of regularRecords(season.records)) {
     for (const team of [game.home, game.away]) {
       if (!fbs.has(team)) continue;
       const line = (records[team] ??= [0, 0, 0, 0]);
+      if (game.winner === "") continue; // a tie is neither a win nor a loss here
       const won = game.winner === team ? 1 : 0;
       line[won ? 0 : 1] += 1;
       if (game.conference) line[won ? 2 : 3] += 1;
@@ -30,9 +33,9 @@ export function summarize(season: SeasonState, format: SeasonFormat): SeasonSumm
   return {
     champion: final.winner,
     finalist: final.winner === final.home ? final.away : final.home,
-    playoff: fieldOf(season, format.playoff).seeds,
-    top25: season.polls.at(-1)!.slice(0, 25),
-    conferenceChampions: season.records.filter((r) => r.stage === "championships").map((r) => r.winner),
+    playoff: nfl ? nflField(season, format, format.playoff).seeds : fieldOf(season, format.playoff).seeds,
+    top25: season.polls.at(-1)!.slice(0, nfl ? 32 : 25), // the NFL ranks every team
+    conferenceChampions: season.records.filter((r) => r.stage === (nfl ? "nfl-conference" : "championships")).map((r) => r.winner),
     records,
   };
 }

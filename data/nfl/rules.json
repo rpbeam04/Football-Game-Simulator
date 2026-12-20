@@ -1,0 +1,18 @@
+{
+  "note": "Rules of the game by season: each entry holds from its first season until the next entry. Overtime is timed; `ending` says when a score ends it (see Rules in src/engine/types.ts). Regular-season overtime ties; playoff overtime plays on.",
+  "eras": [
+    { "from": 1999,
+      "regular": { "tryFrom": 2, "ties": true,  "overtime": { "kind": "nfl", "minutes": 15, "timeouts": 2, "ending": "suddenDeath" } },
+      "playoff": { "tryFrom": 2, "ties": false, "overtime": { "kind": "nfl", "minutes": 15, "timeouts": 2, "ending": "suddenDeath" } } },
+    { "from": 2010,
+      "playoff": { "tryFrom": 2, "ties": false, "overtime": { "kind": "nfl", "minutes": 15, "timeouts": 2, "ending": "modified" } } },
+    { "from": 2012,
+      "regular": { "tryFrom": 2, "ties": true,  "overtime": { "kind": "nfl", "minutes": 15, "timeouts": 2, "ending": "modified" } } },
+    { "from": 2017,
+      "regular": { "tryFrom": 2, "ties": true,  "overtime": { "kind": "nfl", "minutes": 10, "timeouts": 2, "ending": "modified" } } },
+    { "from": 2022,
+      "playoff": { "tryFrom": 2, "ties": false, "overtime": { "kind": "nfl", "minutes": 15, "timeouts": 2, "ending": "bothPossess" } } },
+    { "from": 2025,
+      "regular": { "tryFrom": 2, "ties": true,  "overtime": { "kind": "nfl", "minutes": 10, "timeouts": 2, "ending": "bothPossess" } } }
+  ]
+}

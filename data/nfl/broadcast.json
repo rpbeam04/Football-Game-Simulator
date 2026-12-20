@@ -1,0 +1,83 @@
+{
+ "note": "fitted by scripts/fit_broadcast.py from the 2012-2025 schedules; the pick order and stakes bonus are set by hand",
+ "priorGames": 4,
+ "weights": {
+  "meanWin": 2.258,
+  "minWin": 1.761
+ },
+ "brand": {
+  "arizona-cardinals": -0.199,
+  "atlanta-falcons": -0.017,
+  "baltimore-ravens": 0.033,
+  "buffalo-bills": -0.072,
+  "carolina-panthers": -0.252,
+  "chicago-bears": 0.157,
+  "cincinnati-bengals": -0.018,
+  "cleveland-browns": -0.189,
+  "dallas-cowboys": 0.279,
+  "denver-broncos": 0.097,
+  "detroit-lions": -0.167,
+  "green-bay-packers": 0.138,
+  "houston-texans": -0.08,
+  "indianapolis-colts": -0.222,
+  "jacksonville-jaguars": -0.241,
+  "kansas-city-chiefs": 0.107,
+  "las-vegas-raiders": 0.006,
+  "los-angeles-chargers": 0.105,
+  "los-angeles-rams": 0.022,
+  "miami-dolphins": -0.052,
+  "minnesota-vikings": -0.05,
+  "new-england-patriots": 0.1,
+  "new-orleans-saints": -0.023,
+  "new-york-giants": 0.245,
+  "new-york-jets": 0.097,
+  "philadelphia-eagles": 0.066,
+  "pittsburgh-steelers": 0.097,
+  "san-francisco-49ers": 0.197,
+  "seattle-seahawks": 0.038,
+  "tampa-bay-buccaneers": -0.021,
+  "tennessee-titans": -0.165,
+  "washington-commanders": -0.013
+ },
+ "capacity": [
+  {
+   "from": 2002,
+   "early": 8.23,
+   "late405": 4.12,
+   "sun": 0.95,
+   "mon": 1.02,
+   "sat": 0.45
+  },
+  {
+   "from": 2006,
+   "early": 8.11,
+   "late405": 4.07,
+   "sun": 0.93,
+   "mon": 1.01,
+   "thu": 0.41,
+   "sat": 0.23
+  },
+  {
+   "from": 2012,
+   "thu": 0.94,
+   "early": 7.96,
+   "late405": 1.46,
+   "late425": 2.02,
+   "sun": 1.03,
+   "mon": 1.01,
+   "sat": 0.25,
+   "intl": 0.07
+  },
+  {
+   "from": 2022,
+   "thu": 1.0,
+   "early": 7.27,
+   "late405": 1.47,
+   "late425": 2.08,
+   "sun": 1.0,
+   "mon": 1.2,
+   "intl": 0.32,
+   "sat": 0.38
+  }
+ ]
+}

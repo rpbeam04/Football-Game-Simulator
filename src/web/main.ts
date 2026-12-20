@@ -1,18 +1,34 @@
 /** The web front end: menu, matchup setup and navigation. The engine does the rest. */
-import type { Config, Team } from "../engine/types.ts";
+import type { Config, LeagueId, Team } from "../engine/types.ts";
 import type { PlayerFile } from "../players/types.ts";
-import { card, h, logo } from "./dom.ts";
+import { rulesInForce } from "../data/rules.ts";
+import { card, h, logo, setLogos } from "./dom.ts";
 import { showGame } from "./gameView.ts";
 import { showRatings, type RatingsFile } from "./ratingsView.ts";
 import { kalmanParams } from "../season/kalman.ts";
 import { showSeason } from "./seasonView.ts";
 import { showSituation } from "./situationView.ts";
 import { showSeries } from "./seriesView.ts";
+import { readSetting, saveSetting } from "./storage.ts";
 import { textSizeButtons } from "./textSize.ts";
 
 const SEASON = 2026;
-/** Seasons the Season page can play, newest first (npm run build:web copies each year's files). */
-const SEASON_YEARS = [2026, 2025, 2024, 2021, 2016, 2011, 2007, 2005];
+/** What differs between the leagues: where the files are (npm run build:web copies them) and which seasons can be played. */
+const LEAGUES = {
+  cfb: {
+    name: "College football", dir: "data/", logos: "logos/", darkLogos: true, teamFile: (year: number) => `teams/fbs-${year}.json`,
+    /** seasons the Season page can play, newest first */
+    years: [2026, 2025, 2024, 2021, 2016, 2011, 2007, 2005], first: "back to 2005",
+    matchup: { home: "texas", away: "boise-state" }, dynasty: "Dynasty",
+  },
+  nfl: {
+    name: "NFL", dir: "data/nfl/", logos: "logos/nfl/", darkLogos: false, teamFile: (year: number) => `teams/nfl-${year}.json`,
+    years: [2026, 2025, 2024, 2023, 2018, 2013, 2007, 2002], first: "2002 to 2026, a season from each era",
+    matchup: { home: "kansas-city-chiefs", away: "buffalo-bills" }, dynasty: "Franchise",
+  },
+};
+let league: LeagueId = readSetting("league") === "nfl" ? "nfl" : "cfb";
+const here = () => LEAGUES[league];
 const MAX_GAMES = 10_000;
 
 const app = document.getElementById("app")!;
@@ -22,7 +38,7 @@ let teams: Team[];
 let ratings: RatingsFile;
 let fcsProfile: Team;
 /** remembered while the page is open */
-const setup = { home: "texas", away: "boise-state", neutralSite: false, live: false, many: false, games: 1000, seed: "" };
+const setup = { ...LEAGUES[league].matchup, neutralSite: false, live: false, many: false, games: 1000, seed: "" };
 let stopCurrent = () => {};
 let seasonYear = SEASON;
 
@@ -33,24 +49,28 @@ async function fetchJson(path: string) {
 }
 
 /** A year's player names, or nothing when that year has none (the page then uses team names). */
-const playerFiles = new Map<number, Promise<PlayerFile | undefined>>();
+const playerFiles = new Map<string, Promise<PlayerFile | undefined>>();
 function loadPlayers(year: number): Promise<PlayerFile | undefined> {
-  if (!playerFiles.has(year)) playerFiles.set(year, fetchJson(`data/players/${year}.json`).catch(() => undefined));
-  return playerFiles.get(year)!;
+  const path = `${here().dir}players/${year}.json`;
+  if (!playerFiles.has(path)) playerFiles.set(path, fetchJson(path).catch(() => undefined));
+  return playerFiles.get(path)!;
 }
 
 function menu(): void {
   const item = (title: string, text: string, open?: () => void) =>
     h("button", { onclick: open, disabled: !open }, h("strong", {}, title), h("span", { className: "muted" }, text));
+  const leagues = (Object.keys(LEAGUES) as LeagueId[]).map((id) =>
+    h("button", { className: id === league ? "active" : "", onclick: () => void switchLeague(id) }, LEAGUES[id].name));
   app.append(
     h(
       "div",
       { className: "menu" },
+      h("div", { className: "row modes", style: "margin-bottom:0.75rem" }, ...leagues),
       h("h1", {}, "Main menu"),
       item("Game", "Simulate one matchup, once or many times", () => (location.hash = "#/game")),
       item("Power ratings", "Every team against an average one", () => (location.hash = "#/ratings")),
-      item("Season (beta)", "Beta: a real schedule (2026, or an older season back to 2005), conference titles and playoff, simulated", () => (location.hash = "#/season")),
-      item("Dynasty", "Coming soon"),
+      item("Season (beta)", `Beta: a real schedule (${here().first}), ${league === "nfl" ? "division titles and the playoff" : "conference titles and playoff"}, simulated`, () => (location.hash = "#/season")),
+      item(here().dynasty, "Coming soon"),
       item("Situation", "Enter a game state, such as the score at halftime, and simulate the rest of the game", () => (location.hash = "#/situation")),
     ),
   );
@@ -160,12 +180,15 @@ function season(): void {
     stop();
   };
   const year = seasonYear;
+  const { dir, teamFile } = here();
+  const season_ = league;
   Promise.all([
     loadPlayers(year),
-    fetchJson(`data/seasons/${year}.json`), fetchJson("data/ranking.json"), fetchJson("data/kalman.json"),
-    fetchJson(`data/league-${year}.json`), fetchJson(`data/teams/fbs-${year}.json`),
+    fetchJson(`${dir}seasons/${year}.json`), season_ === "cfb" ? fetchJson("data/ranking.json") : undefined, fetchJson(`${dir}kalman.json`),
+    fetchJson(`${dir}league-${year}.json`), fetchJson(dir + teamFile(year)),
+    ...(season_ === "nfl" ? [fetchJson(`${dir}rules.json`), fetchJson(`${dir}context-${year}.json`).catch(() => config.context), fetchJson(`${dir}broadcast.json`)] : []),
   ]).then(
-    ([players, file, ranking, kalman, league, teamFile]) => {
+    ([players, file, ranking, kalman, league_, teamFile_, rules, context, broadcast]) => {
       if (cancelled) return;
       app.replaceChildren();
       const data = {
@@ -178,14 +201,14 @@ function season(): void {
         strength: file.strength,
         schedule: file.schedule,
       };
-      const yearConfig: Config = { league, tuning: config.tuning, context: config.context };
+      const yearConfig: Config = { league: league_, tuning: config.tuning, context: context ?? config.context, ...(rules ? { rules: rulesInForce(rules.eras, year) } : {}) };
       const changeYear = (next: number) => {
         seasonYear = next;
         route();
       };
       stop = showSeason(app, {
-        teams: teamFile.teams as Team[], fcsProfile: teamFile.fcs, data, config: yearConfig, ranking, kalman: kalmanParams(kalman),
-        years: SEASON_YEARS, changeYear, players,
+        teams: teamFile_.teams as Team[], fcsProfile: teamFile_.fcs, data, config: yearConfig, league: season_, ranking, broadcast, kalman: kalmanParams(kalman),
+        years: here().years, changeYear, players,
       });
     },
     (error: Error) => {
@@ -207,18 +230,40 @@ function route(): void {
   window.scrollTo(0, 0);
 }
 
-try {
-  const [league, tuning, context, file, rated] = await Promise.all([
-    fetchJson(`data/league-${SEASON}.json`),
-    fetchJson("data/tuning.json"),
-    fetchJson("data/context.json"),
-    fetchJson(`data/teams/fbs-${SEASON}.json`),
-    fetchJson(`data/ratings-${SEASON}.json`),
+/** Loads the files every page of a league needs. */
+async function loadLeague(): Promise<void> {
+  const { dir, teamFile, logos, darkLogos } = here();
+  const [leagueFile, tuning, context, file, rated] = await Promise.all([
+    fetchJson(`${dir}league-${SEASON}.json`),
+    fetchJson(`${dir}tuning.json`),
+    fetchJson(`${dir}context.json`),
+    fetchJson(dir + teamFile(SEASON)),
+    fetchJson(`${dir}ratings-${SEASON}.json`),
   ]);
-  config = { league, tuning, context };
+  config = { league: leagueFile, tuning, context, ...(league === "nfl" ? { rules: rulesInForce((await fetchJson(`${dir}rules.json`)).eras, SEASON) } : {}) };
   ratings = rated;
   teams = (file.teams as Team[]).sort((a, b) => a.name.localeCompare(b.name));
   fcsProfile = file.fcs;
+  setLogos(logos, darkLogos);
+  document.body.dataset.league = league; // the stylesheet sizes the NFL's wide logos separately
+}
+
+async function switchLeague(next: LeagueId): Promise<void> {
+  if (next === league) return;
+  league = next;
+  saveSetting("league", league);
+  Object.assign(setup, LEAGUES[league].matchup);
+  seasonYear = SEASON;
+  try {
+    await loadLeague();
+    route();
+  } catch (error) {
+    app.textContent = `${(error as Error).message}. Check your connection and reload.`;
+  }
+}
+
+try {
+  await loadLeague();
   window.addEventListener("hashchange", route);
   history.replaceState(null, "", location.pathname + location.search); // a fresh load always starts at the main menu
   route();

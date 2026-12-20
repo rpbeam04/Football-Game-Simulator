@@ -59,6 +59,7 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
     format.value = choices.postseason;
     format.onchange = () => (choices.postseason = format.value as PostseasonKey);
     const postseasonRow = h("label", {}, h("span", { className: "muted" }, "Postseason format"), format);
+    postseasonRow.hidden = setup.league === "nfl"; // the NFL plays its own playoff
 
     const { years, changeYear } = setup;
     const year = h("select", {}, ...(years ?? [setup.data.season]).map((y) => h("option", { value: String(y) }, String(y))));
@@ -73,10 +74,13 @@ export function showSeason(root: HTMLElement, setup: SeasonSetup): () => void {
       h(
         "p",
         { className: "muted" },
-        "Beta. Plays the real schedule with simulated results, then conference championships and the 12-team playoff. " +
-          "The rankings imitate the AP poll, standings use simple tiebreakers, and bowls outside the playoff are not played yet." +
-          (older ? " For this older season the playoff format you choose is applied to that year's teams." : "") +
-          (setup.data.season < 2015 ? " Ratings come from plays alone (no roster talent)." : ""),
+        setup.league === "nfl"
+          ? "Beta. Plays the real schedule with simulated results, then that year's playoff and the Super Bowl. " +
+              "Standings use the NFL tiebreakers, and each season has the overtime rules of its time."
+          : "Beta. Plays the real schedule with simulated results, then conference championships and the 12-team playoff. " +
+              "The rankings imitate the AP poll, standings use simple tiebreakers, and bowls outside the playoff are not played yet." +
+              (older ? " For this older season the playoff format you choose is applied to that year's teams." : "") +
+              (setup.data.season < 2015 ? " Ratings come from plays alone (no roster talent)." : ""),
       ),
       card(null, yearRow, postseasonRow, kind, paceRow, countRow, h("details", {}, h("summary", { className: "muted" }, "Replay a seed"), seed)),
       h("button", { className: "primary", onclick: start }, "Simulate"),

@@ -20,7 +20,8 @@ const percent = (part: number, whole: number) => `${((100 * part) / whole).toFix
 export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: ManyOptions, exit: () => void): () => void {
   const names = new Map(setup.teams.map((t) => [t.id, t.name]));
   const name = (id: string) => names.get(id) ?? id;
-  const workers: Worker[] = [];
+  const nfl = setup.league === "nfl";
+    const workers: Worker[] = [];
   const started = Date.now();
 
   const bar = h("span");
@@ -54,12 +55,12 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
           status.textContent = `${options.count.toLocaleString()} seasons in ${((Date.now() - started) / 1000).toFixed(0)} seconds`;
           bar.parentElement!.hidden = true;
           const picture = shareButton(() => manySeasonsCard(total, { teams: new Map(setup.teams.map((t) => [t.id, t])), year: setup.data.season, format: POSTSEASONS.find(([k]) => k === options.postseason)![1], seed: options.seed }), `${setup.data.season}-seasons`);
-          results.replaceChildren(...show(total), picture);
+          results.replaceChildren(...show(total), ...(nfl ? [] : [picture]));
         }
       }
     };
     worker.onerror = () => (status.textContent = "The simulation failed to run in this browser.");
-    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, ranking: setup.ranking, kalman: setup.kalman, seeds, postseason: options.postseason };
+    const job: ManyJob = { teams: setup.teams, fcsProfile: setup.fcsProfile, data: setup.data, config: setup.config, league: setup.league, ranking: setup.ranking, kalman: setup.kalman, seeds, postseason: options.postseason };
     worker.postMessage(job);
   }
   function stop(): void {
@@ -87,22 +88,24 @@ export function showManySeasons(root: HTMLElement, setup: SeasonSetup, options: 
           name(team),
           `${(r[0] / n).toFixed(1)}-${(r[1] / n).toFixed(1)}`,
           `${(r[2] / n).toFixed(1)}-${(r[3] / n).toFixed(1)}`,
-          conference.championship ? percent(a.conferenceChampion[team] ?? 0, n) : "-",
-          percent(a.top25[team]?.seasons ?? 0, n),
+          conference.championship || nfl ? percent(a.conferenceChampion[team] ?? 0, n) : "-",
+          ...(nfl ? [] : [percent(a.top25[team]?.seasons ?? 0, n)]),
         ]);
-      standings.replaceChildren(table([["", "Record", "Conf", "Title game win", "Top 25"], ...rows]));
+      standings.replaceChildren(table([nfl ? ["", "Record", "Conf", "Conference title"] : ["", "Record", "Conf", "Title game win", "Top 25"], ...rows]));
     }
     drawStandings();
 
     return [
       card(
-        "National championship",
+        nfl ? "Super Bowl" : "National championship",
         table([["", "Champion", "Final", "Playoff"], ...champions.map((t) => [name(t), percent(a.champion[t] ?? 0, n), percent((a.champion[t] ?? 0) + (a.finalist[t] ?? 0), n), percent(a.playoff[t] ?? 0, n)])]),
       ),
+      ...(nfl ? [] : [
       card(
         "Final top 25 (the poll that seeds the playoff)",
         table([["", "Top 25", "Top 10", "Avg. place"], ...top25.map(([t, l]) => [name(t), percent(l.seasons, n), percent(l.top10, n), (l.places / l.seasons).toFixed(1)])]),
       ),
+      ]),
       card("Conference standings, average records", picker, standings),
     ];
   }

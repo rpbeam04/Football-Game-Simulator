@@ -1,6 +1,8 @@
 /** A season being played in the page: its state, format and teams, and what the screens ask of them. */
-import type { Config, Team } from "../engine/types.ts";
+import type { Config, LeagueId, Team } from "../engine/types.ts";
 import { realFormat2026 } from "../season/format.ts";
+import type { BroadcastData } from "../season/broadcast.ts";
+import { nflFormat } from "../season/nflFormat.ts";
 import type { PlayerFile, TeamPlayers } from "../players/types.ts";
 import type { KalmanParams } from "../season/kalman.ts";
 import type { PostseasonKey } from "../season/postseason.ts";
@@ -15,7 +17,11 @@ export interface SeasonSetup {
   fcsProfile: Team;
   data: SeasonData;
   config: Config;
-  ranking: ApParams;
+  /** which league this is; the NFL has no poll, so its ranking parameters are missing */
+  league: LeagueId;
+  ranking?: ApParams;
+  /** the NFL's TV windows and channels (data/nfl/broadcast.json) */
+  broadcast?: BroadcastData;
   kalman: KalmanParams;
   /** names for the players; missing when the year has no player file */
   players?: PlayerFile;
@@ -30,13 +36,17 @@ export interface Session {
   teams: Map<string, Team>;
   config: Config;
   stages: Stage[];
+  league: LeagueId;
   /** which conference each FBS team is in */
   conferenceOf: Map<string, string>;
   players?: PlayerFile;
 }
 
 export function newSession(setup: SeasonSetup, seed: string, postseason: PostseasonKey = "cfp12"): Session {
-  const format = realFormat2026(setup.data.schedule, setup.ranking, setup.kalman, postseason, setup.data.season);
+  const format =
+    setup.league === "nfl"
+      ? nflFormat(setup.data.schedule, setup.kalman, setup.data.season, setup.broadcast)
+      : realFormat2026(setup.data.schedule, setup.ranking!, setup.kalman, postseason, setup.data.season);
   const season = createSeason(format, setup.data, seed);
   const conferenceOf = new Map(setup.data.alignment.conferences.flatMap((c) => c.teams.map((t) => [t, c.id] as const)));
   return {
@@ -45,6 +55,7 @@ export function newSession(setup: SeasonSetup, seed: string, postseason: Postsea
     teams: teamsById(setup.teams, setup.fcsProfile, setup.data.fcs),
     config: setup.config,
     stages: stagesOf(season, format),
+    league: setup.league,
     conferenceOf,
     players: setup.players,
   };
@@ -55,6 +66,7 @@ export const nextStage = (s: Session): Stage | undefined => s.stages[s.season.pl
 
 /** The poll that was out when a stage was played, as team -> place. */
 export function ranksBefore(s: Session, stage: number): Map<string, number> {
+  if (s.league === "nfl") return new Map(); // the NFL has no rankings to show
   const poll = s.season.polls[Math.min(stage, s.season.polls.length - 1)];
   return new Map(poll.map((team, i) => [team, i + 1]));
 }

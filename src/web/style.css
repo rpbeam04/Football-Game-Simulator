@@ -55,7 +55,8 @@ label.toggle.off { opacity: 0.45; }
 .scorebug .team { display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.875rem; }
 .scorebug .name { flex: 1; font-weight: 600; min-width: 0; }
 .scorebug .score { font-size: 1.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.scorebug .status { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.875rem; background: var(--ink); color: #fff; font-size: 0.875rem; }
+.scorebug .status .airing { margin-left: auto; text-align: right; opacity: 0.85; }
+.scorebug .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.875rem; background: var(--ink); color: #fff; font-size: 0.875rem; }
 .scorebug .logo { border: 2px solid currentColor; width: 2.25rem; height: 2.25rem; font-size: 0.6875rem; }
 
 .scroll { overflow-x: auto; }
@@ -231,3 +232,12 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 .scorebug .to.used { background: transparent; border: 1.5px solid currentColor; opacity: 0.45; }
 /* a fixed score width keeps the timeout boxes in line from one team to the next */
 .scorebug.live .score { min-width: 3ch; text-align: right; }
+
+/* The NFL's logos are wide and thin, so they get more room than the college ones */
+body[data-league="nfl"] .scorebug .logo { width: 3.25rem; height: 3.25rem; }
+body[data-league="nfl"] .gamebox.compact .logo { width: 2.375rem; height: 2.375rem; }
+body[data-league="nfl"] .bracket .gamebox .logo { width: 2.25rem; height: 2.25rem; }
+body[data-league="nfl"] .bracket .champion .logo { width: 3.25rem; height: 3.25rem; }
+body[data-league="nfl"] .teamhead .logo { width: 4.5rem; height: 4.5rem; }
+body[data-league="nfl"] .drivechart .endzone .logo { width: 2.25rem; height: 2.25rem; }
+body[data-league="nfl"] .drivechart .midlogo .logo { width: 7rem; height: 7rem; }

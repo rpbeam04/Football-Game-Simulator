@@ -10,7 +10,8 @@ export interface RatingsFile {
   games: number;
   /** with roster talent in the team ratings, and from plays alone */
   talent: PowerRating[];
-  noTalent: PowerRating[];
+  /** missing for a league without roster talent in its ratings (the NFL) */
+  noTalent?: PowerRating[];
 }
 
 const signed = (margin: number) => (margin > 0.05 ? "+" : "") + (Math.abs(margin) < 0.05 ? 0 : margin).toFixed(1);
@@ -30,7 +31,7 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
   // the rank stays the national one when a conference is picked
   const draw = () =>
     body.replaceChildren(
-      ...(talent.checked ? file.talent : file.noTalent).flatMap((rating, i) => {
+      ...(talent.checked || !file.noTalent ? file.talent : file.noTalent).flatMap((rating, i) => {
         const team = byId.get(rating.id)!;
         if (picker.value && team.conference !== picker.value) return [];
         const name = h("div", { className: "team" }, logo(team, "#ffffff"), h("span", {}, team.name, h("small", {}, team.conference)));
@@ -54,7 +55,7 @@ export function showRatings(view: HTMLElement, teams: Team[], file: RatingsFile)
     ),
     card(
       null,
-      h("label", { className: "toggle" }, "Include roster talent", talent),
+      ...(file.noTalent ? [h("label", { className: "toggle" }, "Include roster talent", talent)] : []),
       picker,
       h(
         "table",

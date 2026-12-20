@@ -45,11 +45,12 @@ export function gameBox(game: ScheduledGame | GameRecord, o: BoxOptions): HTMLEl
     return element;
   };
 
-  const status = h("div", { className: "status" }, h("span", {}, score ? "Final" : "Upcoming"), h("span", {}, game.label ?? (game.neutral ? "Neutral site" : "")));
+  const airing = game.broadcast ? [h("span", { className: "airing" }, `${game.broadcast.day} ${game.broadcast.time} · ${game.broadcast.channel}`)] : [];
+  const status = h("div", { className: "status" }, h("span", {}, score ? "Final" : "Upcoming"), h("span", {}, game.label ?? (game.neutral ? "Neutral site" : "")), ...airing);
   if (o.watch) {
     const box = h("input", { type: "checkbox", checked: o.watch.checked });
     box.onchange = () => o.watch!.change(box.checked);
-    status.replaceChildren(h("label", { className: "watch" }, box, "Watch live"), h("span", {}, game.label ?? ""));
+    status.replaceChildren(h("label", { className: "watch" }, box, "Watch live"), h("span", {}, game.label ?? ""), ...airing);
   }
   const element = h("div", { className: `scorebug gamebox${o.compact ? " compact" : ""}${o.open ? " clickable" : ""}` }, team(1), team(0), status);
   if (o.open) {

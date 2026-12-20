@@ -12,14 +12,22 @@ import { passPlay, runPlay } from "./outcomes.ts";
 import { callPlay, callTimeout, goForTwo } from "./playcall.ts";
 import { chance, createRng, random } from "./rng.ts";
 import { margin } from "./situation.ts";
-import { SKILLS, type Config, type GameStart, type GameState, type PlayEvent, type PlayResult, type PlayType, type Side, type Team } from "./types.ts";
+import { COLLEGE_RULES, SKILLS, type Config, type GameStart, type GameState, type PlayEvent, type PlayResult, type PlayType, type Rules, type Side, type Team } from "./types.ts";
 
 export interface GameOptions {
   seed?: number | string;
   neutralSite?: boolean;
   /** begin mid-game (see GameStart) instead of with the opening kickoff */
   start?: GameStart;
+  /** a playoff game: the config's playoff rules apply (the NFL plays on in overtime instead of tying) */
+  playoff?: boolean;
+  /** the rules to play by; simulateGame takes them from the config when this is left out */
+  rules?: Rules;
 }
+
+/** The rules of a game under this config. */
+export const rulesFor = (config: Config, playoff = false): Rules =>
+  config.rules ? (playoff ? config.rules.playoff : config.rules.regular) : COLLEGE_RULES;
 
 const QUARTER_SECONDS = 900;
 const OVERTIME_SPOT = 25;
@@ -44,6 +52,7 @@ export function createGame(home: Team, away: Team, options: GameOptions = {}): G
     distance: 10,
     yardsToGoal: 65,
     overtimePossessions: 0,
+    rules: options.rules ?? COLLEGE_RULES,
   };
   return options.start ? begin(state, options.start) : state;
 }
@@ -67,7 +76,7 @@ function begin(game: GameState, start: GameStart): GameState {
 }
 
 export function simulateGame(home: Team, away: Team, config: Config, options: GameOptions = {}) {
-  const game = createGame(home, away, options);
+  const game = createGame(home, away, { ...options, rules: options.rules ?? rulesFor(config, options.playoff) });
   const events: PlayEvent[] = [];
   while (game.phase !== "final") events.push(...stepGame(game, config));
   return { game, events };
@@ -113,8 +122,10 @@ function snapshot(game: GameState, type: PlayType, result: PlayResult): PlayEven
   };
 }
 
+const isCollegeOvertime = (game: GameState) => game.quarter > 4 && game.rules.overtime.kind === "college";
+
 function useClock(game: GameState, event: PlayEvent, seconds: number): void {
-  if (game.quarter > 4) return;
+  if (isCollegeOvertime(game)) return;
   event.seconds = Math.min(seconds, game.clock);
   game.clock -= event.seconds;
 }
@@ -144,8 +155,8 @@ function tryPlay(game: GameState, config: Config): PlayEvent {
     event = snapshot(game, "extraPoint", good ? "good" : "noGood");
     if (good) game.score[side] += 1;
   }
-  if (game.quarter > 4) endOvertimePossession(game);
-  else kickTo(game, other(side));
+  if (isCollegeOvertime(game)) endOvertimePossession(game);
+  else if (!overtimeDecided(game)) kickTo(game, other(side));
   return event;
 }
 
@@ -190,7 +201,7 @@ function applyGain(game: GameState, config: Config, event: PlayEvent, rawYards: 
     event.yards = game.yardsToGoal - 100;
     event.safety = true;
     game.score[other(offense)] += 2;
-    if (game.quarter > 4) game.phase = "final";
+    if (isCollegeOvertime(game) || overtimeDecided(game)) game.phase = "final";
     else startDrive(game, other(offense), 60); // free kick from the team that was tackled
     return event;
   }
@@ -230,7 +241,7 @@ function applyGain(game: GameState, config: Config, event: PlayEvent, rawYards: 
 
 /** The ball stays in play: either a timeout stops the clock or it runs until the next snap. */
 function runningClock(game: GameState, config: Config, event: PlayEvent): void {
-  if (game.quarter > 4) return;
+  if (isCollegeOvertime(game)) return;
   const defense = other(game.possession);
   let seconds: number;
   let timeout: Side | null;
@@ -315,8 +326,10 @@ function fieldGoalPlay(game: GameState, config: Config): PlayEvent {
   useClock(game, event, stoppageSeconds(game, config, "fieldGoal"));
 
   if (good) game.score[side] += 3;
-  if (game.quarter > 4) endOvertimePossession(game);
-  else if (good) kickTo(game, other(side));
+  if (isCollegeOvertime(game)) endOvertimePossession(game);
+  else if (good) {
+    if (!overtimeDecided(game)) kickTo(game, other(side));
+  }
   // a miss hands the ball over at the spot of the kick, but never inside the 20
   else changePossession(game, Math.min(100 - (game.yardsToGoal + 7), 80));
   return event;
@@ -332,11 +345,13 @@ function scoreTouchdown(game: GameState, event: PlayEvent, side: Side): void {
   }
   game.possession = side;
   game.phase = "try";
-  game.yardsToGoal = 3;
+  game.yardsToGoal = game.rules.tryFrom;
 
   // skip the try when it cannot change the winner
   const expired = game.quarter === 4 && game.clock === 0 && (margin(game) > 0 || margin(game) < -2);
-  const walkOff = game.quarter > 4 && game.overtimePossessions === 1 && margin(game) > 0;
+  const walkOff = isCollegeOvertime(game)
+    ? game.overtimePossessions === 1 && margin(game) > 0
+    : game.quarter > 4 && margin(game) > 2 && decides(game, game.overtimePossessions + 1);
   if (walkOff) game.phase = "final";
   else if (expired) kickTo(game, other(side));
 }
@@ -357,8 +372,27 @@ function kickTo(game: GameState, receiver: Side): void {
 
 /** The other team takes over at `yardsToGoal` (from its own point of view). */
 function changePossession(game: GameState, yardsToGoal: number): void {
-  if (game.quarter > 4) endOvertimePossession(game);
-  else startDrive(game, other(game.possession), yardsToGoal);
+  if (isCollegeOvertime(game)) endOvertimePossession(game);
+  else if (!overtimeDecided(game)) startDrive(game, other(game.possession), yardsToGoal);
+}
+
+/** NFL overtime: whether the score settles the game once this many possessions have ended. */
+function decides(game: GameState, possessions: number): boolean {
+  const { overtime } = game.rules;
+  const lead = Math.abs(game.score[0] - game.score[1]);
+  if (overtime.kind !== "nfl" || lead === 0) return false;
+  // after both teams have had the ball it is sudden death; the first possession alone ends it only as the ending says
+  if (overtime.ending === "suddenDeath" || possessions >= 2) return true;
+  return overtime.ending === "modified" && lead >= 6; // a touchdown on the first possession
+}
+
+/** A possession has ended in NFL overtime (never in the other periods): count it, and finish the game if the score decides it. */
+function overtimeDecided(game: GameState): boolean {
+  if (game.quarter <= 4 || game.rules.overtime.kind !== "nfl") return false;
+  game.overtimePossessions += 1;
+  if (!decides(game, game.overtimePossessions)) return false;
+  game.phase = "final";
+  return true;
 }
 
 /**
@@ -385,22 +419,32 @@ function startOvertimePossession(game: GameState, side: Side): void {
   startDrive(game, side, OVERTIME_SPOT);
   if (game.quarter >= 7) {
     game.phase = "try";
-    game.yardsToGoal = 3;
+    game.yardsToGoal = game.rules.tryFrom;
   }
+}
+
+/** Overtime in the NFL: a timed period opened by a kickoff to the team that won the toss. */
+function startTimedOvertime(game: GameState, rules: Extract<Rules["overtime"], { kind: "nfl" }>): void {
+  game.clock = rules.minutes * 60;
+  game.timeouts = [rules.timeouts, rules.timeouts];
+  game.overtimePossessions = game.quarter === 5 ? 0 : game.overtimePossessions;
+  kickTo(game, chance(game.rng, 0.5) ? 0 : 1);
 }
 
 function endExpiredQuarter(game: GameState, events: PlayEvent[]): void {
   // a try after a touchdown is still played with no time on the clock
-  if (game.quarter > 4 || game.clock > 0 || game.phase === "try" || game.phase === "final") return;
+  if (isCollegeOvertime(game) || game.clock > 0 || game.phase === "try" || game.phase === "final") return;
 
   events.push(snapshot(game, "periodEnd", "gain"));
-  if (game.quarter === 4) {
-    if (game.score[0] !== game.score[1]) {
+  const { overtime, ties } = game.rules;
+  if (game.quarter === 4 || game.quarter > 4) {
+    if (game.score[0] !== game.score[1] || (game.quarter > 4 && ties)) {
       game.phase = "final";
       return;
     }
-    game.quarter = 5;
-    startOvertimePossession(game, chance(game.rng, 0.5) ? 0 : 1);
+    game.quarter += 1;
+    if (overtime.kind === "nfl") startTimedOvertime(game, overtime);
+    else startOvertimePossession(game, chance(game.rng, 0.5) ? 0 : 1);
     return;
   }
   game.quarter += 1;

@@ -6,3 +6,4 @@ __pycache__/
 # downloaded CFBD responses stay local; re-download with scripts/cfbd_fetch.py
 data/raw/
 data/eval/
+data/nfl/eval/

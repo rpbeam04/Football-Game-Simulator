@@ -26,6 +26,13 @@ export interface Alignment {
 }
 
 /** One game to be played. Teams are ids; FCS opponents have ids too. */
+/** When and where a game is shown, in Eastern time. */
+export interface Broadcast {
+  day: "Thu" | "Fri" | "Sat" | "Sun" | "Mon";
+  time: string;
+  channel: string;
+}
+
 export interface ScheduledGame {
   id: string;
   /** the stage that plays it, e.g. "week-3", "late-15" (after the conference championships) or "cfp-final" */
@@ -37,11 +44,14 @@ export interface ScheduledGame {
   conference: boolean;
   /** a name for special games, such as a bowl */
   label?: string;
+  /** the window and channel, for seasons that have a broadcast model (the NFL) */
+  broadcast?: Broadcast;
 }
 
 export interface GameRecord extends ScheduledGame {
   /** [home, away] */
   score: [number, number];
+  /** the winning team's id; empty for a tie (only where the rules allow ties) */
   winner: string;
   /** which stage played it, counting from 0; the poll before it is polls[round] */
   round: number;
@@ -115,6 +125,8 @@ export interface RankingInput {
   returning?: Record<string, number>;
   /** conference name by team id, for the polls after the preseason */
   conferences?: Record<string, string>;
+  /** what the strength filter believes about each team, when the season keeps one (rankings by strength use it) */
+  beliefs?: Beliefs;
 }
 
 /** Every FBS team from best to worst, for the poll that comes next. */
@@ -128,6 +140,8 @@ export interface SeasonFormat {
   strength?: KalmanParams;
   /** played in order after the regular season: the conference championships (when the format has them) and the playoff rounds */
   postseason: Stage[];
+  /** gives each game of a regular-season week its window and channel: the week's games, its number, and whether it is the last */
+  broadcast?: (games: ScheduledGame[], week: number, last: boolean, season: SeasonState) => ScheduledGame[];
   /** the playoff those stages play: its field and bracket, for front ends that draw it */
   playoff: Postseason;
 }

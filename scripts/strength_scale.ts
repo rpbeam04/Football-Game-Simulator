@@ -10,8 +10,9 @@ import { simulateGame } from "../src/engine/game.ts";
 import { withStrength } from "../src/engine/strength.ts";
 
 const games = Number(process.argv[2] ?? 4000);
-const config = loadConfig(2026);
-const base = loadTeams(new URL("../data/teams/fbs-2026.json", import.meta.url).pathname)[0];
+const nfl = process.env.LEAGUE === "nfl"; // LEAGUE=nfl: the NFL files (data/nfl)
+const config = nfl ? loadConfig(2024, "nfl") : loadConfig(2026);
+const base = loadTeams(new URL(nfl ? "../data/nfl/teams/nfl-2024.json" : "../data/teams/fbs-2026.json", import.meta.url).pathname)[0];
 const average = { ...base, offense: { ...base.offense }, defense: { ...base.defense } };
 for (const key of Object.keys(average.offense) as (keyof typeof average.offense)[]) {
   average.offense[key] = 0;
@@ -31,7 +32,7 @@ const points = shifts.map((shift) => {
 const slope = points.reduce((s, y, i) => s + y * shifts[i], 0) / shifts.reduce((s, x) => s + x * x, 0);
 console.log(shifts.map((s, i) => `${s}: ${points[i].toFixed(2)}`).join("  "), `-> ${slope.toFixed(2)} points per unit`);
 
-const path = new URL("../data/kalman.json", import.meta.url);
+const path = new URL(nfl ? "../data/nfl/kalman.json" : "../data/kalman.json", import.meta.url);
 const file = JSON.parse(readFileSync(path, "utf-8"));
 file.pointsPerShift = Math.round(slope * 100) / 100;
 writeFileSync(path, JSON.stringify(file));

@@ -17,7 +17,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
-from playdata import ROOT, raw, scrimmage, skill_events
+from playdata import RAW, raw, scrimmage, skill_events
 
 SKILLS = ["sack", "interception", "completion", "passExplosive", "passGain", "rushExplosive", "rushGain", "fumble"]
 # For these, the event happening is bad for the offense.
@@ -35,7 +35,7 @@ def team_list(year: int) -> list:
 
 def talent_scores(year: int, teams: list) -> np.ndarray:
     """Roster talent as a z-score across FBS. Unknown teams count as average, and so does everyone before CFBD's talent ratings (2015)."""
-    if not (ROOT / "data" / "raw" / "cfbd" / str(year) / "talent.json").exists():
+    if not (RAW / str(year) / "talent.json").exists():
         return np.zeros(len(teams))
     talent = {t["team"]: t["talent"] for t in raw(year, "talent.json")}
     known = np.array([talent[t] for t in teams if t in talent])

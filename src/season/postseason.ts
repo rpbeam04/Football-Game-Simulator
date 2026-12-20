@@ -52,8 +52,20 @@ export function playoffField(season: SeasonState, size = 12, automatic = 5, cham
 
 export type PostseasonKey = "bcs" | "cfp4" | "cfp8" | "cfp12" | "cfp24";
 
-/** Who plays on one side of a game: a seed of the field, or whoever won an earlier game. */
-export type Slot = { seed: number } | { winner: string };
+/**
+ * Who plays on one side of a game: a seed of the field, whoever won an earlier game, or (when the bracket reseeds, as in
+ * the NFL) the team with the `rank`-th best seed among the winners of several earlier games.
+ */
+export type Slot = { seed: number } | { winner: string } | { among: string[]; rank: number };
+
+/** Who stands in a slot given the field and the winners so far: undefined until the earlier games have been played. */
+export function slotTeam(slot: Slot, seeds: string[], winnerOf: (match: string) => string | undefined): string | undefined {
+  if ("seed" in slot) return seeds[slot.seed - 1];
+  if ("winner" in slot) return winnerOf(slot.winner);
+  const winners = slot.among.map(winnerOf);
+  if (winners.some((w) => !w)) return undefined;
+  return (winners as string[]).sort((a, b) => seeds.indexOf(a) - seeds.indexOf(b))[slot.rank - 1];
+}
 
 export interface Match {
   id: string;
@@ -66,6 +78,8 @@ export interface Match {
   a: Slot;
   b: Slot;
   neutral: boolean;
+  /** where the bracket drawing puts it, when its place cannot be worked out from the games feeding it (the NFL reseeds) */
+  row?: number;
 }
 
 export interface Round {
@@ -74,7 +88,7 @@ export interface Round {
 }
 
 export interface Postseason {
-  key: PostseasonKey;
+  key: PostseasonKey | "nfl";
   name: string;
   /** how the field is chosen, in a sentence */
   description: string;
@@ -205,7 +219,7 @@ export const fieldOf = (season: SeasonState, spec: Postseason, champions?: strin
 /** The stages that play a postseason's bracket, one per round. The first round of a campus format is at the higher seed. */
 export function playoffStages(spec: Postseason): Stage[] {
   const matchWinner = (season: SeasonState, id: string) => season.records.find((r) => r.id === id)!.winner;
-  const team = (season: SeasonState, slot: Slot, seeds: string[]) => ("seed" in slot ? seeds[slot.seed - 1] : matchWinner(season, slot.winner));
+  const team = (season: SeasonState, slot: Slot, seeds: string[]) => slotTeam(slot, seeds, (id) => matchWinner(season, id))!;
   return spec.rounds.map((round): Stage => ({
     id: round.id,
     name: round.name,

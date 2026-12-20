@@ -18,7 +18,7 @@ const [jobsFile, outputFile] = process.argv.slice(2);
 const { season, jobs, simulations }: { season: number; jobs: Job[]; simulations: number } = JSON.parse(
   readFileSync(jobsFile, "utf-8"),
 );
-const config = loadConfig(season);
+const config = loadConfig(season, process.env.LEAGUE === "nfl" ? "nfl" : "cfb"); // LEAGUE=nfl: the NFL files
 const files = new Map<string, ReturnType<typeof loadTeams>>();
 
 const results = jobs.map((job) => {

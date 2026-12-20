@@ -134,10 +134,32 @@ export interface Context {
   };
 }
 
+/** How overtime is played. */
+export type Overtime =
+  /** untimed: each team gets a possession from the 25 per period, then single two-point tries */
+  | { kind: "college" }
+  /** timed, started by a kickoff. `ending` says when a score ends it: at once (suddenDeath), unless the first score is a
+   *  field goal (modified), or only after both teams have had the ball (bothPossess). In every case the game is sudden
+   *  death after both teams have had a possession. */
+  | { kind: "nfl"; minutes: number; timeouts: number; ending: "suddenDeath" | "modified" | "bothPossess" };
+
+/** The rules that differ between leagues and eras. These are rules of the game, not fitted numbers. */
+export interface Rules {
+  /** yards to goal a try is snapped from */
+  tryFrom: number;
+  overtime: Overtime;
+  /** whether a game still tied when overtime runs out stays a tie (the NFL regular season) */
+  ties: boolean;
+}
+
+export const COLLEGE_RULES: Rules = { tryFrom: 3, overtime: { kind: "college" }, ties: false };
+
 export interface Config {
   league: League;
   tuning: Tuning;
   context?: Context;
+  /** Rules of the league and season; college rules when left out. Games in a playoff use `playoff`. */
+  rules?: { regular: Rules; playoff: Rules };
 }
 
 /** 0 = home, 1 = away */
@@ -181,8 +203,9 @@ export interface GameState {
   down: number;
   distance: number;
   yardsToGoal: number;
-  /** overtime only: possessions finished in the current period */
+  /** overtime only: possessions finished in the current period (college) or in the whole overtime (NFL) */
   overtimePossessions: number;
+  rules: Rules;
 }
 
 export type PlayType =
@@ -223,3 +246,6 @@ export interface PlayEvent {
   /** score after the play */
   score: [number, number];
 }
+
+/** The two leagues the simulator plays: college football ("cfb") and the NFL, each with its own folder of model files. */
+export type LeagueId = "cfb" | "nfl";

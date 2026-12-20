@@ -4,7 +4,7 @@
  * order of the panels is their priority.
  */
 import type { Team } from "../../engine/types.ts";
-import { logoFiles, teamColor, textOn } from "../dom.ts";
+import { logoFiles, logoFolder, teamColor, textOn } from "../dom.ts";
 
 export const WIDTH = 1080;
 export const PAD = 44;
@@ -146,7 +146,7 @@ async function preload(teams: Team[], backgrounds: string[]): Promise<Map<string
       if (logos.has(key)) continue;
       logos.set(key, null);
       jobs.push((async () => {
-        logos.set(key, (await loadImage(`logos/${first}.png`)) ?? (await loadImage(`logos/${second}.png`)));
+        logos.set(key, (await loadImage(`${logoFolder()}${first}.png`)) ?? (second ? await loadImage(`${logoFolder()}${second}.png`) : null));
       })());
     }
   }

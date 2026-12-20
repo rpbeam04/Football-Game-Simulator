@@ -1,6 +1,7 @@
 /** Plays a batch of seasons off the main thread and adds up what happened. */
-import type { Config, Team } from "../engine/types.ts";
+import type { Config, LeagueId, Team } from "../engine/types.ts";
 import { addSeason, emptyAggregate, summarize, type Aggregate } from "../season/aggregate.ts";
+import { nflFormat } from "../season/nflFormat.ts";
 import { realFormat2026 } from "../season/format.ts";
 import type { KalmanParams } from "../season/kalman.ts";
 import type { PostseasonKey } from "../season/postseason.ts";
@@ -14,7 +15,8 @@ export interface ManyJob {
   fcsProfile: Team;
   data: SeasonData;
   config: Config;
-  ranking: ApParams;
+  league: LeagueId;
+  ranking?: ApParams;
   kalman: KalmanParams;
   seeds: string[];
   postseason: PostseasonKey;
@@ -23,8 +25,8 @@ export interface ManyJob {
 export type ManyMessage = { progress: number } | { aggregate: Aggregate };
 
 self.onmessage = (message: MessageEvent<ManyJob>) => {
-  const { teams, fcsProfile, data, config, ranking, kalman, seeds, postseason } = message.data;
-  const format = realFormat2026(data.schedule, ranking, kalman, postseason, data.season);
+  const { teams, fcsProfile, data, config, league, ranking, kalman, seeds, postseason } = message.data;
+  const format = league === "nfl" ? nflFormat(data.schedule, kalman, data.season) : realFormat2026(data.schedule, ranking!, kalman, postseason, data.season);
   const map = teamsById(teams, fcsProfile, data.fcs);
   const total = emptyAggregate();
   for (const seed of seeds) {
