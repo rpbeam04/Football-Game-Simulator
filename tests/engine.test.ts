@@ -219,3 +219,22 @@ test("tied in the last minute on fourth down in its own half, a team punts; trai
   assert.ok((calls([34, 34]).punt ?? 0) > 270);
   assert.equal(calls([30, 34]).punt, undefined);
 });
+
+test("events carry the timeouts each team has left, spent one at a time and restored at the half", () => {
+  let calls = 0;
+  for (let seed = 0; seed < 100; seed++) {
+    const events = simulateGame(get("forge"), get("skyline"), config, { seed }).events;
+    assert.deepEqual(events[0].timeouts, [3, 3]);
+    events.forEach((e, i) => {
+      const before = events[i - 1]?.timeouts ?? [3, 3];
+      const half = e.quarter >= 3 && (events[i - 1]?.quarter ?? 1) < 3;
+      for (const side of [0, 1] as const) {
+        const spent = e.timeout === side ? 1 : 0;
+        if (half) assert.deepEqual(e.timeouts, [3, 3]);
+        else assert.equal(e.timeouts[side], before[side] - spent, `seed ${seed} play ${i}`);
+      }
+      if (e.timeout !== null) calls++;
+    });
+  }
+  assert.ok(calls > 100);
+});

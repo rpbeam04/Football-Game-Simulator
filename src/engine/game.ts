@@ -108,6 +108,7 @@ function snapshot(game: GameState, type: PlayType, result: PlayResult): PlayEven
     turnoverOnDowns: false,
     penalty: null,
     timeout: null,
+    timeouts: [game.timeouts[0], game.timeouts[1]],
     score: [game.score[0], game.score[1]],
   };
 }
@@ -247,6 +248,7 @@ function runningClock(game: GameState, config: Config, event: PlayEvent): void {
     if (seconds < game.clock) {
       game.timeouts[timeout] -= 1;
       event.timeout = timeout;
+      event.timeouts = [game.timeouts[0], game.timeouts[1]];
     }
   }
   useClock(game, event, seconds);

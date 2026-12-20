@@ -226,3 +226,6 @@ button.link { background: none; border: 0; padding: 0; min-height: 1.5rem; font:
 /* the bracket scrolls when narrower than its natural width; large screens let its games shrink a little so it fits */
 .bracket { min-width: var(--natural); }
 @media (min-width: 1000px) { .bracket { min-width: var(--tight); } }
+.scorebug .timeouts { display: flex; gap: 0.25rem; align-items: center; }
+.scorebug .to { width: 0.625rem; height: 0.625rem; border-radius: 2px; background: currentColor; }
+.scorebug .to.used { background: transparent; border: 1.5px solid currentColor; opacity: 0.45; }

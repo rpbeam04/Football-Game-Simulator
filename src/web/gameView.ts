@@ -34,6 +34,11 @@ export interface GameSettings {
   openTeam?: (team: string) => void;
 }
 
+/** Three marks, one for each timeout, filled while the team still has it. */
+function timeoutPips(left: number): HTMLElement {
+  return h("span", { className: "timeouts", title: `${left} timeout${left === 1 ? "" : "s"} left` }, ...[0, 1, 2].map((i) => h("span", { className: i < left ? "to" : "to used" })));
+}
+
 /** Returns a function that stops the live feed. */
 export function showGame(root: HTMLElement, teams: [Team, Team], config: Config, settings: GameSettings): () => void {
   const { events } = simulateGame(teams[0], teams[1], config, settings);
@@ -78,6 +83,9 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
     const last = events[shown - 1];
     const next = events[shown];
     const score = last ? last.score : [0, 0];
+    // live games show the timeouts each team has left in the half (regulation only; the next half starts with three)
+    const showTimeouts = settings.live && !summary && (next ?? last)!.quarter <= 4;
+    const left = last ? (last.type === "periodEnd" && last.quarter === 2 ? [3, 3] : last.timeouts) : events[0].timeouts;
     const team = (side: 0 | 1) => {
       const color = teamColor(teams[side]);
       const hasBall = next && next.type !== "periodEnd" && next.offense === side;
@@ -86,6 +94,7 @@ export function showGame(root: HTMLElement, teams: [Team, Team], config: Config,
         { className: `team${settings.openTeam ? " link" : ""}`, style: `background:${color};color:${textOn(color)}` },
         logo(teams[side]),
         h("span", { className: "name" }, `${place(side)}${teams[side].name}${hasBall ? " ●" : ""}`),
+        ...(showTimeouts ? [timeoutPips(left[side])] : []),
         h("span", { className: "score" }, String(score[side])),
       );
       if (settings.openTeam) element.onclick = () => settings.openTeam!(teams[side].id);

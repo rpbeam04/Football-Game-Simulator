@@ -218,6 +218,8 @@ export interface PlayEvent {
   penalty: { name: PenaltyName; on: Side; yards: number } | null;
   /** team that called timeout after the play */
   timeout: Side | null;
+  /** timeouts each team has left in the half after the play, [home, away] */
+  timeouts: [number, number];
   /** score after the play */
   score: [number, number];
 }
