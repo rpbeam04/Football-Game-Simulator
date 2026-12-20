@@ -38,6 +38,12 @@ export function earlyKneelChance(late: LateGame, lead: number, clock: number): n
   return rate[bucket(clock, times)][bucket(lead, leads)];
 }
 
+/** The chance of kicking on an early down in overtime, given that a made field goal would end the game. */
+export function walkOffKickChance(late: LateGame, down: number, yardsToGoal: number): number {
+  const { yards, rate } = late.walkOff;
+  return yardsToGoal > yards[yards.length - 1] || down > 3 ? 0 : rate[down - 1][bucket(yardsToGoal, yards)];
+}
+
 /**
  * Whether the team that scored is kicked an onside kick to: only in the fourth quarter, when the kicking team trails.
  * `lead` is the receiving team's lead, which is the kicking team's deficit.

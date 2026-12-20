@@ -209,6 +209,12 @@ export interface LateGame {
     /** chance of kneeling although the clock arithmetic of playcall.ts would not yet have the team do so, [time][lead] */
     rate: number[][];
   };
+  walkOff: {
+    /** yards to the goal line, inclusive upper bounds */
+    yards: number[];
+    /** chance of kicking on first, second or third down in overtime when a made field goal would end the game, [down - 1][yards] */
+    rate: number[][];
+  };
   onside: {
     /** seconds left in the fourth quarter and the trailing team's deficit: inclusive upper bounds */
     times: number[];

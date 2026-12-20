@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { leagueOf, loadConfig, loadFcsProfile, loadTeams, nflRules } from "../src/data/load.ts";
 import { loadBroadcast, loadKalmanParams, loadPlayers, loadSeasonData } from "../src/data/season.ts";
 import { simulateGame } from "../src/engine/game.ts";
-import { lateFourthShifts, onsideKick, onsideOutcome, twoPointChance } from "../src/engine/lategame.ts";
+import { lateFourthShifts, onsideKick, onsideOutcome, twoPointChance, walkOffKickChance } from "../src/engine/lategame.ts";
 import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
 import { createRng } from "../src/engine/rng.ts";
 import type { Rules } from "../src/engine/types.ts";
@@ -300,4 +300,12 @@ test("simulated NFL games contain onside kicks, and the kicking team gets the ba
   }
   assert.ok(onside > 20 && onside < 400, `${onside} onside kicks in 400 games`);
   assert.ok(recovered < onside);
+});
+
+test("in NFL overtime a team in range kicks on early downs only where a kick ends the game", () => {
+  const late = loadConfig(2024, "nfl").lateGame!;
+  assert.ok(walkOffKickChance(late, 3, 20) > walkOffKickChance(late, 1, 20), "later downs kick more");
+  assert.ok(walkOffKickChance(late, 2, 20) > walkOffKickChance(late, 2, 40));
+  assert.equal(walkOffKickChance(late, 2, 60), 0);
+  assert.equal(walkOffKickChance(late, 4, 20), 0, "fourth down is the usual decision");
 });

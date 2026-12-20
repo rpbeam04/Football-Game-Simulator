@@ -1,7 +1,7 @@
 /** Coaching decisions: what to call, when to hurry, when to sit on the ball. */
 import { fourthDownShifts } from "./context.ts";
 import { inFieldGoalRange, triesFieldGoal } from "./kicking.ts";
-import { earlyKneelChance, lateFourthShifts, twoPointChance, USUAL_FLOOR } from "./lategame.ts";
+import { earlyKneelChance, lateFourthShifts, twoPointChance, USUAL_FLOOR, walkOffKickChance } from "./lategame.ts";
 import { adjust, logit } from "./math.ts";
 import { chance, random } from "./rng.ts";
 import { margin, situationFor } from "./situation.ts";
@@ -20,6 +20,8 @@ export function callPlay(game: GameState, config: Config): Call {
   if (lastChanceKick(game, config)) return "fieldGoal";
   // NFL: a team that has the game won kneels before the arithmetic above says it must, as often as real teams did (any down)
   if (config.lateGame && game.quarter === 4 && chance(game.rng, earlyKneelChance(config.lateGame, margin(game), game.clock))) return "kneel";
+  // NFL overtime: a team in range kicks early when the field goal would end the game
+  if (config.lateGame && fieldGoalEndsGame(game) && chance(game.rng, walkOffKickChance(config.lateGame, game.down, game.yardsToGoal)) && inRange(game, config)) return "fieldGoal";
   if (game.down === 4) {
     const decision = fourthDown(game, config);
     if (decision !== "go") return decision;
@@ -69,12 +71,19 @@ function inRange(game: GameState, config: Config): boolean {
   return inFieldGoalRange(config, game.yardsToGoal, game.teams[game.possession].specialTeams);
 }
 
+/** NFL overtime, where a field goal ends the game: it puts the team ahead, and the first possession alone is not enough to end it. */
+function fieldGoalEndsGame(game: GameState): boolean {
+  const { overtime } = game.rules;
+  if (game.quarter <= 4 || overtime.kind !== "nfl" || margin(game) > 0 || margin(game) <= -3) return false;
+  return overtime.ending === "suddenDeath" || game.overtimePossessions >= 1;
+}
+
 /** Time is about to expire and three points are worth taking. */
 function lastChanceKick(game: GameState, config: Config): boolean {
   if (!inRange(game, config)) return false;
   if (game.quarter === 2) return game.clock <= 8;
   const lead = margin(game);
-  return game.quarter === 4 && game.clock <= 8 && lead <= 0 && lead >= -3;
+  return (game.quarter === 4 || (game.quarter > 4 && game.rules.overtime.kind === "nfl")) && game.clock <= 8 && lead <= 0 && lead >= -3;
 }
 
 function fourthDown(game: GameState, config: Config): "go" | "punt" | "fieldGoal" {

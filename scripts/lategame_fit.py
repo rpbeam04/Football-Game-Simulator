@@ -6,6 +6,8 @@ Fits the NFL's late-game decisions and writes data/nfl/lategame.json (NFL only; 
   twoPoint   how often a team goes for two after a touchdown, by its lead before the try and the part of the game
   kneel      how often a team that is ahead in the fourth quarter kneels when the clock arithmetic alone (playcall.ts) would not
              yet have it do so: the game is out of reach, so it sits on the ball early
+  walkOff    in overtime, how often a team that is tied (or down by less than a field goal) kicks on first to third down once a made
+             field goal would end the game, by the down and the distance to the goal
   onside     how often a trailing team tries an onside kick after it scores, by its deficit and the time left in the fourth
              quarter, how often it works, and where the ball is spotted
 
@@ -30,6 +32,7 @@ CELL_PENALTY = 2.0  # a cell with few plays stays near the usual rate; one that 
 KNEEL_TIMES = [40, 120, 300]  # seconds left in the fourth quarter; later than this nobody kneels early
 KNEEL_LEADS = [3, 8, 16, 99]
 QUANTILES = 21
+WALKOFF_YARDS = [25, 35, 45]  # yards to the goal line, inclusive upper bounds; farther than this nobody kicks early
 
 
 def logit(p):
@@ -177,6 +180,41 @@ def fit_two_point(years):
             "rates": [[round(float(v), 3) for v in row] for row in rates]}
 
 
+def overtime_ending(year, week):
+    """How a score ends overtime that season (data/rules.json): the playoffs are the weeks from 100."""
+    section = "playoff" if week >= 100 else "regular"
+    ending = None
+    for era in json.loads((DATA / "rules.json").read_text(encoding="utf-8"))["eras"]:
+        if era["from"] <= year and section in era:
+            ending = era[section]["overtime"]["ending"]
+    return ending
+
+
+def fit_walk_off(years):
+    """Early-down field goals in overtime when a made kick ends the game: real teams in range kneel and kick instead of risking
+    a turnover or a sack on the way to fourth down. A kick decides when it puts the team ahead and either overtime is sudden death
+    or both teams have already had the ball."""
+    counts = np.zeros((3, len(WALKOFF_YARDS), 2))
+    for year in years:
+        for game in load_games(year):
+            plays, ending, seen = game["plays"], None, set()
+            for i, p in enumerate(plays):
+                if p["period"] != 5 or not p["offense"] or not 1 <= p["down"] <= 4 or p["playType"] in ("Timeout", "Penalty", "Kickoff", "End Period"):
+                    continue
+                ending = ending or overtime_ending(year, game["week"])
+                earlier = len(seen - {p["driveNumber"]})
+                seen.add(p["driveNumber"])
+                lead = lead_before(plays, i)
+                if p["down"] == 4 or p["yardsToGoal"] > WALKOFF_YARDS[-1] or not -3 < lead <= 0 or not (ending == "suddenDeath" or earlier >= 1):
+                    continue
+                at = (p["down"] - 1, bucket(p["yardsToGoal"], WALKOFF_YARDS))
+                counts[at][0] += "Field Goal" in p["playType"]
+                counts[at][1] += 1
+    rate = counts[:, :, 0] / np.maximum(counts[:, :, 1], 1)
+    print(f"  walk-off kicks: {int(counts[:, :, 0].sum())} early-down kicks in {int(counts[:, :, 1].sum())} snaps in range")
+    return {"yards": WALKOFF_YARDS, "rate": [[round(float(v), 3) for v in row] for row in rate]}
+
+
 def fit_onside(years):
     attempts = np.zeros((len(ONSIDE_TIMES), len(DEFICITS), 2))
     kept = {True: [], False: []}  # the kicking team got the ball back?; where the next offense started (its yards to goal)
@@ -216,7 +254,7 @@ def main():
         raise SystemExit("These are NFL rules: run with LEAGUE=nfl")
     league = json.loads((DATA / f"league-{years[-1]}.json").read_text(encoding="utf-8"))
     print(f"Pooling plays from {years}...")
-    out = {"source": {"years": years}, "fourth": fit_fourth(years, league), "twoPoint": fit_two_point(years), "kneel": fit_kneel(years), "onside": fit_onside(years)}
+    out = {"source": {"years": years}, "fourth": fit_fourth(years, league), "twoPoint": fit_two_point(years), "kneel": fit_kneel(years), "walkOff": fit_walk_off(years), "onside": fit_onside(years)}
     (DATA / "lategame.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote {(DATA / 'lategame.json').relative_to(ROOT)}")
 
