@@ -243,3 +243,5 @@ body[data-league="nfl"] .drivechart .endzone .logo { width: 2.25rem; height: 2.2
 body[data-league="nfl"] .drivechart .midlogo .logo { width: 7rem; height: 7rem; }
 /* The NFL's logos are drawn like the college ones: transparent, no disc */
 body[data-league="nfl"] .logo.image img { object-fit: contain; }
+
+header a.home { font-weight: 400; font-size: 0.875rem; margin-left: auto; }

@@ -2,6 +2,12 @@
 
 Roadmap and code standards: `features.md`. Model notes: `docs/model.md`.
 
+## The site
+
+- This repository is the Beam Brackets site: `README.md`, `site/topics.json` (topic pages), `docs/site-plan.md` (plan for each topic).
+- `projects/` holds imported Python code from the other Beam Brackets repositories, kept as it was. The rules below apply to football and to new TypeScript modules; `projects/` is legacy until a topic is ported.
+- The football app is `dist/football.html`; `dist/index.html` is the generated home page (`scripts/build_site.ts`). Football docs: `docs/football.md`.
+
 ## Rules
 
 - Keep code simple and readable; features should be modules that can be swapped in.

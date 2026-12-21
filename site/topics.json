@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "football",
+    "title": "Football",
+    "tagline": "College football and the NFL, play by play",
+    "status": "live",
+    "page": "football.html",
+    "summary": "A play-by-play simulator fitted to real college and NFL data. Play single games, run whole seasons with polls and the 12-team playoff, and see power ratings.",
+    "exists": ["Play-by-play engine for FBS and the NFL", "Season model: schedule, standings, AP-style poll, playoff", "Power ratings, QB and receiver ratings and availability"],
+    "needed": ["Score-aware fourth-down decisions", "Field position and down-and-distance fits", "Conference bias in game ratings"],
+    "source": "src/ and scripts/",
+    "plan": "docs/football.md"
+  },
+  {
+    "slug": "bracketology",
+    "title": "Bracketology",
+    "tagline": "NCAA basketball: predict the seeds and the field of 68",
+    "status": "development",
+    "page": "bracketology.html",
+    "summary": "Predicts NCAA tournament seeds from team metrics with a fitted model, then builds the 68-team field: automatic bids, at-large teams, the bubble and the First Four.",
+    "exists": ["Scrapers for team stats, box scores, RPI and NET, and past seeds (2019, 2021 to 2024)", "Seed prediction model (extra trees) with training data", "Field builder with auto bids, at-large, bubble and First Four", "Team, game and conference classes"],
+    "needed": ["Season-independent code: conference champions and year are hard-coded to 2024", "Saved model: the pickle is not in the repository, so retrain it", "Women's field is partial", "Bracket layout and tournament simulation", "Legal check on scraping Sports-Reference and Warren Nolan"],
+    "source": "projects/bracketology (current) and projects/bracketology-v1 (2022 to 2023 scripts)",
+    "plan": "docs/site-plan.md#bracketology"
+  },
+  {
+    "slug": "champions",
+    "title": "Champions of History",
+    "tagline": "A 64-person bracket of the most notable people in history",
+    "status": "development",
+    "page": "champions.html",
+    "summary": "Seeds historical figures from Wikipedia's vital articles into regions, then simulates a single-elimination bracket where seed and reputation decide who advances.",
+    "exists": ["Wikipedia scraper and the vital-articles People list (2,000) plus invitees", "Seeding by region", "Simulation with seed weights by round", "Flask bracket page and an older script version in projects/champions-of-history-v1"],
+    "needed": ["Replace Flask with a static page and TypeScript simulation", "Fit the win model instead of hand-set exponents and a per-round blacklist", "Image and text credits for Wikipedia content", "Interactive game-by-game picks", "Music file was left out (copyright)"],
+    "source": "projects/champions-of-history and projects/champions-of-history-v1",
+    "plan": "docs/site-plan.md#champions-of-history"
+  },
+  {
+    "slug": "world-cup",
+    "title": "World Cup 2026",
+    "tagline": "Draw, groups and knockout bracket for the 48-team World Cup",
+    "status": "development",
+    "page": "world-cup.html",
+    "summary": "A draw simulator for the 48-team tournament: pots from the FIFA ranking, hosts in pot 1, confederation limits. The schedule and third-place table are in place; the match model is next.",
+    "exists": ["Draw simulator with pots, hosts and confederation rules", "104-match schedule and the 495-row third-place assignment table", "Flags and ranking parsing scripts"],
+    "needed": ["Match model (shared with Soccer)", "Group stage and knockout simulation", "Load the real 2026 results (the tournament has been played) to compare model against reality", "Port the draw from Streamlit to TypeScript"],
+    "source": "projects/world-cup-2026",
+    "plan": "docs/site-plan.md#world-cup-2026"
+  },
+  {
+    "slug": "soccer",
+    "title": "Soccer",
+    "tagline": "Club and national team match model",
+    "status": "planned",
+    "page": "soccer.html",
+    "summary": "An early start: a formation parser, a Poisson goal demo and a scraper for player stats. There is no match engine yet, and it is meant to power the World Cup page.",
+    "exists": ["Formation parser (positions from a text description)", "Poisson goals demo", "FBref scraper for Big 5 league player stats"],
+    "needed": ["Match model fitted to real results (goals, expected goals)", "Team ratings from match data", "Choose a data source with a license that allows it (FBref data is not free to republish)", "Everything for a UI"],
+    "source": "projects/soccer",
+    "plan": "docs/site-plan.md#soccer"
+  },
+  {
+    "slug": "racing",
+    "title": "Racing",
+    "tagline": "Lap-by-lap Formula 1 race simulation",
+    "status": "development",
+    "page": "racing.html",
+    "summary": "Simulates qualifying and a race lap by lap: lap-time noise, DRS, overtaking by track, retirements. Runs 1,000 races to give finishing odds. Also holds a NASCAR sketch and a tire strategy optimizer.",
+    "exists": ["Qualifying and race simulation", "Driver, track and rules presets", "FastF1 loader and 2023 to 2024 data", "Monte Carlo odds and plots", "Tire strategy (PuLP) and NASCAR prototypes in WIP"],
+    "needed": ["Fit driver and car pace, tire wear and retirements from FastF1 data (presets are placeholders)", "Real circuits and the current rules", "Port to TypeScript or precompute results", "Remove the Kivy stub"],
+    "source": "projects/racing",
+    "plan": "docs/site-plan.md#racing"
+  },
+  {
+    "slug": "elections",
+    "title": "Elections",
+    "tagline": "Canadian federal election night, riding by riding",
+    "status": "development",
+    "page": "elections.html",
+    "summary": "Simulates an election night for the 338 Canadian federal ridings: voters and parties sit on ideological axes, with province leans, and results are revealed on a map.",
+    "exists": ["Preference model on ideological axes with province leans", "Riding map from the 2021 boundaries", "Animated results reveal", "Balance test by Monte Carlo"],
+    "needed": ["Fit the model to past results (constants are hand-set)", "Update to the 2025 election and current ridings (the repository is 2021)", "Replace Streamlit and GeoPandas with a simplified map file (the shapefile is 18 MB)", "Poll inputs and a way to set party support"],
+    "source": "projects/elections-canada",
+    "plan": "docs/site-plan.md#elections"
+  },
+  {
+    "slug": "cfb-grades",
+    "title": "College Football Grades",
+    "tagline": "Team letter grades from margin-capped ratings",
+    "status": "planned",
+    "page": "cfb-grades.html",
+    "summary": "A notebook that rates every FBS team with a margin-capped, home-adjusted least squares rating, scales it to 50 to 100 and gives letter grades. It is meant to fold into the football page.",
+    "exists": ["Notebook with two rating variants and a combined grade"],
+    "needed": ["Move to a script and cache the CFBD download", "Compare against the football model's power ratings; keep only what adds information", "A Grades tab on the football Season page"],
+    "source": "projects/cfb-grades",
+    "plan": "docs/site-plan.md#college-football-grades"
+  }
+]

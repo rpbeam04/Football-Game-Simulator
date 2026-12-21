@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { fileURLToPath } from "node:url";
 import { loadConfig, loadTeams } from "../src/data/load.ts";
 import type { Config } from "../src/engine/types.ts";
+import { buildSite } from "./build_site.ts";
 import { powerRatings } from "../src/engine/powerRatings.ts";
 
 const RATING_GAMES = 4000; // per team; good to about a quarter of a point
@@ -16,8 +17,9 @@ const copy = (from: string, to: string) => cpSync(new URL(from, root), new URL(t
 mkdirSync(new URL("dist/data/teams/", root), { recursive: true });
 mkdirSync(new URL("dist/data/seasons/", root), { recursive: true });
 mkdirSync(new URL("dist/data/players/", root), { recursive: true });
-copy("src/web/index.html", "dist/index.html");
+copy("src/web/index.html", "dist/football.html");
 copy("src/web/style.css", "dist/style.css");
+buildSite(); // home page and topic pages
 /** Seasons the Season page can play, besides 2026 (python scripts/calibrate.py, build_teams.py and build_season.py for the year). */
 const OLDER_SEASONS = [2025, 2024, 2021, 2016, 2011, 2007, 2005];
 const files = ["league-2026.json", "tuning.json", "context.json", "teams/fbs-2026.json", "seasons/2026.json", "ranking.json", "kalman.json"];

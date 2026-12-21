@@ -1,0 +1,5794 @@
+[
+  {
+    "Name": "Arizona",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Houston",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Purdue",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Connecticut",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iowa State",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Auburn",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Brigham Young",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Creighton",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Baylor",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Duke",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marquette",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Michigan State",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kentucky",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Mary's (CA)",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Gonzaga",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wake Forest",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Mexico",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wisconsin",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas Tech",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Diego State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oklahoma",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cincinnati",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "TCU",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Villanova",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Clemson",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colorado State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colorado",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Dayton",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Washington State",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. John's (NY)",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida Atlantic",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Methodist",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi State",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iowa",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boise State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nebraska",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Xavier",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Butler",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nevada",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pittsburgh",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Providence",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia Tech",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Washington",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Indiana State",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ohio State",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northwestern",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oregon",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Seton Hall",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Florida",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Drake",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Miami (FL)",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas State",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Minnesota",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Francisco",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida State",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Grand Canyon",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "NC State",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana State",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "James Madison",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. Bonaventure",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Texas",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stanford",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boston College",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bradley",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rutgers",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Richmond",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Massachusetts",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Syracuse",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia Commonwealth",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UCLA",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Penn State",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Memphis",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "McNeese State",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern California",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nevada-Las Vegas",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Indiana",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Princeton",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Samford",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Michigan",
+    "Gender": "men",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Irvine",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oklahoma State",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "George Mason",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana Tech",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Florida",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "California",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Charlotte",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Duquesne",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Appalachian State",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola (IL)",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Joseph's",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Santa Clara",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Illinois",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arizona State",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Davidson",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UAB",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Yale",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tulane",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Akron",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "West Virginia",
+    "Gender": "men",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC San Diego",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Missouri",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cornell",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Liberty",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia Tech",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Iowa",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Seattle",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Notre Dame",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oregon State",
+    "Gender": "men",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Toledo",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Wilmington",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "High Point",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Troy",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oakland",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Vermont",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Murray State",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "College of Charleston",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Youngstown State",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Weber State",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Drexel",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "East Carolina",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Belmont",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wichita State",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Missouri State",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Carolina",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hofstra",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Kentucky",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisville",
+    "Gender": "men",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Washington",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgetown",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hawaii",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stephen F. Austin",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colgate",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Furman",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola Marymount",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Greensboro",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UT Arlington",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Chattanooga",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kent State",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Winthrop",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Delaware",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Towson",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas State",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Montana",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tulsa",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Morehead State",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wright State",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tarleton State",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wyoming",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Vanderbilt",
+    "Gender": "men",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Asheville",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rhode Island",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Purdue Fort Wayne",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ohio",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Long Beach State",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah Valley",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. Thomas",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Santa Barbara",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "George Washington",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "California Baptist",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois State",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Davis",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Massachusetts-Lowell",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois-Chicago",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Dakota State",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fordham",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fresno State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jacksonville State",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lipscomb",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sam Houston",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Monmouth",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Louis",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UTEP",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Evansville",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Temple",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pepperdine",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bryant",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iona",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cleveland State",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Longwood",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Harvard",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fairfield",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Kentucky",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pennsylvania",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rice",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wofford",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Colorado",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Diego",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "La Salle",
+    "Gender": "men",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Jose State",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Green Bay",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia State",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Gardner-Webb",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M-Corpus Christi",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Air Force",
+    "Gender": "men",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Quinnipiac",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Columbia",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Kentucky",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stetson",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Northridge",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Riverside",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Hampshire",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "East Tennessee State",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marshall",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Merrimack",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Mississippi",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Utah",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lamar",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Little Rock",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marist",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stony Brook",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Denver",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Peter's",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bowling Green State",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northeastern",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas State",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Fullerton",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Austin Peay",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Abilene Christian",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Radford",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Alabama",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mercer",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee-Martin",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maine",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Portland State",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Bakersfield",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Omaha",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Brown",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Milwaukee",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Florida",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas City",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "The Citadel",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Alabama",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "DePaul",
+    "Gender": "men",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mount St. Mary's",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Niagara",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Dakota",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Montana State",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Norfolk State",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oral Roberts",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida Gulf Coast",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ball State",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Michigan",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Miami (OH)",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Dakota State",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rider",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kennesaw State",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Old Dominion",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Mexico State",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Albany (NY)",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UTSA",
+    "Gender": "men",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Idaho State",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah Tech",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Middle Tennessee",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Connecticut State",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Illinois",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Valparaiso",
+    "Gender": "men",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "SIU Edwardsville",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Canisius",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "American",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nicholls State",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Robert Morris",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida International",
+    "Gender": "men",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina Central",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina Upstate",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lehigh",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Howard",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Idaho",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Queens (NC)",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Presbyterian",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee State",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bucknell",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Illinois",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Michigan",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southeastern Louisiana",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana-Monroe",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas Southern",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Binghamton",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Campbell",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Chicago State",
+    "Gender": "men",
+    "Conf": "Ind",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland-Baltimore County",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Portland",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jackson State",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lafayette",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Coastal Carolina",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Delaware State",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama State",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boston University",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Elon",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia Southern",
+    "Gender": "men",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jacksonville",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Illinois",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Le Moyne",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sacred Heart",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Grambling",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "William & Mary",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina State",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas-Rio Grande Valley",
+    "Gender": "men",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Arizona",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wagner",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bellarmine",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alcorn State",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Dakota",
+    "Gender": "men",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Army",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Navy",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sacramento State",
+    "Gender": "men",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Charleston Southern",
+    "Gender": "men",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Indiana",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bethune-Cookman",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M-Commerce",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal Poly",
+    "Gender": "men",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Michigan",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "NJIT",
+    "Gender": "men",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Prairie View",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northwestern State",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fairleigh Dickinson",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Dartmouth",
+    "Gender": "men",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee Tech",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Buffalo",
+    "Gender": "men",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Incarnate Word",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina A&T",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pacific",
+    "Gender": "men",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola (MD)",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Arkansas",
+    "Gender": "men",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama A&M",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas-Pine Bluff",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Manhattan",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hampton",
+    "Gender": "men",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Morgan State",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Orleans",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland-Eastern Shore",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida A&M",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Detroit Mercy",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Francis (PA)",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southeast Missouri State",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Holy Cross",
+    "Gender": "men",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Long Island University",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lindenwood",
+    "Gender": "men",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Houston Christian",
+    "Gender": "men",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "VMI",
+    "Gender": "men",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Siena",
+    "Gender": "men",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stonehill",
+    "Gender": "men",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Coppin State",
+    "Gender": "men",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "IUPUI",
+    "Gender": "men",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi Valley State",
+    "Gender": "men",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Non D1",
+    "Gender": "men",
+    "Conf": "D2",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Connecticut",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stanford",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iowa",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UCLA",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana State",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ohio State",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "NC State",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Notre Dame",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern California",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colorado",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas State",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Indiana",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "West Virginia",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Baylor",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oregon State",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia Tech",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Michigan State",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Gonzaga",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Duke",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisville",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Washington State",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Penn State",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Creighton",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oklahoma",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nebraska",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi State",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida State",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iowa State",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marquette",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arizona",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Syracuse",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Minnesota",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Michigan",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Auburn",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Washington",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Miami (FL)",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oklahoma State",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nevada-Las Vegas",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "TCU",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Princeton",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Middle Tennessee",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "California",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Villanova",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Vanderbilt",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Columbia",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Green Bay",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Richmond",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia Tech",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Seton Hall",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida Gulf Coast",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Missouri",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas Tech",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Drake",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Purdue",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Joseph's",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Dakota State",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Belmont",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Florida",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Brigham Young",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "George Mason",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Clemson",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Houston",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cincinnati",
+    "Gender": "women",
+    "Conf": "Big 12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boston College",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oregon",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stony Brook",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ball State",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Toledo",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Santa Clara",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cleveland State",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Davidson",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rhode Island",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wisconsin",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Texas",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Virginia Commonwealth",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. John's (NY)",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Grand Canyon",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgetown",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Temple",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "DePaul",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arizona State",
+    "Gender": "women",
+    "Conf": "Pac-12",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "East Carolina",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Washington",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Montana",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Portland",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Harvard",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marshall",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Florida",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rice",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colorado State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Murray State",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Iowa",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Methodist",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fairfield",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jackson State",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wyoming",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tulsa",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Butler",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wake Forest",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "James Madison",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois State",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kent State",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rutgers",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Providence",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Chattanooga",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Charlotte",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Missouri State",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kentucky",
+    "Gender": "women",
+    "Conf": "SEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Troy",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maine",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Memphis",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Dakota State",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pittsburgh",
+    "Gender": "women",
+    "Conf": "ACC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Arizona",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Montana State",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UTSA",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boise State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "California Baptist",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Irvine",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Duquesne",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Old Dominion",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hawaii",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UAB",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Mississippi",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Dakota",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pacific",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Diego State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Liberty",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tulane",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Mexico",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Norfolk State",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Illinois-Chicago",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lamar",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oral Roberts",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Francisco",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal Poly",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Louis",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Vermont",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana-Monroe",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Purdue Fort Wayne",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "College of Charleston",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Kentucky",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas State",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina A&T",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Albany (NY)",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Appalachian State",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida International",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Arkansas",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola (IL)",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Indiana",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northwestern",
+    "Gender": "women",
+    "Conf": "Big Ten",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Mary's (CA)",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Brown",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Monmouth",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Illinois",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia State",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bowling Green State",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stephen F. Austin",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southeastern Louisiana",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Arkansas-Pine Bluff",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nevada",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pennsylvania",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Idaho",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana Tech",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Santa Barbara",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Air Force",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fresno State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Idaho State",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Louisiana",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "William & Mary",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Davis",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Kentucky",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UT Arlington",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Colorado",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Mexico State",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fordham",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Diego",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola Marymount",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "George Washington",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wright State",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Buffalo",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Austin Peay",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wofford",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Long Beach State",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Delaware",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lipscomb",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Abilene Christian",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Drexel",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah Tech",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Georgia Southern",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Towson",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "East Tennessee State",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wichita State",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas State",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Holy Cross",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UTEP",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Milwaukee",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee Tech",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M-Corpus Christi",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida Atlantic",
+    "Gender": "women",
+    "Conf": "AAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC Riverside",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UC San Diego",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mercer",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. Thomas",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee-Martin",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Incarnate Word",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Campbell",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Siena",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Greensboro",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Grambling",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Detroit Mercy",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Niagara",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland-Eastern Shore",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Coastal Carolina",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Kentucky",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Little Rock",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Fullerton",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Dayton",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Indiana State",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Akron",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Youngstown State",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Morehead State",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Oakland",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Colgate",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Boston University",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Michigan",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Howard",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Yale",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sacred Heart",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stetson",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kansas City",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lehigh",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Illinois",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Manhattan",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Illinois",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Kennesaw State",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jacksonville State",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Binghamton",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah Valley",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Denver",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bethune-Cookman",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northern Illinois",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Samford",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "San Jose State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cornell",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southern Utah",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Coppin State",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Weber State",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Jacksonville",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Canisius",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Alabama",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Loyola (MD)",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Nicholls State",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Dakota",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "High Point",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama A&M",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Orleans",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Ohio",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Furman",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Bakersfield",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northwestern State",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sam Houston",
+    "Gender": "women",
+    "Conf": "CUSA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Massachusetts",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Miami (OH)",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Florida",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bryant",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas A&M-Commerce",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Xavier",
+    "Gender": "women",
+    "Conf": "Big East",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "IUPUI",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bucknell",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas-Rio Grande Valley",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Quinnipiac",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "La Salle",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Sacramento State",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tarleton State",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Elon",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "American",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "St. Bonaventure",
+    "Gender": "women",
+    "Conf": "A-10",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "New Hampshire",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hofstra",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Southeast Missouri State",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Le Moyne",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Alabama",
+    "Gender": "women",
+    "Conf": "Sun Belt",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Omaha",
+    "Gender": "women",
+    "Conf": "Summit",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Dartmouth",
+    "Gender": "women",
+    "Conf": "Ivy",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Valparaiso",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Tennessee State",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Northeastern",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Radford",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mount St. Mary's",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Michigan",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Seattle",
+    "Gender": "women",
+    "Conf": "WAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Eastern Michigan",
+    "Gender": "women",
+    "Conf": "MAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Florida A&M",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Iona",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Pepperdine",
+    "Gender": "women",
+    "Conf": "WCC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Army",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lafayette",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Portland State",
+    "Gender": "women",
+    "Conf": "Big Sky",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "SIU Edwardsville",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bellarmine",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina Upstate",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Lindenwood",
+    "Gender": "women",
+    "Conf": "OVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Maryland-Baltimore County",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Robert Morris",
+    "Gender": "women",
+    "Conf": "Horizon",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Morgan State",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "NJIT",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Merrimack",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Charleston Southern",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Bradley",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Marist",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Presbyterian",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Fairleigh Dickinson",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alcorn State",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Utah State",
+    "Gender": "women",
+    "Conf": "MWC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Massachusetts-Lowell",
+    "Gender": "women",
+    "Conf": "AEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Asheville",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Navy",
+    "Gender": "women",
+    "Conf": "Patriot",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Winthrop",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Cal State Northridge",
+    "Gender": "women",
+    "Conf": "Big West",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Rider",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "North Carolina Central",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Evansville",
+    "Gender": "women",
+    "Conf": "MVC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Hampton",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Central Connecticut State",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Prairie View",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Houston Christian",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Texas Southern",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Queens (NC)",
+    "Gender": "women",
+    "Conf": "A-Sun",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Longwood",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Peter's",
+    "Gender": "women",
+    "Conf": "MAAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Western Carolina",
+    "Gender": "women",
+    "Conf": "Southern",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Mississippi Valley State",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Gardner-Webb",
+    "Gender": "women",
+    "Conf": "Big South",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "UNC Wilmington",
+    "Gender": "women",
+    "Conf": "CAA",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Delaware State",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Long Island University",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Alabama State",
+    "Gender": "women",
+    "Conf": "SWAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "South Carolina State",
+    "Gender": "women",
+    "Conf": "MEAC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "McNeese State",
+    "Gender": "women",
+    "Conf": "Southland",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Stonehill",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Saint Francis (PA)",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Chicago State",
+    "Gender": "women",
+    "Conf": "Ind",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Wagner",
+    "Gender": "women",
+    "Conf": "NEC",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  },
+  {
+    "Name": "Non D1",
+    "Gender": "women",
+    "Conf": "D2",
+    "Year": 2024,
+    "Roster": [],
+    "Games": []
+  }
+]

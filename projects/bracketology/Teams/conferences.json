@@ -1,0 +1,1186 @@
+[
+  {
+    "Name": "Pac-12",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Arizona",
+      "Utah",
+      "Colorado",
+      "Washington State",
+      "Washington",
+      "Oregon",
+      "Stanford",
+      "UCLA",
+      "Southern California",
+      "California",
+      "Arizona State",
+      "Oregon State"
+    ]
+  },
+  {
+    "Name": "Big 12",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Houston",
+      "Iowa State",
+      "Brigham Young",
+      "Baylor",
+      "Kansas",
+      "Texas Tech",
+      "Oklahoma",
+      "Texas",
+      "Cincinnati",
+      "TCU",
+      "Central Florida",
+      "Kansas State",
+      "Oklahoma State",
+      "West Virginia"
+    ]
+  },
+  {
+    "Name": "Big Ten",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Purdue",
+      "Illinois",
+      "Michigan State",
+      "Wisconsin",
+      "Iowa",
+      "Nebraska",
+      "Ohio State",
+      "Maryland",
+      "Northwestern",
+      "Minnesota",
+      "Rutgers",
+      "Penn State",
+      "Indiana",
+      "Michigan"
+    ]
+  },
+  {
+    "Name": "SEC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Alabama",
+      "Auburn",
+      "Tennessee",
+      "Kentucky",
+      "Florida",
+      "Mississippi State",
+      "Texas A&M",
+      "South Carolina",
+      "Mississippi",
+      "Louisiana State",
+      "Georgia",
+      "Arkansas",
+      "Missouri",
+      "Vanderbilt"
+    ]
+  },
+  {
+    "Name": "Big East",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Connecticut",
+      "Creighton",
+      "Marquette",
+      "Villanova",
+      "St. John's (NY)",
+      "Xavier",
+      "Butler",
+      "Providence",
+      "Seton Hall",
+      "Georgetown",
+      "DePaul"
+    ]
+  },
+  {
+    "Name": "ACC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "North Carolina",
+      "Duke",
+      "Wake Forest",
+      "Clemson",
+      "Pittsburgh",
+      "Virginia Tech",
+      "Miami (FL)",
+      "Virginia",
+      "Florida State",
+      "NC State",
+      "Boston College",
+      "Syracuse",
+      "Georgia Tech",
+      "Notre Dame",
+      "Louisville"
+    ]
+  },
+  {
+    "Name": "WCC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Saint Mary's (CA)",
+      "Gonzaga",
+      "San Francisco",
+      "Santa Clara",
+      "Loyola Marymount",
+      "Pepperdine",
+      "San Diego",
+      "Portland",
+      "Pacific"
+    ]
+  },
+  {
+    "Name": "MWC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "New Mexico",
+      "San Diego State",
+      "Colorado State",
+      "Boise State",
+      "Utah State",
+      "Nevada",
+      "Nevada-Las Vegas",
+      "Wyoming",
+      "Fresno State",
+      "San Jose State",
+      "Air Force"
+    ]
+  },
+  {
+    "Name": "A-10",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Dayton",
+      "St. Bonaventure",
+      "Richmond",
+      "Massachusetts",
+      "Virginia Commonwealth",
+      "George Mason",
+      "Duquesne",
+      "Loyola (IL)",
+      "Saint Joseph's",
+      "Davidson",
+      "Rhode Island",
+      "George Washington",
+      "Fordham",
+      "Saint Louis",
+      "La Salle"
+    ]
+  },
+  {
+    "Name": "AAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Florida Atlantic",
+      "Southern Methodist",
+      "North Texas",
+      "Memphis",
+      "South Florida",
+      "Charlotte",
+      "UAB",
+      "Tulane",
+      "East Carolina",
+      "Wichita State",
+      "Tulsa",
+      "Temple",
+      "Rice",
+      "UTSA"
+    ]
+  },
+  {
+    "Name": "MVC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Indiana State",
+      "Drake",
+      "Bradley",
+      "Southern Illinois",
+      "Northern Iowa",
+      "Murray State",
+      "Belmont",
+      "Missouri State",
+      "Illinois State",
+      "Illinois-Chicago",
+      "Evansville",
+      "Valparaiso"
+    ]
+  },
+  {
+    "Name": "WAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Grand Canyon",
+      "Seattle",
+      "Stephen F. Austin",
+      "UT Arlington",
+      "Tarleton State",
+      "Utah Valley",
+      "California Baptist",
+      "Southern Utah",
+      "Abilene Christian",
+      "Utah Tech",
+      "Texas-Rio Grande Valley"
+    ]
+  },
+  {
+    "Name": "Sun Belt",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "James Madison",
+      "Appalachian State",
+      "Troy",
+      "Louisiana",
+      "Arkansas State",
+      "Georgia State",
+      "Marshall",
+      "Southern Mississippi",
+      "Texas State",
+      "South Alabama",
+      "Old Dominion",
+      "Louisiana-Monroe",
+      "Coastal Carolina",
+      "Georgia Southern"
+    ]
+  },
+  {
+    "Name": "Southland",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "McNeese State",
+      "Texas A&M-Corpus Christi",
+      "Lamar",
+      "Nicholls State",
+      "Southeastern Louisiana",
+      "Texas A&M-Commerce",
+      "Northwestern State",
+      "Incarnate Word",
+      "New Orleans",
+      "Houston Christian"
+    ]
+  },
+  {
+    "Name": "Ivy",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Princeton",
+      "Yale",
+      "Cornell",
+      "Harvard",
+      "Pennsylvania",
+      "Columbia",
+      "Brown",
+      "Dartmouth"
+    ]
+  },
+  {
+    "Name": "Southern",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Samford",
+      "Western Carolina",
+      "Furman",
+      "UNC Greensboro",
+      "Chattanooga",
+      "Wofford",
+      "East Tennessee State",
+      "Mercer",
+      "The Citadel",
+      "VMI"
+    ]
+  },
+  {
+    "Name": "Big West",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "UC Irvine",
+      "UC San Diego",
+      "Hawaii",
+      "Long Beach State",
+      "UC Santa Barbara",
+      "UC Davis",
+      "Cal State Northridge",
+      "UC Riverside",
+      "Cal State Fullerton",
+      "Cal State Bakersfield",
+      "Cal Poly"
+    ]
+  },
+  {
+    "Name": "CUSA",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Louisiana Tech",
+      "Liberty",
+      "Western Kentucky",
+      "Jacksonville State",
+      "Sam Houston",
+      "UTEP",
+      "New Mexico State",
+      "Middle Tennessee",
+      "Florida International"
+    ]
+  },
+  {
+    "Name": "MAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Akron",
+      "Toledo",
+      "Kent State",
+      "Ohio",
+      "Bowling Green State",
+      "Ball State",
+      "Central Michigan",
+      "Miami (OH)",
+      "Northern Illinois",
+      "Western Michigan",
+      "Eastern Michigan",
+      "Buffalo"
+    ]
+  },
+  {
+    "Name": "CAA",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "UNC Wilmington",
+      "College of Charleston",
+      "Drexel",
+      "Hofstra",
+      "Delaware",
+      "Towson",
+      "Monmouth",
+      "Stony Brook",
+      "Northeastern",
+      "Campbell",
+      "Elon",
+      "William & Mary",
+      "North Carolina A&T",
+      "Hampton"
+    ]
+  },
+  {
+    "Name": "Big South",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "High Point",
+      "Winthrop",
+      "UNC Asheville",
+      "Longwood",
+      "Gardner-Webb",
+      "Radford",
+      "South Carolina Upstate",
+      "Presbyterian",
+      "Charleston Southern"
+    ]
+  },
+  {
+    "Name": "Horizon",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Oakland",
+      "Youngstown State",
+      "Wright State",
+      "Purdue Fort Wayne",
+      "Cleveland State",
+      "Northern Kentucky",
+      "Green Bay",
+      "Milwaukee",
+      "Robert Morris",
+      "Detroit Mercy",
+      "IUPUI"
+    ]
+  },
+  {
+    "Name": "AEC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Vermont",
+      "Massachusetts-Lowell",
+      "Bryant",
+      "New Hampshire",
+      "Maine",
+      "Albany (NY)",
+      "Binghamton",
+      "Maryland-Baltimore County",
+      "NJIT"
+    ]
+  },
+  {
+    "Name": "Big Sky",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Weber State",
+      "Eastern Washington",
+      "Montana",
+      "Northern Colorado",
+      "Portland State",
+      "Montana State",
+      "Idaho State",
+      "Idaho",
+      "Northern Arizona",
+      "Sacramento State"
+    ]
+  },
+  {
+    "Name": "Patriot",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Colgate",
+      "American",
+      "Lehigh",
+      "Bucknell",
+      "Lafayette",
+      "Boston University",
+      "Army",
+      "Navy",
+      "Loyola (MD)",
+      "Holy Cross"
+    ]
+  },
+  {
+    "Name": "OVC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Morehead State",
+      "Little Rock",
+      "Tennessee-Martin",
+      "Western Illinois",
+      "SIU Edwardsville",
+      "Tennessee State",
+      "Eastern Illinois",
+      "Southern Indiana",
+      "Tennessee Tech",
+      "Southeast Missouri State",
+      "Lindenwood"
+    ]
+  },
+  {
+    "Name": "Summit",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "St. Thomas",
+      "South Dakota State",
+      "Denver",
+      "Omaha",
+      "Kansas City",
+      "North Dakota",
+      "Oral Roberts",
+      "North Dakota State",
+      "South Dakota"
+    ]
+  },
+  {
+    "Name": "A-Sun",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Lipscomb",
+      "Eastern Kentucky",
+      "Stetson",
+      "Austin Peay",
+      "North Florida",
+      "North Alabama",
+      "Florida Gulf Coast",
+      "Kennesaw State",
+      "Queens (NC)",
+      "Jacksonville",
+      "Bellarmine",
+      "Central Arkansas"
+    ]
+  },
+  {
+    "Name": "MAAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Iona",
+      "Fairfield",
+      "Quinnipiac",
+      "Marist",
+      "Saint Peter's",
+      "Mount St. Mary's",
+      "Niagara",
+      "Rider",
+      "Canisius",
+      "Manhattan",
+      "Siena"
+    ]
+  },
+  {
+    "Name": "NEC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Merrimack",
+      "Central Connecticut State",
+      "Le Moyne",
+      "Sacred Heart",
+      "Wagner",
+      "Fairleigh Dickinson",
+      "Saint Francis (PA)",
+      "Long Island University",
+      "Stonehill"
+    ]
+  },
+  {
+    "Name": "MEAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Norfolk State",
+      "North Carolina Central",
+      "Howard",
+      "Delaware State",
+      "South Carolina State",
+      "Morgan State",
+      "Maryland-Eastern Shore",
+      "Coppin State"
+    ]
+  },
+  {
+    "Name": "SWAC",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Southern",
+      "Texas Southern",
+      "Jackson State",
+      "Alabama State",
+      "Grambling",
+      "Alcorn State",
+      "Bethune-Cookman",
+      "Prairie View",
+      "Alabama A&M",
+      "Arkansas-Pine Bluff",
+      "Florida A&M",
+      "Mississippi Valley State"
+    ]
+  },
+  {
+    "Name": "Ind",
+    "Gender": "men",
+    "Year": 2024,
+    "Teams": [
+      "Chicago State"
+    ]
+  },
+  {
+    "Name": "SEC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "South Carolina",
+      "Louisiana State",
+      "Tennessee",
+      "Alabama",
+      "Texas A&M",
+      "Mississippi State",
+      "Auburn",
+      "Mississippi",
+      "Florida",
+      "Arkansas",
+      "Vanderbilt",
+      "Missouri",
+      "Georgia",
+      "Kentucky"
+    ]
+  },
+  {
+    "Name": "Big East",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Connecticut",
+      "Creighton",
+      "Marquette",
+      "Villanova",
+      "Seton Hall",
+      "St. John's (NY)",
+      "Georgetown",
+      "DePaul",
+      "Butler",
+      "Providence",
+      "Xavier"
+    ]
+  },
+  {
+    "Name": "Big 12",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Texas",
+      "Kansas State",
+      "West Virginia",
+      "Baylor",
+      "Oklahoma",
+      "Iowa State",
+      "Kansas",
+      "Oklahoma State",
+      "TCU",
+      "Texas Tech",
+      "Central Florida",
+      "Brigham Young",
+      "Houston",
+      "Cincinnati"
+    ]
+  },
+  {
+    "Name": "Pac-12",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Stanford",
+      "UCLA",
+      "Utah",
+      "Southern California",
+      "Colorado",
+      "Oregon State",
+      "Washington State",
+      "Arizona",
+      "Washington",
+      "California",
+      "Oregon",
+      "Arizona State"
+    ]
+  },
+  {
+    "Name": "Big Ten",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Iowa",
+      "Ohio State",
+      "Indiana",
+      "Michigan State",
+      "Penn State",
+      "Maryland",
+      "Nebraska",
+      "Illinois",
+      "Minnesota",
+      "Michigan",
+      "Purdue",
+      "Wisconsin",
+      "Rutgers",
+      "Northwestern"
+    ]
+  },
+  {
+    "Name": "ACC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "NC State",
+      "Notre Dame",
+      "Virginia Tech",
+      "Duke",
+      "Louisville",
+      "North Carolina",
+      "Florida State",
+      "Syracuse",
+      "Miami (FL)",
+      "Virginia",
+      "Georgia Tech",
+      "Clemson",
+      "Boston College",
+      "Wake Forest",
+      "Pittsburgh"
+    ]
+  },
+  {
+    "Name": "WCC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Gonzaga",
+      "Santa Clara",
+      "Portland",
+      "Pacific",
+      "San Francisco",
+      "Saint Mary's (CA)",
+      "San Diego",
+      "Loyola Marymount",
+      "Pepperdine"
+    ]
+  },
+  {
+    "Name": "MWC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Nevada-Las Vegas",
+      "Colorado State",
+      "Wyoming",
+      "Boise State",
+      "San Diego State",
+      "New Mexico",
+      "Nevada",
+      "Air Force",
+      "Fresno State",
+      "San Jose State",
+      "Utah State"
+    ]
+  },
+  {
+    "Name": "Ivy",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Princeton",
+      "Columbia",
+      "Harvard",
+      "Brown",
+      "Pennsylvania",
+      "Yale",
+      "Cornell",
+      "Dartmouth"
+    ]
+  },
+  {
+    "Name": "CUSA",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Middle Tennessee",
+      "Liberty",
+      "Western Kentucky",
+      "Florida International",
+      "Louisiana Tech",
+      "New Mexico State",
+      "UTEP",
+      "Jacksonville State",
+      "Sam Houston"
+    ]
+  },
+  {
+    "Name": "Horizon",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Green Bay",
+      "Cleveland State",
+      "Purdue Fort Wayne",
+      "Wright State",
+      "Milwaukee",
+      "Detroit Mercy",
+      "Northern Kentucky",
+      "Youngstown State",
+      "Oakland",
+      "IUPUI",
+      "Robert Morris"
+    ]
+  },
+  {
+    "Name": "A-10",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Richmond",
+      "Saint Joseph's",
+      "George Mason",
+      "Davidson",
+      "Rhode Island",
+      "Virginia Commonwealth",
+      "Duquesne",
+      "Saint Louis",
+      "Loyola (IL)",
+      "Fordham",
+      "George Washington",
+      "Dayton",
+      "Massachusetts",
+      "La Salle",
+      "St. Bonaventure"
+    ]
+  },
+  {
+    "Name": "A-Sun",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Florida Gulf Coast",
+      "Central Arkansas",
+      "Eastern Kentucky",
+      "Austin Peay",
+      "Lipscomb",
+      "Stetson",
+      "Kennesaw State",
+      "Jacksonville",
+      "North Alabama",
+      "North Florida",
+      "Bellarmine",
+      "Queens (NC)"
+    ]
+  },
+  {
+    "Name": "MVC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Drake",
+      "Belmont",
+      "Murray State",
+      "Northern Iowa",
+      "Illinois State",
+      "Missouri State",
+      "Illinois-Chicago",
+      "Southern Illinois",
+      "Indiana State",
+      "Valparaiso",
+      "Bradley",
+      "Evansville"
+    ]
+  },
+  {
+    "Name": "Summit",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "South Dakota State",
+      "North Dakota State",
+      "South Dakota",
+      "Oral Roberts",
+      "St. Thomas",
+      "Kansas City",
+      "Denver",
+      "North Dakota",
+      "Omaha"
+    ]
+  },
+  {
+    "Name": "CAA",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Stony Brook",
+      "College of Charleston",
+      "North Carolina A&T",
+      "Monmouth",
+      "William & Mary",
+      "Delaware",
+      "Drexel",
+      "Towson",
+      "Campbell",
+      "Elon",
+      "Hofstra",
+      "Northeastern",
+      "Hampton",
+      "UNC Wilmington"
+    ]
+  },
+  {
+    "Name": "MAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Ball State",
+      "Toledo",
+      "Kent State",
+      "Bowling Green State",
+      "Buffalo",
+      "Akron",
+      "Western Michigan",
+      "Northern Illinois",
+      "Ohio",
+      "Miami (OH)",
+      "Central Michigan",
+      "Eastern Michigan"
+    ]
+  },
+  {
+    "Name": "AAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "North Texas",
+      "Temple",
+      "East Carolina",
+      "South Florida",
+      "Rice",
+      "Southern Methodist",
+      "Tulsa",
+      "Charlotte",
+      "Memphis",
+      "UTSA",
+      "UAB",
+      "Tulane",
+      "Wichita State",
+      "Florida Atlantic"
+    ]
+  },
+  {
+    "Name": "WAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Grand Canyon",
+      "California Baptist",
+      "Stephen F. Austin",
+      "UT Arlington",
+      "Abilene Christian",
+      "Utah Tech",
+      "Utah Valley",
+      "Southern Utah",
+      "Texas-Rio Grande Valley",
+      "Tarleton State",
+      "Seattle"
+    ]
+  },
+  {
+    "Name": "Big Sky",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Eastern Washington",
+      "Montana",
+      "Northern Arizona",
+      "Montana State",
+      "Idaho",
+      "Idaho State",
+      "Northern Colorado",
+      "Weber State",
+      "Sacramento State",
+      "Portland State"
+    ]
+  },
+  {
+    "Name": "Sun Belt",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Marshall",
+      "James Madison",
+      "Troy",
+      "Old Dominion",
+      "Southern Mississippi",
+      "Louisiana-Monroe",
+      "Arkansas State",
+      "Appalachian State",
+      "Georgia State",
+      "Louisiana",
+      "Georgia Southern",
+      "Texas State",
+      "Coastal Carolina",
+      "South Alabama"
+    ]
+  },
+  {
+    "Name": "MAAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Fairfield",
+      "Siena",
+      "Niagara",
+      "Manhattan",
+      "Canisius",
+      "Quinnipiac",
+      "Mount St. Mary's",
+      "Iona",
+      "Marist",
+      "Rider",
+      "Saint Peter's"
+    ]
+  },
+  {
+    "Name": "SWAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Jackson State",
+      "Arkansas-Pine Bluff",
+      "Southern",
+      "Grambling",
+      "Bethune-Cookman",
+      "Alabama A&M",
+      "Florida A&M",
+      "Alcorn State",
+      "Prairie View",
+      "Texas Southern",
+      "Mississippi Valley State",
+      "Alabama State"
+    ]
+  },
+  {
+    "Name": "Southern",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Chattanooga",
+      "Wofford",
+      "East Tennessee State",
+      "Mercer",
+      "UNC Greensboro",
+      "Samford",
+      "Furman",
+      "Western Carolina"
+    ]
+  },
+  {
+    "Name": "AEC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Maine",
+      "Vermont",
+      "Albany (NY)",
+      "Binghamton",
+      "Bryant",
+      "New Hampshire",
+      "Maryland-Baltimore County",
+      "NJIT",
+      "Massachusetts-Lowell"
+    ]
+  },
+  {
+    "Name": "Big West",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "UC Irvine",
+      "Hawaii",
+      "Cal Poly",
+      "UC Santa Barbara",
+      "UC Davis",
+      "Long Beach State",
+      "UC Riverside",
+      "UC San Diego",
+      "Cal State Fullerton",
+      "Cal State Bakersfield",
+      "Cal State Northridge"
+    ]
+  },
+  {
+    "Name": "MEAC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Norfolk State",
+      "Maryland-Eastern Shore",
+      "Howard",
+      "Coppin State",
+      "Morgan State",
+      "North Carolina Central",
+      "Delaware State",
+      "South Carolina State"
+    ]
+  },
+  {
+    "Name": "Southland",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Lamar",
+      "Southeastern Louisiana",
+      "Texas A&M-Corpus Christi",
+      "Incarnate Word",
+      "Nicholls State",
+      "New Orleans",
+      "Northwestern State",
+      "Texas A&M-Commerce",
+      "Houston Christian",
+      "McNeese State"
+    ]
+  },
+  {
+    "Name": "OVC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Southern Indiana",
+      "Tennessee Tech",
+      "Tennessee-Martin",
+      "Little Rock",
+      "Morehead State",
+      "Western Illinois",
+      "Eastern Illinois",
+      "Southeast Missouri State",
+      "Tennessee State",
+      "SIU Edwardsville",
+      "Lindenwood"
+    ]
+  },
+  {
+    "Name": "Patriot",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Holy Cross",
+      "Colgate",
+      "Boston University",
+      "Lehigh",
+      "Loyola (MD)",
+      "Bucknell",
+      "American",
+      "Army",
+      "Lafayette",
+      "Navy"
+    ]
+  },
+  {
+    "Name": "NEC",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Sacred Heart",
+      "Le Moyne",
+      "Merrimack",
+      "Fairleigh Dickinson",
+      "Central Connecticut State",
+      "Long Island University",
+      "Stonehill",
+      "Saint Francis (PA)",
+      "Wagner"
+    ]
+  },
+  {
+    "Name": "Big South",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "High Point",
+      "Radford",
+      "South Carolina Upstate",
+      "Charleston Southern",
+      "Presbyterian",
+      "UNC Asheville",
+      "Winthrop",
+      "Longwood",
+      "Gardner-Webb"
+    ]
+  },
+  {
+    "Name": "Ind",
+    "Gender": "women",
+    "Year": 2024,
+    "Teams": [
+      "Chicago State"
+    ]
+  }
+]

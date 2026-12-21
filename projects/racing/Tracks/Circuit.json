@@ -1,0 +1,45 @@
+{
+    "Name": "Circuit Test",
+    "Length": 3.00,
+    "Type": "Circuit",
+    "City": "London",
+    "State": null,
+    "Country": "United Kingdom",
+    "Corners": 12,
+    "Attributes": {
+        "OvertakingThreshold": 0.8,
+        "Abrasiveness": 0.5,
+        "DRS": 2,
+        "Banking": 0,
+        "BankingType": null,
+        "OvalType": null,
+        "LongestStraight": 1100
+    },
+    "Climate": {
+        "Winter": {
+            "Precipitation": 0.15,
+            "DayTemp": 5,
+            "NightTemp": -2
+        },
+        "Spring": {
+            "Precipitation": 0.1,
+            "DayTemp": 15,
+            "NightTemp": 8
+        },
+        "Summer": {
+            "Precipitation": 0.05,
+            "DayTemp": 25,
+            "NightTemp": 16
+        },
+        "Fall": {
+            "Precipitation": 0.1,
+            "DayTemp": 17,
+            "NightTemp": 10
+        }
+    },
+    "PitLane": {
+        "Length": 500,
+        "Speed": 60,
+        "TimeLoss": 20
+    }
+}

@@ -1,83 +1,63 @@
-# Football-Game-Simulator
+# Beam Brackets
 
-A college football dynasty simulation engine driven by real data from the
-[CollegeFootballData API](https://collegefootballdata.com). The goal is a
-phone-friendly web app on GitHub Pages; see [features.md](features.md).
+Simulations and predictions for sports and other tournaments, as a set of
+pages on one static site (GitHub Pages). Football is built and playable. The
+other topics were separate repositories; their code now lives in
+[`projects/`](projects/) and each has a page and a plan.
 
-**Current state:** a play-by-play game model fitted to real data, with a terminal front end and a phone-friendly web app (single games, series and power ratings).
+## The site
 
-## Quick start
+| Page | Topic | Status | Code | Plan |
+|---|---|---|---|---|
+| `football.html` | College football and the NFL | Playable | `src/`, `scripts/`, `data/` | [docs/football.md](docs/football.md), [features.md](features.md) |
+| `bracketology.html` | NCAA basketball seeds and field of 68 | In development | `projects/bracketology` | [plan](docs/site-plan.md#bracketology) |
+| `champions.html` | Champions of History bracket | In development | `projects/champions-of-history` | [plan](docs/site-plan.md#champions-of-history) |
+| `world-cup.html` | 2026 World Cup draw and bracket | In development | `projects/world-cup-2026` | [plan](docs/site-plan.md#world-cup-2026) |
+| `soccer.html` | Soccer match model | Planned | `projects/soccer` | [plan](docs/site-plan.md#soccer) |
+| `racing.html` | Formula 1 race simulation | In development | `projects/racing` | [plan](docs/site-plan.md#racing) |
+| `elections.html` | Canadian federal elections | In development | `projects/elections-canada` | [plan](docs/site-plan.md#elections) |
+| `cfb-grades.html` | College football letter grades | Planned | `projects/cfb-grades` | [plan](docs/site-plan.md#college-football-grades) |
 
-Needs Node 22.18 or newer. The simulator has no runtime dependencies and no build step.
+The home page lists every topic. The overall plan, with what is unfinished and
+what must change before each topic gets a real interface, is in
+[docs/site-plan.md](docs/site-plan.md).
 
-```sh
-npm run teams                          # the 12 test teams
-npm run sim -- skyline granite         # one game: away, then home
-npm run sim -- forge midland --pbp --seed 7
-npm run batch -- ironclad tumbleweed   # 1000 games, win % and average box score
-npm run playseason -- --teams data/teams/fbs-2026.json --seed 7   # the real 2026 schedule, titles and playoff
-npm run matrix                         # every team against every team
-npm run validate                       # sim averages vs real FBS averages
-npm run sim -- "ohio state" michigan --teams data/teams/fbs-2026.json
-```
-
-The same seed and matchup always replay the same game.
-
-## Development
-
-```sh
-npm install          # TypeScript, for type checking only
-npm run typecheck
-npm test
-node scripts/rankcheck.ts 2026   # the AP poll model (with and without head to head) replayed on real results, vs the real polls
-node scripts/shape.ts 2026   # drives and game script, sim vs real (needs play-by-play)
-npm run season -- 2026 200    # every game n times: stat and record spreads, sim vs real
-```
-
-## Refreshing data (optional, Python)
-
-```sh
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-# set the cfbd_key environment variable to your API key, then:
-.venv\Scripts\python scripts\cfbd_fetch.py 2026 --weeks 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15   # cached
-.venv\Scripts\python scripts\calibrate.py 2026                   # -> data/league-2026.json
-.venv\Scripts\python scripts\build_teams.py 2026                 # -> data/teams/fbs-2026.json
-.venv\Scripts\python scripts\build_season.py 2026                # -> data/seasons/2026.json (alignment, talent, schedule)
-.venv\Scripts\python scripts\fit_ranking.py                       # -> data/ranking.json (the AP poll model; needs the cached polls)
-.venv\Scripts\python scripts\build_teams.py 2026 --no-talent      # -> fbs-2026-no-talent.json, for the web ratings toggle
-.venv\Scripts\python scripts\evaluate.py 2026                    # how good are the predictions?
-```
-
-Each season has its own league file and team file; the team file records which
-season it came from, so the two are always loaded together.
-
-Downloaded CFBD files are not committed, so a fresh clone needs the
-fetch step before the last three commands. `--force` re-downloads.
-
-## Layout
+## Repository layout
 
 | Path | What is in it |
 |---|---|
-| `src/engine/` | The simulation. Pure TypeScript: no files, network or console |
-| `src/season/` | Seasons: schedule, standings, rankings and postseason, each swappable. Pure TypeScript |
-| `src/text/` | Play descriptions, shared by any front end |
-| `src/data/` | Loads JSON config from disk |
-| `src/cli/` | Terminal front end |
-| `src/web/` | Phone-friendly web front end |
-| `data/` | League calibration, tuning knobs, team files, local CFBD cache |
-| `scripts/` | Python data pipeline and evaluation; only `cfbd_fetch.py` calls CFBD |
-| `docs/` | [How the model works](docs/model.md) and [what data it needs](docs/data.md) |
+| `site/` | `topics.json` (one entry per topic; edit this to change the home page and topic pages) and `site.css` |
+| `scripts/build_site.ts` | Writes the home page and topic pages into `dist/` |
+| `projects/` | Code imported from the other Beam Brackets repositories, kept as it was (Python, mostly). Not part of the football build. Older versions are marked `-v1` |
+| `src/`, `data/`, `scripts/`, `tests/` | The football simulator (TypeScript engine, Python fitting scripts) |
+| `docs/` | Football model notes, the site plan |
 
-## Web app
+Large and regenerable files from the imported repositories were left out: the
+22 MB of scraped Sports-Reference pages and a pickled model (bracketology), a
+copyrighted music file (Champions of History), and raw page dumps.
+
+## Quick start
+
+Needs Node 22.18 or newer.
 
 ```sh
-npm run serve    # build and preview at http://localhost:8080
-npm run deploy   # build and publish to GitHub Pages (the gh-pages branch)
+npm install        # TypeScript, for type checking only
+npm run typecheck && npm test
+npm run serve      # build and preview the site at http://localhost:8080
+npm run deploy     # build and publish to GitHub Pages (the gh-pages branch)
 ```
 
-No framework or bundler: TypeScript compiles to browser modules in `dist/`.
-The Season page (beta) plays one season (straight through, or week by week with games to watch live) or many
-seasons (title and top 25 odds, average conference records), in the browser.
-The build also simulates the power ratings page, with and without roster talent (several minutes). It does this again
-only when the engine, team data or game count has changed.
+The football app is at `/football.html`. The build re-simulates the football
+power ratings (several minutes) only when the engine, team data or game count
+changed. For football on its own (terminal commands, data refresh, layout) see
+[docs/football.md](docs/football.md).
+
+## Adding a topic
+
+1. Put the code in `projects/<name>/` (or in `src/` once it is TypeScript).
+2. Add an entry to `site/topics.json`.
+3. Add a section to [docs/site-plan.md](docs/site-plan.md).
+4. `npm run build:web`; the page appears and the home page links to it.
+
+When a topic gets a real interface, give it its own page file the way football
+has, and keep the generated page only until then.

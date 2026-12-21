@@ -1,0 +1,78 @@
+1	Houston	At-Large	False
+1	Purdue	At-Large	False
+1	Connecticut	Auto	False
+1	Iowa State	Auto	False
+2	North Carolina	At-Large	False
+2	Auburn	Auto	False
+2	Tennessee	At-Large	False
+2	Arizona	At-Large	False
+3	Duke	At-Large	False
+3	Creighton	At-Large	False
+3	Baylor	At-Large	False
+3	Marquette	At-Large	False
+4	Alabama	At-Large	False
+4	Illinois	Auto	False
+4	Kansas	At-Large	False
+4	Brigham Young	At-Large	False
+5	Kentucky	At-Large	False
+5	San Diego State	At-Large	False
+5	Texas Tech	At-Large	False
+5	New Mexico	Auto	False
+6	Saint Mary's (CA)	Auto	False
+6	Wisconsin	At-Large	False
+6	Clemson	At-Large	False
+6	Nevada	At-Large	False
+7	Dayton	At-Large	False
+7	Gonzaga	At-Large	False
+7	Florida	At-Large	False
+7	Nebraska	At-Large	False
+8	Utah State	At-Large	False
+8	Colorado State	At-Large	False
+8	Texas	At-Large	False
+8	Colorado	At-Large	False
+9	Boise State	At-Large	False
+9	Michigan State	At-Large	False
+9	Mississippi State	At-Large	False
+9	Indiana State	At-Large	False
+10	Wake Forest	At-Large	False
+10	Florida Atlantic	At-Large	False
+10	TCU	At-Large	True
+10	St. John's (NY)	At-Large	True
+10	Washington State	At-Large	True
+10	Villanova	At-Large	True
+11	NC State	Auto	False
+11	Drake	Auto	False
+11	Oregon	Auto	False
+11	Grand Canyon	Auto	False
+12	McNeese State	Auto	False
+12	Virginia Commonwealth	Auto	False
+12	James Madison	Auto	False
+12	Yale	Auto	False
+13	Samford	Auto	False
+13	College of Charleston	Auto	False
+13	UAB	Auto	False
+13	Vermont	Auto	False
+14	Oakland	Auto	False
+14	Akron	Auto	False
+14	Morehead State	Auto	False
+14	South Dakota State	Auto	False
+15	Colgate	Auto	False
+15	Western Kentucky	Auto	False
+15	Longwood	Auto	False
+15	Long Beach State	Auto	False
+16	Saint Peter's	Auto	False
+16	Stetson	Auto	False
+16	Montana State	Auto	True
+16	Grambling	Auto	True
+16	Wagner	Auto	True
+16	Howard	Auto	True
+
+First Teams Out
+0	Texas A&M
+1	Oklahoma
+2	Cincinnati
+3	Pittsburgh
+4	Utah
+5	South Carolina
+6	Northwestern
+7	Virginia Tech
