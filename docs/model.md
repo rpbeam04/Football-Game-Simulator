@@ -477,9 +477,35 @@ targeted about three times, with a 5.7% chance of missing a game after playing t
 without the missing ones, keeps their names in `GameRecord.receiversOut` and keeps them off the play-by-play names. Simulated
 2024 records are unchanged within noise (win% standard deviation 0.185 without, 0.182 with; real 0.184-0.193).
 
-**Not done:** the offensive line and the defense. The play files do not say who was on the field; nflverse has per-play
-participation lists for 2016 and later, which would let a lineman or a pass rusher be rated the way a receiver is, and a defender's
-availability chain follow. Rushers showed nothing to rate.
+## Line and defense (NFL, from the participation lists)
+
+**Data.** nflverse says who was on the field for every play from 2016 to 2025 (`nfl_fetch.py` writes `participation.json`: players
+with their positions and names, and the offense and defense of each play). With it the plays of 2016 and 2020-22 were fetched too,
+so the passer and receiver fits now see ten seasons for 2025 (their ratings and the evaluation numbers above did not move).
+
+**Ratings (`scripts/fit_lineup.py`).** The same ridge logistic as the receivers', with a column for every offensive lineman or every
+defender, switched on in each play he is on the field for, beside the team-season columns and the passer. Tested by fitting before
+week 10 and scoring the later plays, 2023-25, with the players really on the field (`python fit_lineup.py <year>`):
+* *Offensive line:* nothing. Sack, rush gain, big run, completion and gain log-loss was worse with the linemen in for most years and
+  penalties, and better in at most two of three years for sacks.
+* *Defenders:* small gains on three questions only, at a heavy penalty (8 to 16 times the team's): sacks (2023-25 log-loss 0.2524 to
+  0.2515, 0.2493 to 0.2491, 0.2487 to 0.2485), rush gains (0.6849 to 0.6843, 0.6877 to 0.6852, 0.6867 to 0.6852) and, barely, big runs.
+  Interceptions, completions, yards per catch and big catches got worse with defender columns (more columns than the data can pin).
+  The effects are small (standard deviation 0.3 team standard deviations for sacks and rush gains) and so are the gains, about a
+  twentieth of the receivers'.
+* Team files from 2018 on list each team's nine most used defenders (at least 200 snaps; `share` of the team's snaps, z-scores on
+  `sack`, `rushGain` and `rushExplosive`) and a replacement; `withoutDefenders` and `src/season/defenders.ts` play and draw them the
+  way the receivers are (the chain, `fit_availability.py --defenders`: 8.3% of games missed, 4.6% to start a run and 53% to continue).
+
+**Does it help?** (`evaluate.py <year> --oracle-defenders`: listed defenders on the field for under 10% of their team's snaps are
+left out; the team files are fitted before each week.) No. Rms 13.33 to 13.34 (2025), 13.03 to 13.03 (2024) and 13.09 to 13.11
+(2023); winners picked 62.5 to 63.5, 68.9 to 70.5 and 59.4 to 59.4; twice the size gave 13.34 and 62.0% in 2025. So the shipped
+`availability.json` leaves the defender chain out (the ratings stay in the 2018-2025 team files and the plumbing is tested, so
+`python fit_availability.py --defenders` switches it on); simulated records are unchanged either way (win% standard deviation 0.179
+and 0.180 in 2025). Most of what a missing defender costs a team is not in these three skills.
+
+**Not done:** the line (nothing to rate), the 2026 season (no participation lists yet, so its team file has no defenders), and the
+college side (no lineups there). Rushers showed nothing to rate in the receiver test.
 
 ## The NFL
 

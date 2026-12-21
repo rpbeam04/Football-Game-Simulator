@@ -8,7 +8,9 @@ import { simulateGame } from "../engine/game.ts";
 import { createRng } from "../engine/rng.ts";
 import { attributePlays, starterMayMiss } from "../players/attribute.ts";
 import { passerFor, withPasserNamed } from "./quarterbacks.ts";
+import { defendersOut } from "./defenders.ts";
 import { receiversOut } from "./receivers.ts";
+import { withoutDefenders } from "../engine/defenders.ts";
 import { withoutReceivers } from "../engine/receivers.ts";
 import { playerBox } from "../players/box.ts";
 import type { PlayerFile } from "../players/types.ts";
@@ -74,13 +76,17 @@ export function actualTeam(team: Team | undefined, season: SeasonState, format: 
   return team && shift && format.strength ? withStrength(team, shift / format.strength.pointsPerShift) : team;
 }
 
+/** The names a season has out for a game, per side: receivers and defenders. */
+const unavailable = (record: GameRecord): [string[], string[]] => [0, 1].map((i) => [...(record.receiversOut?.[i] ?? []), ...(record.defendersOut?.[i] ?? [])]) as [string[], string[]];
+
 function play(game: ScheduledGame, round: number, season: SeasonState, format: SeasonFormat, teams: Map<string, Team>, config: Config, stats: boolean, players?: PlayerFile): GameRecord {
   const rated = [actualTeam(teams.get(game.home), season, format), actualTeam(teams.get(game.away), season, format)];
   if (!rated[0] || !rated[1]) throw new Error(`Game ${game.id}: no team for ${!rated[0] ? game.home : game.away}`);
   // who plays quarterback (NFL), drawn per team and round, and the teams as they play with him
   const passers = rated.map((team) => passerFor(team!, season.seed, round, config.availability));
   const missing = rated.map((team) => receiversOut(team!, season.seed, round, config.availability));
-  const [home, away] = [0, 1].map((i) => withoutReceivers(withPasserNamed(rated[i]!, passers[i]), missing[i].map((r) => r.id)));
+  const absent = rated.map((team) => defendersOut(team!, season.seed, round, config.availability));
+  const [home, away] = [0, 1].map((i) => withoutDefenders(withoutReceivers(withPasserNamed(rated[i]!, passers[i]), missing[i].map((r) => r.id)), absent[i].map((d) => d.id)));
   const seed = gameSeed(season, game);
   // anything after the regular season is a playoff game (the NFL plays on through overtime there)
   const playoff = !/^(week|late)-/.test(game.stage);
@@ -90,8 +96,9 @@ function play(game: ScheduledGame, round: number, season: SeasonState, format: S
   const record: GameRecord = { ...game, score: [score[0], score[1]], winner, round };
   if (passers[0] && passers[1]) record.quarterbacks = [passers[0], passers[1]];
   if (missing[0].length || missing[1].length) record.receiversOut = [missing[0].map((r) => r.name), missing[1].map((r) => r.name)];
+  if (absent[0].length || absent[1].length) record.defendersOut = [absent[0].map((d) => d.name), absent[1].map((d) => d.name)];
   if (stats) record.stats = boxScore(events);
-  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage), [passers[0], passers[1]], record.receiversOut));
+  if (stats && players) record.players = playerBox(events, attributePlays(events, [players.teams[game.home], players.teams[game.away]], seed, starterMayMiss(game.stage), [passers[0], passers[1]], unavailable(record)));
   return record;
 }
 

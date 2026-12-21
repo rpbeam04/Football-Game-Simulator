@@ -11,9 +11,14 @@ Receivers get a chain of the same kind, pooled over each team's five most target
 at all although his share of the season's targets says he would be about three times (a game script that never needs him is rare
 at that volume, so this is mostly injury and suspension). `receivers` in the same file.
 
-Usage: LEAGUE=nfl python scripts/fit_availability.py
+Defenders (2016 and later, where nflverse says who was on the field) get one too, pooled over each team's nine most used: a game counts
+as missed when he was on the field for under 10% of the team's defensive snaps. Written only with `--defenders`: the oracle test (evaluate.py
+--oracle-defenders, 2023-25) showed no gain in rms, so the season leaves defenders in.
+
+Usage: LEAGUE=nfl python scripts/fit_availability.py [--defenders]
 """
 import json
+import sys
 from collections import Counter, defaultdict
 
 from playdata import DATA, RAW, load_games
@@ -64,6 +69,24 @@ def receiver_runs():
                 yield year, who, [(week, c[who] == 0) for week, c in weeks if n / total * sum(c.values()) >= 3]
 
 
+def defender_runs():
+    """For each of a team's nine most used defenders (200 snaps or more) of a season: whether he was out of each of its games, in order."""
+    from fit_lineup import KEEP, MINIMUM, season_rows, years_for
+    for year in years_for(2025):
+        rows, _ = season_rows(year)
+        season, by_game, plays = defaultdict(Counter), defaultdict(Counter), Counter()
+        for _, de, _, _, week, _, defense, _ in rows:
+            plays[(de, week)] += 1
+            for who in defense:
+                season[de][who] += 1
+                by_game[(de, week)][who] += 1
+        for team, counts in season.items():
+            weeks = sorted(w for t, w in plays if t == team and w < 100)
+            for who, n in counts.most_common(KEEP):
+                if n >= MINIMUM:
+                    yield year, who, [by_game[(team, w)][who] < 0.10 * plays[(team, w)] for w in weeks]
+
+
 def chain(runs) -> dict:
     stay_in = to_out = stay_out = back = missed = games = 0
     for states in runs:
@@ -99,6 +122,8 @@ def main() -> None:
         "startOut": round(to_out / (to_out + stay_in), 4), "stayOut": round(stay_out / (stay_out + back), 4),
         "receivers": chain([[out for _, out in weeks] for _, _, weeks in receiver_runs()]),
     }
+    if "--defenders" in sys.argv:
+        out["defenders"] = chain([out for _, _, out in defender_runs()])
     (DATA / "availability.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(out)
 

@@ -63,6 +63,8 @@ export interface GameRecord extends ScheduledGame {
   quarterbacks?: [string, string];
   /** NFL: the listed receivers who missed the game, for [home, away] (names) */
   receiversOut?: [string[], string[]];
+  /** NFL, 2016 to 2025 files: the listed defenders who missed the game, for [home, away] (names) */
+  defendersOut?: [string[], string[]];
 }
 
 /** A season's setup, as stored in data/seasons/<year>.json. */

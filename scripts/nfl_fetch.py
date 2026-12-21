@@ -304,6 +304,37 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
     (out / "carriers.json").write_text(json.dumps(carriers, separators=(",", ":")), encoding="utf-8")
     print(f"{year}: {len(regular)} regular and {len(post)} postseason games, "
           f"{sum(len(v) for v in by_week.values())} plays -> {out.relative_to(ROOT)}")
+    if 2016 <= year <= 2025:
+        write_participation(year, out, force)
+
+
+def write_participation(year: int, out: Path, force: bool) -> None:
+    """Who was on the field for each play (nflverse participation, 2016 and later), for the line and defense ratings (fit_lineup.py):
+    participation.json = {players: [[gsis id, position, name], ...], games: {game id: {play id: [offense indexes, defense indexes]}}}."""
+    import nflreadpy as nfl
+    import polars as pl
+    frame = table("participation", year, nfl.load_participation, force)  # before 2023 it has no positions: the rosters give them
+    for column in ("offense_positions", "defense_positions"):
+        if column not in frame.columns:
+            frame = frame.with_columns(pl.lit(None).alias(column))
+    rows = frame.select(["nflverse_game_id", "play_id", "offense_players", "defense_players", "offense_positions", "defense_positions"]).to_dicts()
+    people = {r["gsis_id"]: r for r in table("rosters", year, nfl.load_rosters, force).to_dicts() if r["gsis_id"]}
+    roster = {who: r["position"] for who, r in people.items()}
+    index, positions, games = {}, {}, {}
+    for row in rows:
+        if not row["offense_players"] or not row["defense_players"]:
+            continue
+        sides = []
+        for side in ("offense", "defense"):
+            ids, spots = row[f"{side}_players"].split(";"), (row[f"{side}_positions"] or "").split(";")
+            sides.append([index.setdefault(who, len(index)) for who in ids])
+            for i, who in enumerate(ids):
+                positions.setdefault(who, spots[i] if i < len(spots) and spots[i] else roster.get(who) or "")
+        games.setdefault(row["nflverse_game_id"], {})[str(int(float(row["play_id"])))] = sides
+    ordered = sorted(index, key=index.get)
+    (out / "participation.json").write_text(json.dumps({"players": [[who, positions.get(who, ""), (people.get(who) or {}).get("full_name") or ""] for who in ordered], "games": games},
+                                                       separators=(",", ":")), encoding="utf-8")
+    print(f"{year}: participation for {sum(len(g) for g in games.values())} plays, {len(ordered)} players")
 
 
 def fetch_logos(force: bool) -> None:

@@ -15,7 +15,9 @@ import numpy as np
 import fit
 
 from build_teams import build, write
-from playdata import DATA, ROOT, TEAM_PREFIX, load_games, raw
+from collections import Counter, defaultdict
+
+from playdata import DATA, RAW, ROOT, TEAM_PREFIX, load_games, raw
 
 
 def results_and_lines(year: int) -> list:
@@ -142,21 +144,39 @@ def game_receivers_out(games: list, teams: list) -> dict:
     return found
 
 
+def game_defenders_out(year: int, games: list, teams: list) -> dict:
+    """game id -> {team name: ids of the listed defenders who were on the field for under 10% of its defensive snaps}; NFL 2016 to 2025."""
+    file = json.loads((RAW / str(year) / "participation.json").read_text(encoding="utf-8"))
+    who = [p[0] for p in file["players"]]
+    listed = {t["name"]: [d["id"] for d in t.get("defenders", []) if d["id"] != "replacement"] for t in teams}
+    found = {}
+    for game in games:
+        lineups = file["games"].get(game["plays"][0]["gameId"], {}) if game["plays"] else {}
+        snaps, plays = defaultdict(Counter), Counter()
+        for play in game["plays"]:
+            lineup = lineups.get(str(play["playNumber"]))
+            if lineup and play["defense"]:
+                plays[play["defense"]] += 1
+                snaps[play["defense"]].update(who[i] for i in lineup[1])
+        found[game["id"]] = {name: [d for d in listed.get(name, []) if snaps[name][d] < 0.10 * plays[name]] for name in plays}
+    return found
+
+
 def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True, prior=None,
-             oracle: bool = False, qb_weight: float = 1.0, oracle_receivers: bool = False, receiver_weight: float = 1.0) -> list:
+             oracle: bool = False, qb_weight: float = 1.0, oracle_receivers: bool = False, receiver_weight: float = 1.0, oracle_defenders: bool = False, defender_weight: float = 1.0) -> list:
     """oracle: each side plays the quarterback who really threw most that day (his rating from earlier games only)."""
     folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
     rows = [r for r in results_and_lines(year) if r["week"] >= first_week]
     passers = game_passers(games) if oracle else {}
-    out_of = {}
+    out_of, absent = {}, {}
 
     jobs = []
     for week in sorted({r["week"] for r in rows}):
         path = folder / f"teams_week{week}.json"
         before = [g for g in games if g["week"] < week]
-        teams = build(year, before, talent, penalty, leverage, before_week=week)
+        teams = build(year, before, talent, penalty, leverage, before_week=week, lineups=oracle_defenders)
         if prior:
             previous = json.loads((DATA / "teams" / f"{TEAM_PREFIX}-{year - 1}.json").read_text(encoding="utf-8"))
             played = {}
@@ -167,10 +187,14 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
         write(teams, path, year)
         if oracle_receivers:
             out_of = game_receivers_out([g for g in games if g["week"] == week], teams)
+        if oracle_defenders:
+            absent = game_defenders_out(year, [g for g in games if g["week"] == week], teams)
         jobs += [{**r, "teamsFile": str(path), **({"qbWeight": qb_weight, "homeQb": passers[r["id"]].get(r["home"]), "awayQb": passers[r["id"]].get(r["away"])}
                                                  if oracle and r["id"] in passers else {}),
                                                  **({"receiverWeight": receiver_weight, "homeOut": out_of[r["id"]].get(r["home"], []), "awayOut": out_of[r["id"]].get(r["away"], [])}
-                                                    if oracle_receivers and r["id"] in out_of else {})} for r in rows if r["week"] == week]
+                                                    if oracle_receivers and r["id"] in out_of else {}),
+                                                 **({"defenderWeight": defender_weight, "homeAbsent": absent[r["id"]].get(r["home"], []), "awayAbsent": absent[r["id"]].get(r["away"], [])}
+                                                    if oracle_defenders and r["id"] in absent else {})} for r in rows if r["week"] == week]
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
     (folder / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
@@ -191,13 +215,15 @@ def main() -> None:
     parser.add_argument("--oracle-qb", action="store_true", help="NFL: play the quarterbacks who really played (tests what knowing them is worth)")
     parser.add_argument("--oracle-receivers", action="store_true", help="NFL: leave out the receivers who really missed the game")
     parser.add_argument("--receiver-weight", type=float, default=1.0, help="with --oracle-receivers: scales how far they move their team")
+    parser.add_argument("--oracle-defenders", action="store_true", help="NFL 2016-2025: leave out the defenders who really missed the game")
+    parser.add_argument("--defender-weight", type=float, default=1.0, help="with --oracle-defenders: scales how far they move their team")
     parser.add_argument("--qb-weight", type=float, default=1.0, help="with --oracle-qb: scales how far a quarterback moves his team")
     parser.add_argument("--no-leverage", action="store_true", help="leave the third/fourth down and red zone ratings out")
     parser.add_argument("--leverage-penalty", type=float, help="how much harder the leverage effects are pulled to zero (default in fit.py)")
     args = parser.parse_args()
     if args.leverage_penalty:
         fit.LEVERAGE_PENALTY = args.leverage_penalty
-    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior, args.oracle_qb, args.qb_weight, args.oracle_receivers, args.receiver_weight)
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior, args.oracle_qb, args.qb_weight, args.oracle_receivers, args.receiver_weight, args.oracle_defenders, args.defender_weight)
     report(rows)
     season_records(rows)
 

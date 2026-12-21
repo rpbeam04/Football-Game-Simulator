@@ -29,6 +29,15 @@ export interface Receiver {
   offense: Partial<Ratings>;
 }
 
+/** A defender's own effect on his team's defense when he is on the field (z-scores, positive = good for the defense); `share` is the part of the team's snaps he plays. */
+export interface Defender {
+  id: string;
+  name: string;
+  position: string | null;
+  share: number;
+  defense: Partial<Ratings>;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -60,6 +69,8 @@ export interface Team {
   quarterbacks?: Quarterback[];
   /** NFL: the team's most targeted receivers, then a league-average replacement; see receivers.ts. Missing in college files and older NFL files. */
   receivers?: Receiver[];
+  /** NFL, 2016 to 2025 files: the team's most used defenders, then a league-average replacement; see defenders.ts. */
+  defenders?: Defender[];
   /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
   specialTeams: { kicking: number; range: number; punting: number };
   /** z-scores for penalties committed as the offense and as the defense; positive = fewer flags */
@@ -246,6 +257,8 @@ export interface Availability {
   stayOut: number;
   /** the same chain for each of a team's most targeted receivers */
   receivers?: { startOut: number; stayOut: number };
+  /** and for each of its most used defenders */
+  defenders?: { startOut: number; stayOut: number };
 }
 
 /** 0 = home, 1 = away */

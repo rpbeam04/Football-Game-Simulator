@@ -16,15 +16,16 @@ from pathlib import Path
 import numpy as np
 
 from discipline import fit_discipline
+from fit_lineup import team_defenders
 from fit_player import team_receivers
 from fit_qb import team_quarterbacks
 from fit import BAD_FOR_OFFENSE, LEVERAGE_SKILLS, SKILLS, fit_all
-from playdata import DATA, NFL, ROOT, TEAM_PREFIX, load_games, raw
+from playdata import DATA, NFL, RAW, ROOT, TEAM_PREFIX, load_games, raw
 from tendencies import fit_tendencies, logit
 
 
 def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: float = 1.0, leverage: bool = True,
-          before_week: int | None = None, passers: bool = True) -> list:
+          before_week: int | None = None, passers: bool = True, lineups: bool = True) -> list:
     """
     The arguments after `games` exist so evaluate.py can test their effect. NFL teams also list their passers (fit_qb.py),
     from the same weeks as `games` (`before_week`: only weeks before it).
@@ -44,6 +45,9 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
     sign = {s: -1 if s in BAD_FOR_OFFENSE else 1 for s in SKILLS}
     quarterbacks, replacement = team_quarterbacks(year, league, before_week) if NFL and passers else ({}, {})
     receivers, receiver_replacement = team_receivers(year, league, before_week) if NFL and passers else ({}, {})
+    # nflverse has who was on the field from 2016 to 2025; the fit is slow, so evaluate.py asks for it only when it tests it
+    lineups = NFL and passers and lineups and (RAW / str(year) / "participation.json").exists()
+    defenders, defender_replacement = team_defenders(year, league, before_week) if lineups else ({}, {})
     built = []
     for i, name in enumerate(teams):
         pass_log_odds = logit(league["rates"]["pass"]) + tendencies["passing"][i]
@@ -75,6 +79,8 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
             **({"quarterbacks": passers_of(quarterbacks.get(name, []), replacement)} if NFL and passers else {}),
             **({"receivers": receivers.get(name, []) + [{"id": "replacement", "name": "Backup", "position": None, "share": 0, "offense": receiver_replacement}]}
                if NFL and passers else {}),
+            **({"defenders": defenders.get(name, []) + [{"id": "replacement", "name": "Backup", "position": None, "share": 0, "defense": defender_replacement}]}
+               if lineups else {}),
         })
     return built
 

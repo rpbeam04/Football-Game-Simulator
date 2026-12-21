@@ -42,7 +42,7 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
   // a quarterback named by the season (who the simulation played) is the starter, and nobody is out: the season decided that
   const out = mayMiss ? drawn.map((d, side) => d && !chosen?.[side]) : [false, false];
   const backups: [Entry | undefined, Entry | undefined] = [undefined, undefined];
-  // receivers the season has out (names) neither carry nor catch; if that would leave nobody, the list stays as it is
+  // receivers and defenders the season has out (names) are not on the plays; if that would leave nobody, the list stays as it is
   const available = (side: Side, entries: Entry[]) => {
     const kept = entries.filter((e) => !unavailable?.[side].includes(e[0]));
     return kept.length ? kept : entries;
@@ -59,7 +59,7 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
   };
   return events.map((e) => {
     const offense = sides[e.offense];
-    const defense = sides[e.offense === 0 ? 1 : 0];
+    const defense = sides[e.offense === 0 ? 1 : 0] && { ...sides[e.offense === 0 ? 1 : 0]!, defend: available(e.offense === 0 ? 1 : 0, sides[e.offense === 0 ? 1 : 0]!.defend) };
     const actors: Actors = {};
     const scored = e.touchdown === e.offense;
     switch (e.type) {
