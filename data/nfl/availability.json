@@ -1,0 +1,13 @@
+{
+  "teamSeasons": 639,
+  "games": 10292,
+  "share": 0.1516,
+  "startOut": 0.0561,
+  "stayOut": 0.7186,
+  "receivers": {
+    "games": 36047,
+    "share": 0.0938,
+    "startOut": 0.0554,
+    "stayOut": 0.4993
+  }
+}
