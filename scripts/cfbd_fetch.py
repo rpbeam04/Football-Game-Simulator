@@ -43,6 +43,7 @@ def main() -> None:
     parser.add_argument("year", type=int)
     parser.add_argument("--weeks", type=int, nargs="*", default=[], help="weeks of play-by-play to download")
     parser.add_argument("--only", nargs="*", choices=GROUPS, default=GROUPS, help="download only these groups")
+    parser.add_argument("--post", type=int, nargs="*", default=[], help="postseason weeks of play-by-play to download (1 is the first round of the playoff)")
     parser.add_argument("--force", action="store_true", help="request again even if cached")
     args = parser.parse_args()
 
@@ -111,6 +112,12 @@ def main() -> None:
         for week in args.weeks:
             fetch(out / f"plays_week{week:02d}.json", plays.get_plays_with_http_info, force,
                   year=year, week=week, classification="fbs")
+
+        # Postseason plays have their own week numbers; the name still matches plays_week* so every script reads them.
+        for week in args.post:
+            fetch(out / f"plays_week_post{week:02d}.json", plays.get_plays_with_http_info, force,
+                  year=year, week=week, classification="fbs", season_type="postseason")
+
 
 
 if __name__ == "__main__":
