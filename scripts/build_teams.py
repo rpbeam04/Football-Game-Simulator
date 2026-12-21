@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from discipline import fit_discipline
+from fit_player import team_receivers
 from fit_qb import team_quarterbacks
 from fit import BAD_FOR_OFFENSE, LEVERAGE_SKILLS, SKILLS, fit_all
 from playdata import DATA, NFL, ROOT, TEAM_PREFIX, load_games, raw
@@ -42,6 +43,7 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
     # an event that is bad for the offense: fewer is good for the offense, more is good for the defense
     sign = {s: -1 if s in BAD_FOR_OFFENSE else 1 for s in SKILLS}
     quarterbacks, replacement = team_quarterbacks(year, league, before_week) if NFL and passers else ({}, {})
+    receivers, receiver_replacement = team_receivers(year, league, before_week) if NFL and passers else ({}, {})
     built = []
     for i, name in enumerate(teams):
         pass_log_odds = logit(league["rates"]["pass"]) + tendencies["passing"][i]
@@ -71,6 +73,8 @@ def build(year: int, games: list, talent_weight: float = 1.0, penalty_factor: fl
                 "defense": {s: z(-sign[s] * skills[s]["leverageDefense"][i], s) for s in LEVERAGE_SKILLS},
             }} if leverage else {}),
             **({"quarterbacks": passers_of(quarterbacks.get(name, []), replacement)} if NFL and passers else {}),
+            **({"receivers": receivers.get(name, []) + [{"id": "replacement", "name": "Backup", "position": None, "share": 0, "offense": receiver_replacement}]}
+               if NFL and passers else {}),
         })
     return built
 

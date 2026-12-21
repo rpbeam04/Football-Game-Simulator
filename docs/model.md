@@ -448,6 +448,39 @@ ratings page and the Kalman filter still use the team as rated. Simulated season
 0.183 to 0.185 in 2024, 0.176 to 0.177 in 2025; real 0.184-0.193): the passer ratings are small, and the line, defense and
 other positions are the next phases.
 
+## Receivers (NFL, players phases 3 and 4)
+
+**Ratings (`scripts/fit_player.py`, `src/engine/receivers.ts`).** The NFL play files now name the intended receiver of each pass
+(`target`) and the carrier of each run (`rusher`, scrambles left out), with `carriers.json` for names and positions. The same ridge
+logistic as the passers' (offense and defense team-seasons, the passer as a control column, and a column for each player) was
+tested by fitting before week 10 and scoring the later plays, 2023-25 (`python fit_player.py <year>`). **Receivers carry a clear
+signal**: log-loss on later plays beat the same fit without them for completions, big gains and yards per catch in every year (2025:
+completion 0.6324 to 0.6224, big gain 0.4378 to 0.4275, gain 0.6944 to 0.6789; the best penalty was 0.25 times the team's, 0.1 and
+0.5 close), but not for interceptions. **Rushers carry too little** (rush gains moved by 0.0015 in 2024 and 2025 and by -0.0001 in 2023, big runs and fumbles by less
+than that), so they are not rated. A receiver's rating mixes talent with role (a deep threat catches less and gains more); that is what moves the
+team when he is out. Each team file lists up to five receivers with at least 20 targets (`share` of the team's targets, his
+z-scores on `completion`, `passExplosive` and `passGain`), then a league-average replacement (the target-weighted mean of
+everyone unlisted). `withoutReceivers` moves the team by -share x (his rating - the replacement's) for each one who is out, so a
+full-strength team plays as rated.
+
+**Does it help?** (`evaluate.py <year> --oracle-receivers`: listed receivers with at least three expected targets and none that
+day are left out, ratings from earlier games only.) Rms 13.09 to 13.08 (2023), 13.03 to 13.01 (2024) and 13.33 to 13.27 (2025);
+winners picked 59.4 to 59.4, 68.9 to 69.4 and 62.5 to 62.5. Twice the fitted size (`--receiver-weight 2`) did better in each year
+(13.07, 12.94, 13.22; winners 58.9, 70.5, 64.1), which says the ridge shrinks them a little too much; it was not tuned on these
+games, so the fitted size stays. The gain is small, like the passers': most of what a missing starter costs is not in the pass
+skills.
+
+**Availability (`scripts/fit_availability.py`, `src/season/receivers.ts`).** The same two-state chain as the quarterback's, pooled
+over each team's five most targeted receivers (19,826 player-games): he missed 10.0% of the games where his share said he would be
+targeted about three times, with a 5.7% chance of missing a game after playing the one before and 53% of missing the next too
+(`availability.json`, `receivers`). Each season game draws it per receiver from `${seed}:rec:${team}:${receiver}`, plays the team
+without the missing ones, keeps their names in `GameRecord.receiversOut` and keeps them off the play-by-play names. Simulated
+2024 records are unchanged within noise (win% standard deviation 0.185 without, 0.182 with; real 0.184-0.193).
+
+**Not done:** the offensive line and the defense. The play files do not say who was on the field; nflverse has per-play
+participation lists for 2016 and later, which would let a lineman or a pass rusher be rated the way a receiver is, and a defender's
+availability chain follow. Rushers showed nothing to rate.
+
 ## The NFL
 
 The same engine plays the NFL (`LEAGUE=nfl` for the Python scripts, `data/nfl/` for the files, a league switch on the web main menu). Only the data and the rules differ.

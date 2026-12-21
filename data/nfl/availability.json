@@ -3,5 +3,11 @@
   "games": 8182,
   "share": 0.1525,
   "startOut": 0.0542,
-  "stayOut": 0.7285
+  "stayOut": 0.7285,
+  "receivers": {
+    "games": 19826,
+    "share": 0.0998,
+    "startOut": 0.0566,
+    "stayOut": 0.5301
+  }
 }

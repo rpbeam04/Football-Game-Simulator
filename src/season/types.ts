@@ -61,6 +61,8 @@ export interface GameRecord extends ScheduledGame {
   players?: [PlayerLines, PlayerLines];
   /** [home, away] who played quarterback, when the teams list their passers (NFL) */
   quarterbacks?: [string, string];
+  /** NFL: the listed receivers who missed the game, for [home, away] (names) */
+  receiversOut?: [string[], string[]];
 }
 
 /** A season's setup, as stored in data/seasons/<year>.json. */

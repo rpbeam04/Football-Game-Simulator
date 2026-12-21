@@ -127,14 +127,30 @@ def game_passers(games: list) -> dict:
     return found
 
 
+def game_receivers_out(games: list, teams: list) -> dict:
+    """game id -> {team name: ids of the listed receivers who were not targeted at all although their share said they would be about three times}; NFL."""
+    listed = {t["name"]: [r for r in t.get("receivers", []) if r["id"] != "replacement"] for t in teams}
+    found = {}
+    for game in games:
+        targets = {}
+        for play in game["plays"]:
+            if play.get("target"):
+                team = targets.setdefault(play["offense"], {})
+                team[play["target"]] = team.get(play["target"], 0) + 1
+        found[game["id"]] = {name: [r["id"] for r in listed.get(name, []) if r["share"] * sum(t.values()) >= 3 and r["id"] not in t]
+                             for name, t in targets.items()}
+    return found
+
+
 def evaluate(year: int, first_week: int, talent: float, penalty: float, simulations: int, leverage: bool = True, prior=None,
-             oracle: bool = False, qb_weight: float = 1.0) -> list:
+             oracle: bool = False, qb_weight: float = 1.0, oracle_receivers: bool = False, receiver_weight: float = 1.0) -> list:
     """oracle: each side plays the quarterback who really threw most that day (his rating from earlier games only)."""
     folder = DATA / "eval"
     folder.mkdir(exist_ok=True)
     games = load_games(year)
     rows = [r for r in results_and_lines(year) if r["week"] >= first_week]
     passers = game_passers(games) if oracle else {}
+    out_of = {}
 
     jobs = []
     for week in sorted({r["week"] for r in rows}):
@@ -149,8 +165,12 @@ def evaluate(year: int, first_week: int, talent: float, penalty: float, simulati
                     played[name] = played.get(name, 0) + 1
             blend_prior(teams, {t["id"]: t for t in previous["teams"]}, played, *prior)
         write(teams, path, year)
+        if oracle_receivers:
+            out_of = game_receivers_out([g for g in games if g["week"] == week], teams)
         jobs += [{**r, "teamsFile": str(path), **({"qbWeight": qb_weight, "homeQb": passers[r["id"]].get(r["home"]), "awayQb": passers[r["id"]].get(r["away"])}
-                                                 if oracle and r["id"] in passers else {})} for r in rows if r["week"] == week]
+                                                 if oracle and r["id"] in passers else {}),
+                                                 **({"receiverWeight": receiver_weight, "homeOut": out_of[r["id"]].get(r["home"], []), "awayOut": out_of[r["id"]].get(r["away"], [])}
+                                                    if oracle_receivers and r["id"] in out_of else {})} for r in rows if r["week"] == week]
 
     payload = {"season": year, "jobs": jobs, "simulations": simulations}
     (folder / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
@@ -169,13 +189,15 @@ def main() -> None:
     parser.add_argument("--simulations", type=int, default=1000)
     parser.add_argument("--prior", type=float, nargs=2, metavar=("GAMES", "KEEP"), help="start from last season: it counts as GAMES games and keeps KEEP of its ratings")
     parser.add_argument("--oracle-qb", action="store_true", help="NFL: play the quarterbacks who really played (tests what knowing them is worth)")
+    parser.add_argument("--oracle-receivers", action="store_true", help="NFL: leave out the receivers who really missed the game")
+    parser.add_argument("--receiver-weight", type=float, default=1.0, help="with --oracle-receivers: scales how far they move their team")
     parser.add_argument("--qb-weight", type=float, default=1.0, help="with --oracle-qb: scales how far a quarterback moves his team")
     parser.add_argument("--no-leverage", action="store_true", help="leave the third/fourth down and red zone ratings out")
     parser.add_argument("--leverage-penalty", type=float, help="how much harder the leverage effects are pulled to zero (default in fit.py)")
     args = parser.parse_args()
     if args.leverage_penalty:
         fit.LEVERAGE_PENALTY = args.leverage_penalty
-    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior, args.oracle_qb, args.qb_weight)
+    rows = evaluate(args.year, args.first_week, args.talent, args.penalty, args.simulations, not args.no_leverage, args.prior, args.oracle_qb, args.qb_weight, args.oracle_receivers, args.receiver_weight)
     report(rows)
     season_records(rows)
 

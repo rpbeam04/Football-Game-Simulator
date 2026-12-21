@@ -34,7 +34,7 @@ function pick(rng: Rng, entries: Entry[], weight: (e: Entry) => number = (e) => 
 const some = (entry: Entry | undefined): Player | undefined => (entry ? asPlayer(entry) : undefined);
 
 /** One Actors per event, in order. A side with no player data gets empty ones. */
-export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string, mayMiss = true, chosen?: [string | undefined, string | undefined]): Actors[] {
+export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefined, TeamPlayers | undefined], seed: string, mayMiss = true, chosen?: [string | undefined, string | undefined], unavailable?: [string[], string[]]): Actors[] {
   const rng = createRng(`${seed}:players`);
   // The starter (most pass usage) plays, unless he is out for the game or his team has the game won; then the
   // backups share the snaps in proportion to their usage. Whether he is out is drawn once per game for each team.
@@ -42,6 +42,11 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
   // a quarterback named by the season (who the simulation played) is the starter, and nobody is out: the season decided that
   const out = mayMiss ? drawn.map((d, side) => d && !chosen?.[side]) : [false, false];
   const backups: [Entry | undefined, Entry | undefined] = [undefined, undefined];
+  // receivers the season has out (names) neither carry nor catch; if that would leave nobody, the list stays as it is
+  const available = (side: Side, entries: Entry[]) => {
+    const kept = entries.filter((e) => !unavailable?.[side].includes(e[0]));
+    return kept.length ? kept : entries;
+  };
   const quarterback = (side: Side, e: PlayEvent) => {
     const passers = sides[side]?.pass ?? [];
     const named = chosen?.[side];
@@ -62,13 +67,13 @@ export function attributePlays(events: PlayEvent[], sides: [TeamPlayers | undefi
         if (offense) {
           // a quarterback who is not in the game does not carry the ball
           const playing = quarterback(e.offense, e);
-          actors.rusher = some(pick(rng, offense.rush.filter((r) => r[2] !== "QB" || r[0] === playing?.[0])));
+          actors.rusher = some(pick(rng, available(e.offense, offense.rush).filter((r) => r[2] !== "QB" || r[0] === playing?.[0])));
         }
         if (defense && !scored) actors.tackler = some(pick(rng, defense.defend));
         break;
       case "pass":
         actors.passer = some(quarterback(e.offense, e));
-        if (offense && e.result !== "interception") actors.target = some(pick(rng, offense.target));
+        if (offense && e.result !== "interception") actors.target = some(pick(rng, available(e.offense, offense.target)));
         if (defense && e.result === "interception") {
           const backs = defense.defend.filter((d) => DEFENSIVE_BACKS.has(d[2]));
           actors.interceptor = some(pick(rng, backs.length ? backs : defense.defend));

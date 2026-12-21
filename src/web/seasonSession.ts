@@ -8,6 +8,8 @@ import type { KalmanParams } from "../season/kalman.ts";
 import type { PostseasonKey } from "../season/postseason.ts";
 import type { ApParams } from "../season/rankings.ts";
 import { passerFor, withPasserNamed } from "../season/quarterbacks.ts";
+import { receiversOut } from "../season/receivers.ts";
+import { withoutReceivers } from "../engine/receivers.ts";
 import { actualTeam, createSeason, isOver, playNextStage, stagesOf } from "../season/season.ts";
 import { teamsById } from "../season/teams.ts";
 import type { GameRecord, ScheduledGame, SeasonData, SeasonFormat, SeasonState, Stage } from "../season/types.ts";
@@ -99,7 +101,11 @@ export function gamePassers(s: Session, game: ScheduledGame, round: number): [st
 /** The two teams of a game as they were played (with this season's hidden strength and passers), for replaying it from its seed. */
 export function gameTeams(s: Session, game: ScheduledGame, round: number): [Team, Team] {
   const passers = gamePassers(s, game, round);
-  return [withPasserNamed(actualTeam(s.teams.get(game.home), s.season, s.format)!, passers[0]), withPasserNamed(actualTeam(s.teams.get(game.away), s.season, s.format)!, passers[1])];
+  const played = [game.home, game.away].map((id, i) => {
+    const team = actualTeam(s.teams.get(id), s.season, s.format)!;
+    return withoutReceivers(withPasserNamed(team, passers[i]), receiversOut(team, s.season.seed, round, s.config.availability).map((r) => r.id));
+  });
+  return [played[0], played[1]];
 }
 
 /** The players of a game's two teams, when the season has names. */

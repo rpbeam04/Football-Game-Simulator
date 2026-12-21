@@ -120,6 +120,10 @@ def convert_play(row: dict, names: dict, scores: dict) -> dict | None:
 
     if kind in ("pass", "qb_spike") and row["passer_player_id"]:
         out["passer"] = row["passer_player_id"]  # the quarterback; names come from the rosters
+    if kind == "pass" and row["receiver_player_id"]:
+        out["target"] = row["receiver_player_id"]  # the intended receiver, caught or not
+    if kind == "run" and row["rusher_player_id"] and not row["qb_scramble"]:
+        out["rusher"] = row["rusher_player_id"]
 
     touchdown = row["touchdown"] == 1
     offense_td = touchdown and row["td_team"] == offense
@@ -264,16 +268,21 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
               "penalty_team", "penalty_yards", "timeout", "timeout_team", "posteam_score_post", "defteam_score_post",
               "posteam_timeouts_remaining", "defteam_timeouts_remaining", "kick_distance", "return_yards", "touchback",
               "punt_blocked", "punt_attempt", "kickoff_attempt", "field_goal_attempt", "sack", "interception",
-              "complete_pass", "fumble", "fumble_lost", "qb_scramble", "safety", "week", "play_deleted", "passer_player_id", "passer_player_name"]
+              "complete_pass", "fumble", "fumble_lost", "qb_scramble", "safety", "week", "play_deleted", "passer_player_id", "passer_player_name",
+              "receiver_player_id", "receiver_player_name", "rusher_player_id", "rusher_player_name"]
     for column in needed:
         if column not in columns:
             plays = plays.with_columns(pl.lit(None).alias(column))
     passers = {}  # quarterback id -> name, for the quarterback ratings (fit_qb.py)
+    carriers = {}  # rusher and receiver id -> name, for the rusher and receiver ratings (fit_skill.py)
     last = {}  # timeouts have no team with the ball in the data: they take the teams of the play before
     for row in plays.select(needed).to_dicts():
         play = convert_play(row, names, {})
         if row["passer_player_id"]:
             passers[row["passer_player_id"]] = row["passer_player_name"]
+        for who in ("receiver", "rusher"):
+            if row[f"{who}_player_id"]:
+                carriers[row[f"{who}_player_id"]] = row[f"{who}_player_name"]
         if not play:
             continue
         if play["offense"]:
@@ -289,6 +298,10 @@ def convert(year: int, force: bool, games_only: bool = False) -> None:
     full = {r["gsis_id"]: r["full_name"] for r in table("rosters", year, nfl.load_rosters, force).to_dicts() if r["gsis_id"]}
     passers = {pid: full.get(pid) or name for pid, name in passers.items()}  # full names, as the player files have them
     (out / "passers.json").write_text(json.dumps(passers, separators=(",", ":")), encoding="utf-8")
+    roster = {r["gsis_id"]: r for r in table("rosters", year, nfl.load_rosters, force).to_dicts() if r["gsis_id"]}
+    carriers = {pid: {"name": (roster.get(pid) or {}).get("full_name") or name, "position": (roster.get(pid) or {}).get("position")}
+                for pid, name in carriers.items()}
+    (out / "carriers.json").write_text(json.dumps(carriers, separators=(",", ":")), encoding="utf-8")
     print(f"{year}: {len(regular)} regular and {len(post)} postseason games, "
           f"{sum(len(v) for v in by_week.values())} plays -> {out.relative_to(ROOT)}")
 

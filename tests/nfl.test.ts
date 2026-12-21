@@ -6,6 +6,7 @@ import { loadBroadcast, loadKalmanParams, loadPlayers, loadSeasonData } from "..
 import { simulateGame } from "../src/engine/game.ts";
 import { lateFourthShifts, onsideKick, onsideOutcome, twoPointChance, walkOffKickChance } from "../src/engine/lategame.ts";
 import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
+import { listedReceivers, withoutReceivers } from "../src/engine/receivers.ts";
 import { createRng } from "../src/engine/rng.ts";
 import type { Rules } from "../src/engine/types.ts";
 import { byKickoff } from "../src/season/broadcast.ts";
@@ -15,6 +16,7 @@ import { nflStandings } from "../src/season/nflStandings.ts";
 import { slotTeam } from "../src/season/postseason.ts";
 import { passerFor, quarterbackOut } from "../src/season/quarterbacks.ts";
 import { createSeason, playNextStage, simulateSeason, stagesOf } from "../src/season/season.ts";
+import { receiverOut, receiversOut } from "../src/season/receivers.ts";
 import { champion } from "../src/season/summary.ts";
 import { teamsById } from "../src/season/teams.ts";
 import type { Conference, GameRecord } from "../src/season/types.ts";
@@ -308,4 +310,47 @@ test("in NFL overtime a team in range kicks on early downs only where a kick end
   assert.ok(walkOffKickChance(late, 2, 20) > walkOffKickChance(late, 2, 40));
   assert.equal(walkOffKickChance(late, 2, 60), 0);
   assert.equal(walkOffKickChance(late, 4, 20), 0, "fourth down is the usual decision");
+});
+
+test("a team without a receiver loses his share of targets to a replacement, and without anyone out it plays as rated", () => {
+  const team = loadTeams(path(2024))[0];
+  const listed = listedReceivers(team);
+  assert.ok(listed.length >= 3, "the team lists its main receivers");
+  assert.equal(team.receivers!.at(-1)!.id, "replacement");
+  assert.equal(withoutReceivers(team, []), team);
+  assert.equal(withoutReceivers(team, ["nobody"]), team);
+  const [first] = listed;
+  const out = withoutReceivers(team, [first.id]);
+  const replacement = team.receivers!.at(-1)!;
+  for (const skill of ["completion", "passExplosive", "passGain"] as const) {
+    const expected = team.offense[skill] - first.share * ((first.offense[skill] ?? 0) - (replacement.offense[skill] ?? 0));
+    assert.ok(Math.abs(out.offense[skill] - expected) < 1e-9, skill);
+  }
+  assert.equal(out.defense, team.defense);
+});
+
+test("receivers miss games in runs at the fitted rate, the same every replay, and a season names them on the record", () => {
+  const rates = loadConfig(2024, "nfl").availability!;
+  const chain = rates.receivers!;
+  const rounds = Array.from({ length: 18 }, (_, i) => i);
+  const seasons = Array.from({ length: 400 }, (_, i) => rounds.map((r) => receiverOut(`s${i}`, "buffalo-bills", "wr1", r, chain)));
+  const share = seasons.flat().filter(Boolean).length / (400 * 18);
+  assert.ok(Math.abs(share - chain.startOut / (chain.startOut + 1 - chain.stayOut)) < 0.02, `share ${share}`);
+  assert.deepEqual(seasons[0], rounds.map((r) => receiverOut("s0", "buffalo-bills", "wr1", r, chain)));
+
+  const data = loadSeasonData(2024, "nfl");
+  const format = nflFormat(data.schedule, loadKalmanParams("nfl"), 2024);
+  const teams = teamsById(loadTeams(path(2024)), loadFcsProfile(path(2024)), data.fcs);
+  const config = loadConfig(2024, "nfl");
+  const season = createSeason(format, data, "rec-season");
+  const records = [...Array(3).keys()].flatMap(() => playNextStage(season, format, teams, config, false));
+  let named = 0;
+  for (const record of records) {
+    const missing = [record.home, record.away].map((id) => receiversOut(teams.get(id)!, season.seed, record.round, config.availability).map((r) => r.name));
+    if (missing[0].length || missing[1].length) {
+      named += 1;
+      assert.deepEqual(record.receiversOut, missing);
+    } else assert.equal(record.receiversOut, undefined);
+  }
+  assert.ok(named > 5, `${named} games with a receiver out`);
 });

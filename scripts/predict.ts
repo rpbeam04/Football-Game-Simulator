@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { loadConfig, loadTeams } from "../src/data/load.ts";
 import { simulateGame } from "../src/engine/game.ts";
 import { quarterbackById, withQuarterback } from "../src/engine/quarterback.ts";
+import { withoutReceivers } from "../src/engine/receivers.ts";
 
 interface Job {
   id: number;
@@ -17,6 +18,10 @@ interface Job {
   homeQb?: string;
   awayQb?: string;
   qbWeight?: number;
+  /** listed receivers who did not play (nflverse ids) */
+  homeOut?: string[];
+  awayOut?: string[];
+  receiverWeight?: number;
 }
 
 const [jobsFile, outputFile] = process.argv.slice(2);
@@ -29,12 +34,12 @@ const files = new Map<string, ReturnType<typeof loadTeams>>();
 const results = jobs.map((job) => {
   if (!files.has(job.teamsFile)) files.set(job.teamsFile, loadTeams(job.teamsFile));
   const teams = files.get(job.teamsFile)!;
-  const rated = (name: string, id?: string) => {
+  const rated = (name: string, id?: string, out: string[] = []) => {
     const team = teams.find((t) => t.name === name)!;
-    return id ? withQuarterback(team, quarterbackById(team, id), job.qbWeight) : team;
+    return withoutReceivers(id ? withQuarterback(team, quarterbackById(team, id), job.qbWeight) : team, out, job.receiverWeight);
   };
-  const home = rated(job.home, job.homeQb);
-  const away = rated(job.away, job.awayQb);
+  const home = rated(job.home, job.homeQb, job.homeOut);
+  const away = rated(job.away, job.awayQb, job.awayOut);
 
   let sum = 0;
   let squares = 0;

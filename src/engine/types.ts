@@ -20,6 +20,15 @@ export interface Quarterback {
   offense: Partial<Ratings>;
 }
 
+/** A receiver's own effect on his team's pass plays when he is the target (z-scores, positive = good for the offense); `share` is the part of the team's targets he takes. */
+export interface Receiver {
+  id: string;
+  name: string;
+  position: string | null;
+  share: number;
+  offense: Partial<Ratings>;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -49,6 +58,8 @@ export interface Team {
    * (the team ratings above describe the usual mix of them). See quarterback.ts. Missing in college files and older NFL files.
    */
   quarterbacks?: Quarterback[];
+  /** NFL: the team's most targeted receivers, then a league-average replacement; see receivers.ts. Missing in college files and older NFL files. */
+  receivers?: Receiver[];
   /** z-scores: kicking = how often kicks go in, range = how long a kick the team will try */
   specialTeams: { kicking: number; range: number; punting: number };
   /** z-scores for penalties committed as the offense and as the defense; positive = fewer flags */
@@ -233,6 +244,8 @@ export interface LateGame {
 export interface Availability {
   startOut: number;
   stayOut: number;
+  /** the same chain for each of a team's most targeted receivers */
+  receivers?: { startOut: number; stayOut: number };
 }
 
 /** 0 = home, 1 = away */
